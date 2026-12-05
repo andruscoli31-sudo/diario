@@ -1,0 +1,76 @@
+# Decisioni
+
+Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: data · decisione · alternativa scartata · motivo.
+
+## 2026-12-05 — Avvio
+
+### D1. Il file originale e gli asset della v4 vanno in `reference/`
+- **Scelta:** `index.html`, `manifest.json`, `sw.js`, `mappa-test.html` e le icone della v4 sono stati spostati in `reference/` (`reference/index-v4.html` resta identico byte per byte all'originale).
+- **Scartata:** lasciarli alla radice accanto al nuovo progetto Vite.
+- **Motivo:** la radice ora è un progetto Vite; tenere un secondo `index.html` alla radice confonderebbe la build. Il prompt diceva che manifest, icone e `sw.js` mancavano: in realtà erano nel repository. Sono conservati come riferimento e la v5 li rigenera dalla nuova identità visiva.
+
+### D2. Preact (con `@preact/signals`) invece di Svelte
+- **Scelta:** Preact 11 + signals.
+- **Scartata:** Svelte 5.
+- **Motivo:** Preact pesa circa 4 kB, è TypeScript/JSX puro (niente compilatore dedicato né file `.svelte` da imparare per chi riprende il progetto), e i signals danno aggiornamenti mirati: un componente si ridisegna solo quando cambia il dato che legge, così nessuna azione ridisegna tutto il diario (obiettivo «nessuna ridisegnatura dell'intero diario»).
+
+### D3. Wrapper IndexedDB: `idb` (1 kB)
+- **Scartata:** wrapper scritto a mano; Dexie (~25 kB).
+- **Motivo:** `idb` aggiunge solo le promesse sopra l'API nativa, senza un modello proprio. I test usano `fake-indexeddb`.
+
+### D4. ZIP: `fflate`
+- **Scartata:** JSZip (~100 kB, più lento).
+- **Motivo:** è piccolo, veloce e funziona in modo sincrono e asincrono. Serve all'esportazione completa B1 e all'importazione B2.
+
+### D5. Icone: `lucide-preact`
+- **Motivo:** il prompt chiede Lucide con tratto 1,5 px. Il pacchetto si può alleggerire con il tree-shaking: entrano nella build solo le icone importate.
+
+### D6. Mappa dei Luoghi: Leaflet caricato a richiesta
+- **Scartata:** MapLibre (~200 kB, WebGL); OpenLayers.
+- **Motivo:** Leaflet pesa circa 40 kB gzip ed era già stato provato in `mappa-test.html`. Si carica con `import()` solo all'apertura dello strumento Luoghi, quindi non pesa sull'avvio e non fa chiamate di rete altrove.
+
+### D7. Font da `@fontsource-variable` (Fraunces con asse `opsz`, Inter)
+- **Motivo:** i font sono inclusi nella build (G4, offline) e non si chiama Google Fonts. Per Fraunces si usa il file con l'asse ottico.
+
+### D8. Service worker scritto a mano, generato da un plugin Vite di 40 righe
+- **Scartata:** `vite-plugin-pwa` + Workbox.
+- **Motivo:** basta un precache di tutti i file della build con versione nel nome della cache. Così si evitano una ventina di dipendenze transitive, e il file generato è leggibile.
+
+### D9. Archiviazione: un record per giorno, entità logiche separate
+- **Scelta:** nel modello TypeScript Giorno, Nota, Impegno, Foto, Categoria, Luogo e Impostazioni sono entità separate (`src/model/types.ts`). In IndexedDB lo store `days` contiene **un record per giorno** con i metadati del giorno più l'elenco delle sue note (B5). Impegni, foto (metadati), blob delle foto, miniature, categorie, luoghi, conti e impostazioni hanno store propri.
+- **Scartata:** uno store per le note con indice per data.
+- **Motivo:** il prompt chiede sia entità separate sia «un record per giorno». Raggruppare le note nel giorno rende l'avvio e la cifratura per-record molto più veloci (circa 3.650 record in 10 anni invece di 15.000), e le note hanno comunque id, giorno, tipo e date proprie, pronte per una futura sincronizzazione.
+
+### D10. Date e orari come stringhe locali
+- **Scelta:** giorni `YYYY-MM-DD`, impegni `YYYY-MM-DDTHH:mm` in **orario locale senza fuso**.
+- **Motivo:** un impegno alle 9:00 deve restare alle 9:00 anche dopo un cambio di ora legale o un viaggio. Le notifiche vengono ricalcolate in istanti assoluti solo al momento della programmazione.
+
+### D11. Cifratura: chiave dati casuale incapsulata dal PIN
+- **Scelta:** una chiave AES-GCM 256 bit casuale (DEK) cifra i record. La DEK è cifrata («wrapped») con una chiave derivata dal PIN tramite PBKDF2-SHA-256, 600.000 iterazioni, sale casuale. Cambiare il PIN ricifra solo la DEK. Le chiavi di indice (data, id) restano in chiaro, il contenuto no.
+- **Scartata:** derivare direttamente dal PIN la chiave dei dati.
+- **Motivo:** cambiare PIN non richiede di ricifrare il diario. L'impronta nell'APK sblocca una copia della DEK protetta dal Keystore Android (vedi D15). Limite onesto: un PIN di 4-6 cifre resiste poco a un attacco offline sul file del database, quindi l'app consiglia un PIN lungo. Tutto è documentato in `docs/privacy.md`.
+
+### D12. Ricorrenze: regola semplice + eccezioni per data
+- **Scelta:** `rule = {freq: daily|weekly|monthly|yearly, interval, until?}`. Le eccezioni sono una mappa `data originale → {skip} | {override}`. «Questa e le successive» divide la serie: la vecchia finisce il giorno prima e ne nasce una nuova con `seriesOf` che punta all'originale.
+- **Scartata:** RRULE completo (RFC 5545).
+- **Motivo:** copre tutto ciò che la v4 permetteva più data di fine ed eccezioni (E7). Si converte da e verso ICS per i casi semplici. Se una ricorrenza mensile cade il 31, nei mesi senza 31 viene saltata (come in RFC 5545).
+
+### D13. Categorie migrate dai colori della v4
+- **Scelta:** ogni colore usato dagli impegni v4 diventa una categoria, con il colore originale e come nome il titolo più frequente tra gli impegni di quel colore (es. «Lavoro»).
+- **Motivo:** conserva l'aspetto e dà alle statistiche per categoria (D6) un punto di partenza sensato, senza indovinare dal testo. Le parole «lavoro» e «corsa» delle preferenze v4 restano solo come nome suggerito.
+
+### D14. Rilascio interno 4.1 in `legacy/index-v4.1.html`
+- **Scelta:** la fase 0 corregge una copia della v4 (A1, A2, A3, A6, A7, B9) e aggiunge un'esportazione JSON completa, foto comprese in base64, che la v5 sa importare.
+- **Motivo:** `reference/index-v4.html` non si tocca. Chi usa ancora la v4 sulla sua origine web ha così una correzione immediata e un ponte sicuro verso l'APK, che da solo non vede quei dati.
+
+### D15. Codice nativo Android in un plugin locale `DiarioNative` (Java)
+- **Scelta:** FLAG_SECURE, testo condiviso verso l'app (G2), scorciatoie dell'icona (G3), widget (G1), apertura delle schermate Xiaomi e degli allarmi precisi, colori dinamici (G5) e cassaforte biometrica della chiave (Keystore + BiometricPrompt con CryptoObject) stanno in un unico plugin dentro `android/app`.
+- **Scartata:** cinque o sei plugin di terze parti.
+- **Motivo:** meno dipendenze, nessun codice esterno con accesso ai dati, e un solo posto da aggiornare.
+
+### D16. TypeScript 6.0 e non 7.0
+- **Motivo:** `typescript-eslint` supporta TypeScript fino a < 6.1. La 7.0 (il port in Go) arriverà quando lo supporterà il lint.
+
+### D17. Ambiente di build: SDK installato da riga di comando
+- **Scelta:** Android SDK (platform 37, build-tools 37.0.0, platform-tools) installato in `~/android-sdk` con `sdkmanager`. Nel sandbox `dl.google.com` era bloccato: è stato creato un ambiente con quell'host consentito.
+- **Motivo:** il prompt chiede di installarlo dalla riga di comando.

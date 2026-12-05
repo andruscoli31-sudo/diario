@@ -1,0 +1,10 @@
+dist
+android
+reference
+legacy
+node_modules
+secrets
+coverage
+test-results
+playwright-report
+package-lock.json

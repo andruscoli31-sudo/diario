@@ -14,7 +14,8 @@ function serviceWorker(): Plugin {
     name: 'diario-sw',
     apply: 'build',
     generateBundle(_opts, bundle) {
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js');
+      // I sottoinsiemi di caratteri non latini si scaricano solo se servono (unicode-range).
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !/(cyrillic|greek|vietnamese)/.test(f));
       const assets = ['./', ...files.map((f) => './' + f), './manifest.webmanifest'];
       const tpl = readFileSync(new URL('./src/platform/sw-template.js', import.meta.url), 'utf8');
       this.emitFile({

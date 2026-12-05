@@ -27,7 +27,13 @@ export interface CategoryStat {
   minutes: number;
 }
 
-export function categoryStats(index: EventIndex, categories: Category[], from: ISODate, to: ISODate, uncategorized: string): CategoryStat[] {
+export function categoryStats(
+  index: EventIndex,
+  categories: Category[],
+  from: ISODate,
+  to: ISODate,
+  uncategorized: string,
+): CategoryStat[] {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const acc = new Map<string | null, CategoryStat>();
   for (const o of index.between(from, to)) {
@@ -36,7 +42,13 @@ export function categoryStats(index: EventIndex, categories: Category[], from: I
     let s = acc.get(key);
     if (!s) {
       const c = key ? byId.get(key)! : null;
-      s = { categoryId: key, name: c?.name ?? uncategorized, color: c?.color ?? '#8a8478', count: 0, minutes: 0 };
+      s = {
+        categoryId: key,
+        name: c?.name ?? uncategorized,
+        color: c?.color ?? '#8a8478',
+        count: 0,
+        minutes: 0,
+      };
       acc.set(key, s);
     }
     s.count++;
@@ -96,12 +108,16 @@ export function summarize(
 /** D1: mappa dell'anno, un valore per giorno (null se senza umore). */
 export function yearMap(year: number, days: Map<ISODate, Day>): { date: ISODate; mood: MoodLevel | null }[] {
   const out: { date: ISODate; mood: MoodLevel | null }[] = [];
-  for (let k = `${year}-01-01`; k <= `${year}-12-31`; k = addDays(k, 1)) out.push({ date: k, mood: days.get(k)?.mood ?? null });
+  for (let k = `${year}-01-01`; k <= `${year}-12-31`; k = addDays(k, 1))
+    out.push({ date: k, mood: days.get(k)?.mood ?? null });
   return out;
 }
 
 /** D2: media mobile a 7 giorni (finestra all'indietro, ignora i giorni senza umore). */
-export function movingAverage(series: { date: ISODate; mood: number | null }[], window = 7): { date: ISODate; avg: number | null }[] {
+export function movingAverage(
+  series: { date: ISODate; mood: number | null }[],
+  window = 7,
+): { date: ISODate; avg: number | null }[] {
   const out: { date: ISODate; avg: number | null }[] = [];
   let sum = 0,
     n = 0;
@@ -157,7 +173,10 @@ export function moodByWeather(days: Iterable<Day>, min = 3): { code: WeatherCode
     a.n++;
     acc.set(d.weather.code, a);
   }
-  return [...acc.entries()].filter(([, a]) => a.n >= min).map(([code, a]) => ({ code, avg: a.s / a.n, n: a.n })).sort((a, b) => b.avg - a.avg);
+  return [...acc.entries()]
+    .filter(([, a]) => a.n >= min)
+    .map(([code, a]) => ({ code, avg: a.s / a.n, n: a.n }))
+    .sort((a, b) => b.avg - a.avg);
 }
 
 export function moodByCategory(
@@ -184,7 +203,10 @@ export function moodByCategory(
     }
   }
   const baseline = bn ? bs / bn : 0;
-  return [...acc.entries()].filter(([, a]) => a.n >= min).map(([categoryId, a]) => ({ categoryId, avg: a.s / a.n, n: a.n, baseline })).sort((a, b) => b.avg - a.avg);
+  return [...acc.entries()]
+    .filter(([, a]) => a.n >= min)
+    .map(([categoryId, a]) => ({ categoryId, avg: a.s / a.n, n: a.n, baseline }))
+    .sort((a, b) => b.avg - a.avg);
 }
 
 /** Coefficiente di correlazione di Pearson (per temperatura e umore). */

@@ -218,7 +218,13 @@ export function editOccurrence(
     const prev = ev.exceptions?.[originalDate];
     const merged = prev && 'override' in prev ? { ...prev.override, ...override } : override;
     return {
-      put: [{ ...ev, exceptions: { ...(ev.exceptions ?? {}), [originalDate]: { override: merged } }, updatedAt: now }],
+      put: [
+        {
+          ...ev,
+          exceptions: { ...(ev.exceptions ?? {}), [originalDate]: { override: merged } },
+          updatedAt: now,
+        },
+      ],
       remove: [],
     };
   }
@@ -262,14 +268,29 @@ function splitExceptions(ex: CalEvent['exceptions'], at: ISODate) {
 }
 
 /** Elimina un'occorrenza secondo l'ambito. */
-export function deleteOccurrence(ev: CalEvent, originalDate: ISODate, scope: EditScope, now: number): EditResult {
+export function deleteOccurrence(
+  ev: CalEvent,
+  originalDate: ISODate,
+  scope: EditScope,
+  now: number,
+): EditResult {
   if (!ev.rule || scope === 'all') return { put: [], remove: [ev.id] };
   if (scope === 'this') {
-    return { put: [{ ...ev, exceptions: { ...(ev.exceptions ?? {}), [originalDate]: { skip: true } }, updatedAt: now }], remove: [] };
+    return {
+      put: [
+        { ...ev, exceptions: { ...(ev.exceptions ?? {}), [originalDate]: { skip: true } }, updatedAt: now },
+      ],
+      remove: [],
+    };
   }
   if (originalDate <= dateOf(ev.start)) return { put: [], remove: [ev.id] };
   const { before } = splitExceptions(ev.exceptions, originalDate);
-  return { put: [{ ...ev, rule: { ...ev.rule, until: addDays(originalDate, -1) }, exceptions: before, updatedAt: now }], remove: [] };
+  return {
+    put: [
+      { ...ev, rule: { ...ev.rule, until: addDays(originalDate, -1) }, exceptions: before, updatedAt: now },
+    ],
+    remove: [],
+  };
 }
 
 /* ---------------- Indice per data (debito tecnico: eventsOn) ---------------- */
@@ -359,7 +380,9 @@ export class EventIndex {
 }
 
 /** Disposizione in colonne degli impegni sovrapposti (per timeline). */
-export function layoutLanes<T extends { s: number; e: number }>(items: T[]): { item: T; lane: number; lanes: number }[] {
+export function layoutLanes<T extends { s: number; e: number }>(
+  items: T[],
+): { item: T; lane: number; lanes: number }[] {
   const sorted = [...items].sort((a, b) => a.s - b.s || a.e - b.e);
   const result: { item: T; lane: number; lanes: number }[] = [];
   let group: { item: T; lane: number; lanes: number }[] = [];

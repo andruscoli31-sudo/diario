@@ -62,7 +62,13 @@ class WebNotifier implements Notifier {
 async function show(title: string, body: string, tag: number) {
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) await reg.showNotification(title, { body, tag: String(tag), icon: './icons/icon-192.png', badge: './icons/badge-96.png' });
+    if (reg)
+      await reg.showNotification(title, {
+        body,
+        tag: String(tag),
+        icon: './icons/icon-192.png',
+        badge: './icons/badge-96.png',
+      });
     else new Notification(title, { body, tag: String(tag) });
   } catch {
     /* notifiche non disponibili */
@@ -89,7 +95,13 @@ class NativeNotifier implements Notifier {
   async replaceAll(list: PlannedNotification[]) {
     const ln = await this.ln;
     if (!this.channelReady) {
-      await ln.createChannel({ id: CHANNEL, name: 'Promemoria', description: 'Promemoria degli impegni e ricordi', importance: 4, visibility: 0 });
+      await ln.createChannel({
+        id: CHANNEL,
+        name: 'Promemoria',
+        description: 'Promemoria degli impegni e ricordi',
+        importance: 4,
+        visibility: 0,
+      });
       this.channelReady = true;
     }
     const pending = await ln.getPending();

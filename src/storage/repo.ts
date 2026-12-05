@@ -1,5 +1,15 @@
 import type { IDBPDatabase } from 'idb';
-import type { CalEvent, Category, Countdown, Day, Note, Photo, Place, Settings, Snapshot } from '../model/types';
+import type {
+  CalEvent,
+  Category,
+  Countdown,
+  Day,
+  Note,
+  Photo,
+  Place,
+  Settings,
+  Snapshot,
+} from '../model/types';
 import { withDefaults } from '../model/settings';
 import {
   exportRawKey,
@@ -13,7 +23,15 @@ import {
   wrapDEK,
   type KeyEnvelope,
 } from './crypto';
-import { ALL_STORES, RECORD_STORES, openDiarioDB, type BlobRec, type DiarioDB, type Rec, type StoreName } from './db';
+import {
+  ALL_STORES,
+  RECORD_STORES,
+  openDiarioDB,
+  type BlobRec,
+  type DiarioDB,
+  type Rec,
+  type StoreName,
+} from './db';
 
 /** Contenuto di un giorno come salvato: un record per giorno (DECISIONS D9). */
 export interface DayBundle {
@@ -221,7 +239,9 @@ export class Repo {
 
   async loadAll(): Promise<LoadedData> {
     const tx = this.db.transaction([...RECORD_STORES], 'readonly');
-    const [days, events, photos, categories, places, countdowns] = await Promise.all(RECORD_STORES.map((s) => tx.objectStore(s).getAll()));
+    const [days, events, photos, categories, places, countdowns] = await Promise.all(
+      RECORD_STORES.map((s) => tx.objectStore(s).getAll()),
+    );
     await tx.done;
     return {
       days: await this.decodeAll<DayBundle>(days!),
@@ -367,10 +387,12 @@ export class Repo {
     };
     const blobRecs = await Promise.all([...blobs].map(([k, b]) => this.encodeBlob(k, b)));
     const tx = this.db.transaction([...ALL_STORES], 'readwrite');
-    if (mode === 'replace') for (const st of [...RECORD_STORES, 'blobs'] as const) void tx.objectStore(st).clear();
+    if (mode === 'replace')
+      for (const st of [...RECORD_STORES, 'blobs'] as const) void tx.objectStore(st).clear();
     for (const st of RECORD_STORES) for (const r of enc[st]) void tx.objectStore(st).put(r);
     for (const r of blobRecs) void tx.objectStore('blobs').put(r);
-    if (settings && s.settings) void tx.objectStore('meta').put({ k: 'settings', v: withDefaults(s.settings) });
+    if (settings && s.settings)
+      void tx.objectStore('meta').put({ k: 'settings', v: withDefaults(s.settings) });
     await tx.done;
   }
 

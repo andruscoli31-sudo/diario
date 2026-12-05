@@ -1,13 +1,23 @@
 import { useSignalEffect } from '@preact/signals';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import type { JSX } from 'preact';
 import { fmtDate, fmtLong, fmtMedium, useT } from '../../i18n';
-import { addDays, daysInMonth, todayISO, weekdayMon0 } from '../../model/dates';
+import { addDays, todayISO, weekdayMon0 } from '../../model/dates';
 import { highlight, type SearchQuery } from '../../model/search';
 import { excerpt } from '../../model/text';
 import { WEATHER_CODES, type MoodLevel, type WeatherCode } from '../../model/types';
 import { goTab, openLayer, pendingSearch } from '../../app/nav';
-import { categories, contentDates, daySignal, eventIndex, eventsRev, photosSignal, searchIndex, searchRev, selected, today } from '../../app/store';
+import {
+  categories,
+  contentDates,
+  daySignal,
+  eventIndex,
+  eventsRev,
+  photosSignal,
+  searchIndex,
+  searchRev,
+  selected,
+  today,
+} from '../../app/store';
 import { Rich } from '../writing/Editor';
 import { MoodChip, WeatherChip } from '../../ui/components';
 import { Icon } from '../../ui/icons';
@@ -47,7 +57,14 @@ export function CalendarPage() {
           autocomplete="off"
           onInput={(e) => setQuery({ ...query, text: (e.target as HTMLInputElement).value })}
         />
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.search.filters} aria-expanded={showFilters} aria-controls="search-filters" onClick={() => setShowFilters(!showFilters)}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.search.filters}
+          aria-expanded={showFilters}
+          aria-controls="search-filters"
+          onClick={() => setShowFilters(!showFilters)}
+        >
           <Icon name="sliders" size={20} />
         </button>
       </div>
@@ -61,24 +78,41 @@ export function CalendarPage() {
 
 function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) {
   const t = useT();
-  const toggle = <T,>(arr: T[] | undefined, v: T) => (arr?.includes(v) ? arr.filter((x) => x !== v) : [...(arr ?? []), v]);
+  const toggle = <T,>(arr: T[] | undefined, v: T) =>
+    arr?.includes(v) ? arr.filter((x) => x !== v) : [...(arr ?? []), v];
   return (
     <div id="search-filters" class="card filters stack">
       <div class="row">
         <label class="field" style={{ flex: 1 }}>
           <span>{t.search.from}</span>
-          <input class="input" type="date" value={q.from ?? ''} onInput={(e) => set({ ...q, from: (e.target as HTMLInputElement).value || undefined })} />
+          <input
+            class="input"
+            type="date"
+            value={q.from ?? ''}
+            onInput={(e) => set({ ...q, from: (e.target as HTMLInputElement).value || undefined })}
+          />
         </label>
         <label class="field" style={{ flex: 1 }}>
           <span>{t.search.to}</span>
-          <input class="input" type="date" value={q.to ?? ''} onInput={(e) => set({ ...q, to: (e.target as HTMLInputElement).value || undefined })} />
+          <input
+            class="input"
+            type="date"
+            value={q.to ?? ''}
+            onInput={(e) => set({ ...q, to: (e.target as HTMLInputElement).value || undefined })}
+          />
         </label>
       </div>
       <fieldset class="plain">
         <legend class="label">{t.search.mood}</legend>
         <div class="row wrap">
           {([1, 2, 3, 4, 5] as MoodLevel[]).map((m) => (
-            <button key={m} type="button" class="chip" aria-pressed={!!q.moods?.includes(m)} onClick={() => set({ ...q, moods: toggle(q.moods, m) })}>
+            <button
+              key={m}
+              type="button"
+              class="chip"
+              aria-pressed={!!q.moods?.includes(m)}
+              onClick={() => set({ ...q, moods: toggle(q.moods, m) })}
+            >
               <span class="dot" style={{ background: `var(--mood-${m})` }} />
               {t.mood.levels[m - 1]}
             </button>
@@ -89,7 +123,13 @@ function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) 
         <legend class="label">{t.search.weather}</legend>
         <div class="row wrap">
           {WEATHER_CODES.map((w: WeatherCode) => (
-            <button key={w} type="button" class="chip" aria-pressed={!!q.weather?.includes(w)} onClick={() => set({ ...q, weather: toggle(q.weather, w) })}>
+            <button
+              key={w}
+              type="button"
+              class="chip"
+              aria-pressed={!!q.weather?.includes(w)}
+              onClick={() => set({ ...q, weather: toggle(q.weather, w) })}
+            >
               <Icon name={w} size={16} />
               {t.weather.codes[w]}
             </button>
@@ -97,11 +137,21 @@ function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) 
         </div>
       </fieldset>
       <div class="row wrap">
-        <button type="button" class="chip" aria-pressed={!!q.withEvents} onClick={() => set({ ...q, withEvents: !q.withEvents })}>
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={!!q.withEvents}
+          onClick={() => set({ ...q, withEvents: !q.withEvents })}
+        >
           <Icon name="clock" size={16} />
           {t.search.withEvents}
         </button>
-        <button type="button" class="chip" aria-pressed={!!q.withPhotos} onClick={() => set({ ...q, withPhotos: !q.withPhotos })}>
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={!!q.withPhotos}
+          onClick={() => set({ ...q, withPhotos: !q.withPhotos })}
+        >
           <Icon name="image" size={16} />
           {t.search.withPhotos}
         </button>
@@ -109,7 +159,11 @@ function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) 
       <div class="row">
         <label class="field" style={{ flex: 1 }}>
           <span>{t.search.category}</span>
-          <select class="input" value={q.categoryId ?? ''} onChange={(e) => set({ ...q, categoryId: (e.target as HTMLSelectElement).value || undefined })}>
+          <select
+            class="input"
+            value={q.categoryId ?? ''}
+            onChange={(e) => set({ ...q, categoryId: (e.target as HTMLSelectElement).value || undefined })}
+          >
             <option value="">{t.search.any}</option>
             {categories.value.map((c) => (
               <option key={c.id} value={c.id}>
@@ -120,10 +174,14 @@ function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) 
         </label>
         <label class="field" style={{ flex: 1 }}>
           <span>{t.search.kind}</span>
-          <select class="input" value={q.kinds?.[0] ?? ''} onChange={(e) => {
-            const v = (e.target as HTMLSelectElement).value;
-            set({ ...q, kinds: v ? [v as 'free'] : undefined });
-          }}>
+          <select
+            class="input"
+            value={q.kinds?.[0] ?? ''}
+            onChange={(e) => {
+              const v = (e.target as HTMLSelectElement).value;
+              set({ ...q, kinds: v ? [v as 'free'] : undefined });
+            }}
+          >
             <option value="">{t.search.any}</option>
             {(['free', 'dream', 'reflection', 'learned', 'answer'] as const).map((k) => (
               <option key={k} value={k}>
@@ -158,7 +216,8 @@ function Results({ q }: { q: SearchQuery }) {
   return (
     <section aria-live="polite" aria-busy="false">
       <p class="hint results-head">
-        {hasText ? t.search.results(res.total, q.text.trim()) : t.search.daysFound(res.days.length)} · {t.search.took(ms)}
+        {hasText ? t.search.results(res.total, q.text.trim()) : t.search.daysFound(res.days.length)} ·{' '}
+        {t.search.took(ms)}
       </p>
       {hasText ? (
         res.hits.length ? (
@@ -168,10 +227,18 @@ function Results({ q }: { q: SearchQuery }) {
                 <button type="button" class="hit" onClick={() => open(h.date)}>
                   <span class="hit-meta">
                     {fmtLong(h.date)}
-                    {h.source.type === 'event' ? ` · ${t.search.event}` : h.source.type === 'photo' ? ` · ${t.search.photo}` : h.source.kind !== 'free' ? ` · ${t.noteKinds[h.source.kind]}` : ''}
+                    {h.source.type === 'event'
+                      ? ` · ${t.search.event}`
+                      : h.source.type === 'photo'
+                        ? ` · ${t.search.photo}`
+                        : h.source.kind !== 'free'
+                          ? ` · ${t.noteKinds[h.source.kind]}`
+                          : ''}
                   </span>
                   <span class="hit-text">
-                    {highlight(h.text, q.text).map((part, j) => (part.mark ? <mark key={j}>{part.text}</mark> : <span key={j}>{part.text}</span>))}
+                    {highlight(h.text, q.text).map((part, j) =>
+                      part.mark ? <mark key={j}>{part.text}</mark> : <span key={j}>{part.text}</span>,
+                    )}
                   </span>
                 </button>
               </li>
@@ -238,7 +305,8 @@ function MonthView() {
 
   const choose = (d: string) => {
     selected.value = d;
-    if (d.slice(0, 7) !== first.slice(0, 7)) setYm({ y: Number(d.slice(0, 4)), m: Number(d.slice(5, 7)) - 1 });
+    if (d.slice(0, 7) !== first.slice(0, 7))
+      setYm({ y: Number(d.slice(0, 4)), m: Number(d.slice(5, 7)) - 1 });
   };
 
   // Tastiera: frecce nella griglia (H2: niente div cliccabili, griglia con ruoli corretti)
@@ -248,7 +316,9 @@ function MonthView() {
       e.preventDefault();
       const d = addDays(sel, map[e.key]!);
       choose(d);
-      requestAnimationFrame(() => gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${d}"]`)?.focus());
+      requestAnimationFrame(() =>
+        gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${d}"]`)?.focus(),
+      );
     } else if (e.key === 'PageUp' || e.key === 'PageDown') {
       e.preventDefault();
       shift(e.key === 'PageUp' ? -1 : 1);
@@ -258,13 +328,23 @@ function MonthView() {
   return (
     <>
       <div class="month-nav">
-        <button type="button" class="btn btn-icon" aria-label={t.calendar.prevMonth} onClick={() => shift(-1)}>
+        <button
+          type="button"
+          class="btn btn-icon"
+          aria-label={t.calendar.prevMonth}
+          onClick={() => shift(-1)}
+        >
           <Icon name="left" />
         </button>
         <label class="visually-hidden" for="cal-month">
           {t.calendar.month}
         </label>
-        <select id="cal-month" class="input" value={ym.m} onChange={(e) => setYm({ ...ym, m: Number((e.target as HTMLSelectElement).value) })}>
+        <select
+          id="cal-month"
+          class="input"
+          value={ym.m}
+          onChange={(e) => setYm({ ...ym, m: Number((e.target as HTMLSelectElement).value) })}
+        >
           {t.calendar.months.map((m, i) => (
             <option key={i} value={i}>
               {m}
@@ -274,7 +354,12 @@ function MonthView() {
         <label class="visually-hidden" for="cal-year">
           {t.calendar.year}
         </label>
-        <select id="cal-year" class="input" value={ym.y} onChange={(e) => setYm({ ...ym, y: Number((e.target as HTMLSelectElement).value) })}>
+        <select
+          id="cal-year"
+          class="input"
+          value={ym.y}
+          onChange={(e) => setYm({ ...ym, y: Number((e.target as HTMLSelectElement).value) })}
+        >
           {years.map((y) => (
             <option key={y} value={y}>
               {y}
@@ -286,7 +371,13 @@ function MonthView() {
         </button>
       </div>
       <div class="card month-card">
-        <div ref={gridRef} class="month-grid" role="grid" aria-label={`${t.calendar.months[ym.m]} ${ym.y}`} onKeyDown={onKey}>
+        <div
+          ref={gridRef}
+          class="month-grid"
+          role="grid"
+          aria-label={`${t.calendar.months[ym.m]} ${ym.y}`}
+          onKeyDown={onKey}
+        >
           <div role="row" class="wd-row">
             {t.calendar.weekdaysShort.map((w) => (
               <span key={w} role="columnheader" class="wd">
@@ -297,7 +388,13 @@ function MonthView() {
           {[0, 1, 2, 3, 4, 5].map((r) => (
             <div role="row" class="week-row" key={r}>
               {cells.slice(r * 7, r * 7 + 7).map((d) => (
-                <DayCell key={d} date={d} other={d.slice(0, 7) !== first.slice(0, 7)} sel={d === sel} onPick={() => choose(d)} />
+                <DayCell
+                  key={d}
+                  date={d}
+                  other={d.slice(0, 7) !== first.slice(0, 7)}
+                  sel={d === sel}
+                  onPick={() => choose(d)}
+                />
               ))}
             </div>
           ))}
@@ -316,22 +413,44 @@ function MonthView() {
   );
 }
 
-function DayCell({ date, other, sel, onPick }: { date: string; other: boolean; sel: boolean; onPick: () => void }) {
+function DayCell({
+  date,
+  other,
+  sel,
+  onPick,
+}: {
+  date: string;
+  other: boolean;
+  sel: boolean;
+  onPick: () => void;
+}) {
   const t = useT();
   const b = daySignal(date).value;
   const hasPhotos = photosSignal(date).value.length > 0;
   const has = contentDates.value.has(date);
   const mood = b?.day?.mood;
   const isToday = date === today.value;
-  const extras = [mood ? t.mood.levels[mood - 1] : '', b?.notes.some((n) => n.text.trim()) ? t.calendar.hasNotes : '', hasPhotos ? t.calendar.hasPhotos : ''].filter(Boolean).join(', ');
+  const extras = [
+    mood ? t.mood.levels[mood - 1] : '',
+    b?.notes.some((n) => n.text.trim()) ? t.calendar.hasNotes : '',
+    hasPhotos ? t.calendar.hasPhotos : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
     <span role="gridcell" aria-selected={sel}>
       <button
         type="button"
         data-date={date}
         tabIndex={sel ? 0 : -1}
-        class={'day-cell' + (other ? ' other' : '') + (sel ? ' sel' : '') + (isToday ? ' today' : '') + (mood ? ' has-mood' : '')}
-        style={mood ? ({ '--tint': `var(--mood-${mood}-tint)`, '--mc': `var(--mood-${mood})` } as JSX.CSSProperties) : undefined}
+        class={
+          'day-cell' +
+          (other ? ' other' : '') +
+          (sel ? ' sel' : '') +
+          (isToday ? ' today' : '') +
+          (mood ? ' has-mood' : '')
+        }
+        style={mood ? { '--tint': `var(--mood-${mood}-tint)`, '--mc': `var(--mood-${mood})` } : undefined}
         aria-label={t.calendar.dayLabel(fmtLong(date), extras)}
         aria-current={isToday ? 'date' : undefined}
         onClick={onPick}
@@ -368,14 +487,21 @@ function DayPreview({ date }: { date: string }) {
       {notes.length ? (
         notes.map((n) => (
           <div key={n.id} class="dp-note">
-            {n.kind !== 'free' && <div class="label">{n.kind === 'answer' ? t.noteKinds.answer : t.noteKinds[n.kind]}</div>}
+            {n.kind !== 'free' && (
+              <div class="label">{n.kind === 'answer' ? t.noteKinds.answer : t.noteKinds[n.kind]}</div>
+            )}
             <Rich text={n.text} />
           </div>
         ))
       ) : (
         <p class="empty">{t.calendar.noEntry}</p>
       )}
-      <button type="button" class="btn btn-primary btn-block" style={{ marginTop: '12px' }} onClick={() => openLayer({ type: 'editor', date })}>
+      <button
+        type="button"
+        class="btn btn-primary btn-block"
+        style={{ marginTop: '12px' }}
+        onClick={() => openLayer({ type: 'editor', date })}
+      >
         {t.calendar.openThisDay}
       </button>
       <span class="visually-hidden">{fmtMedium(date)}</span>
@@ -383,4 +509,3 @@ function DayPreview({ date }: { date: string }) {
   );
 }
 
-export const _daysInMonth = daysInMonth;

@@ -25,7 +25,14 @@ export type ToolName =
 
 export type Layer =
   | { type: 'editor'; date: ISODate; focus?: 'note' }
-  | { type: 'event'; eventId?: string; originalDate?: ISODate; date?: ISODate; startMin?: number; prefill?: { title: string; start: string; end: string; rule?: import('../model/types').RecurrenceRule } }
+  | {
+      type: 'event';
+      eventId?: string;
+      originalDate?: ISODate;
+      date?: ISODate;
+      startMin?: number;
+      prefill?: { title: string; start: string; end: string; rule?: import('../model/types').RecurrenceRule };
+    }
   | { type: 'tool'; name: ToolName; arg?: string }
   | { type: 'photo'; date: ISODate; index: number };
 

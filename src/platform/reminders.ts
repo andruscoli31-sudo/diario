@@ -82,7 +82,14 @@ export function planMemories(
     if (!n) continue;
     const at = toInstant(`${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
     if (at <= now) continue;
-    out.push({ id: stableId('mem|' + day), at, title: texts.title, body: texts.body(n), date: day, kind: 'memories' });
+    out.push({
+      id: stableId('mem|' + day),
+      at,
+      title: texts.title,
+      body: texts.body(n),
+      date: day,
+      kind: 'memories',
+    });
   }
   return out;
 }

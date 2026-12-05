@@ -30,11 +30,13 @@ export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y!, m! - 1, d!).toLocaleDateString(dict.value.locale, opts);
 }
-export const fmtLong = (iso: string) => fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+export const fmtLong = (iso: string) =>
+  fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 export const fmtMedium = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'long', year: 'numeric' });
 export const fmtShort = (iso: string) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 export const fmtWeekday = (iso: string) => fmtDate(iso, { weekday: 'long' });
-export const fmtNum = (n: number, digits = 1) => n.toLocaleString(dict.value.locale, { maximumFractionDigits: digits });
+export const fmtNum = (n: number, digits = 1) =>
+  n.toLocaleString(dict.value.locale, { maximumFractionDigits: digits });
 export function fmtBytes(n: number) {
   const u = ['B', 'kB', 'MB', 'GB'];
   let i = 0;

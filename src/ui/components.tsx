@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useT } from '../i18n';
 import { closeLayer } from '../app/nav';
@@ -34,7 +34,7 @@ export function Layer(props: {
   useEffect(() => {
     const el = ref.current!;
     const prev = document.activeElement as HTMLElement | null;
-    el.querySelector<HTMLElement>('[data-autofocus]')?.focus() ?? el.querySelector<HTMLElement>('h2')?.focus();
+    (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('h2'))?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
         e.preventDefault();
@@ -48,9 +48,21 @@ export function Layer(props: {
     };
   }, []);
   return (
-    <div ref={ref} id={props.id} class={'sheet-layer' + (closing ? ' closing' : '')} role="dialog" aria-modal="true" aria-label={props.title}>
+    <div
+      ref={ref}
+      id={props.id}
+      class={'sheet-layer' + (closing ? ' closing' : '')}
+      role="dialog"
+      aria-modal="true"
+      aria-label={props.title}
+    >
       <div class="layer-head">
-        <button type="button" class="btn btn-ghost btn-icon" onClick={() => void close()} aria-label={props.closeLabel ?? t.common.close}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          onClick={() => void close()}
+          aria-label={props.closeLabel ?? t.common.close}
+        >
           <Icon name={props.closeIcon ?? 'arrowLeft'} />
         </button>
         <h2 tabIndex={-1}>{props.title}</h2>
@@ -73,7 +85,13 @@ export function Layer(props: {
 
 /* ================= Umorometro: cinque cerchi con etichetta (A7, H2) ================= */
 
-export function MoodMeter({ value, onChange }: { value: MoodLevel | undefined; onChange: (v: MoodLevel | undefined) => void }) {
+export function MoodMeter({
+  value,
+  onChange,
+}: {
+  value: MoodLevel | undefined;
+  onChange: (v: MoodLevel | undefined) => void;
+}) {
   const t = useT();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent) => {
@@ -103,13 +121,15 @@ export function MoodMeter({ value, onChange }: { value: MoodLevel | undefined; o
         return (
           <button
             key={l}
-            ref={(el) => (refs.current[l - 1] = el)}
+            ref={(el) => {
+              refs.current[l - 1] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={on}
             tabIndex={on || (!value && l === 3) ? 0 : -1}
             class={'mood-opt' + (on ? ' on' : '')}
-            style={{ '--mc': `var(--mood-${l})` } as JSX.CSSProperties}
+            style={{ '--mc': `var(--mood-${l})` }}
             onClick={() => onChange(on ? undefined : (l as MoodLevel))}
           >
             <span class="mood-circle" aria-hidden="true" />
@@ -124,7 +144,7 @@ export function MoodMeter({ value, onChange }: { value: MoodLevel | undefined; o
 export function MoodChip({ level }: { level: MoodLevel }) {
   const t = useT();
   return (
-    <span class="chip mood-chip" style={{ '--mc': `var(--mood-${level})` } as JSX.CSSProperties}>
+    <span class="chip mood-chip" style={{ '--mc': `var(--mood-${level})` }}>
       <span class="mood-dot" aria-hidden="true" />
       {t.mood.levels[level - 1]}
     </span>
@@ -142,12 +162,24 @@ export function WeatherChip({ code, temp }: { code: WeatherCode; temp?: number }
   );
 }
 
-export function WeatherPicker({ value, onChange }: { value: WeatherCode | undefined; onChange: (v: WeatherCode | undefined) => void }) {
+export function WeatherPicker({
+  value,
+  onChange,
+}: {
+  value: WeatherCode | undefined;
+  onChange: (v: WeatherCode | undefined) => void;
+}) {
   const t = useT();
   return (
     <div class="weather-grid" role="group" aria-label={t.weather.title}>
       {WEATHER_CODES.map((c) => (
-        <button key={c} type="button" class="weather-opt" aria-pressed={value === c} onClick={() => onChange(value === c ? undefined : c)}>
+        <button
+          key={c}
+          type="button"
+          class="weather-opt"
+          aria-pressed={value === c}
+          onClick={() => onChange(value === c ? undefined : c)}
+        >
           <Icon name={c} size={26} />
           <span>{t.weather.codes[c]}</span>
         </button>
@@ -159,7 +191,17 @@ export function WeatherPicker({ value, onChange }: { value: WeatherCode | undefi
 /* ================= Immagini con URL revocati (A3) ================= */
 
 /** Carica un blob dal database solo quando l'elemento è visibile, e revoca l'URL quando sparisce. */
-export function BlobImage({ blobKey, alt, class: cls, eager }: { blobKey: string; alt: string; class?: string; eager?: boolean }) {
+export function BlobImage({
+  blobKey,
+  alt,
+  class: cls,
+  eager,
+}: {
+  blobKey: string;
+  alt: string;
+  class?: string;
+  eager?: boolean;
+}) {
   const ref = useRef<HTMLImageElement>(null);
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -196,11 +238,28 @@ export function BlobImage({ blobKey, alt, class: cls, eager }: { blobKey: string
 
 /* ================= Varie ================= */
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <div class="segmented" role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} class={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          class={o.value === value ? 'on' : ''}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
         </button>
       ))}
@@ -208,7 +267,17 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function ToolCard({ icon, title, preview, onClick }: { icon: IconName; title: string; preview: string; onClick: () => void }) {
+export function ToolCard({
+  icon,
+  title,
+  preview,
+  onClick,
+}: {
+  icon: IconName;
+  title: string;
+  preview: string;
+  onClick: () => void;
+}) {
   return (
     <button type="button" class="tool-card" onClick={onClick}>
       <span class="tool-icon">
@@ -225,7 +294,14 @@ export function Progress({ done, total, label }: { done: number; total: number; 
   return (
     <div class="stack" style={{ gap: '6px' }}>
       <span class="hint">{label}</span>
-      <div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}>
+      <div
+        class="progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-label={label}
+      >
         <i style={{ width: pct + '%' }} />
       </div>
     </div>

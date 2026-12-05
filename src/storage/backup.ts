@@ -19,7 +19,11 @@ Il formato è descritto in docs/DATA-MODEL.md del progetto. Per ripristinare:
 Diario › Strumenti › Dati › Importa.
 `;
 
-export async function buildZip(snapshot: Snapshot, getBlob: (key: string) => Promise<Blob | null>, onProgress?: (d: number, t: number) => void): Promise<Uint8Array> {
+export async function buildZip(
+  snapshot: Snapshot,
+  getBlob: (key: string) => Promise<Blob | null>,
+  onProgress?: (d: number, t: number) => void,
+): Promise<Uint8Array> {
   const files: Zippable = {
     'diario.json': strToU8(JSON.stringify(snapshot, null, 1)),
     'LEGGIMI.txt': strToU8(README),
@@ -28,10 +32,15 @@ export async function buildZip(snapshot: Snapshot, getBlob: (key: string) => Pro
   let i = 0;
   for (const p of photos) {
     const full = await getBlob(p.blobKey);
-    if (full) files[`photos/${p.blobKey}${ext(full.type)}`] = [new Uint8Array(await full.arrayBuffer()), { level: 0 }];
+    if (full)
+      files[`photos/${p.blobKey}${ext(full.type)}`] = [
+        new Uint8Array(await full.arrayBuffer()),
+        { level: 0 },
+      ];
     if (p.thumbKey !== p.blobKey) {
       const th = await getBlob(p.thumbKey);
-      if (th) files[`thumbs/${p.thumbKey}${ext(th.type)}`] = [new Uint8Array(await th.arrayBuffer()), { level: 0 }];
+      if (th)
+        files[`thumbs/${p.thumbKey}${ext(th.type)}`] = [new Uint8Array(await th.arrayBuffer()), { level: 0 }];
     }
     onProgress?.(++i, photos.length);
   }
@@ -54,7 +63,9 @@ export async function encryptBackup(data: Uint8Array, passphrase: string): Promi
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await passKey(passphrase, salt, PBKDF2_ITERATIONS);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data as BufferSource));
-  const header = strToU8(MAGIC + JSON.stringify({ salt: b64.enc(salt), iv: b64.enc(iv), iterations: PBKDF2_ITERATIONS }) + '\n');
+  const header = strToU8(
+    MAGIC + JSON.stringify({ salt: b64.enc(salt), iv: b64.enc(iv), iterations: PBKDF2_ITERATIONS }) + '\n',
+  );
   const out = new Uint8Array(header.length + ct.length);
   out.set(header);
   out.set(ct, header.length);
@@ -68,24 +79,45 @@ export function isEncryptedBackup(bytes: Uint8Array) {
 export async function decryptBackup(bytes: Uint8Array, passphrase: string): Promise<Uint8Array> {
   const start = MAGIC.length;
   const nl = bytes.indexOf(10, start);
-  const h = JSON.parse(strFromU8(bytes.subarray(start, nl))) as { salt: string; iv: string; iterations: number };
+  const h = JSON.parse(strFromU8(bytes.subarray(start, nl))) as {
+    salt: string;
+    iv: string;
+    iterations: number;
+  };
   const key = await passKey(passphrase, b64.dec(h.salt), h.iterations);
   try {
-    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(h.iv) as BufferSource }, key, bytes.subarray(nl + 1) as BufferSource));
+    return new Uint8Array(
+      await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64.dec(h.iv) as BufferSource },
+        key,
+        bytes.subarray(nl + 1) as BufferSource,
+      ),
+    );
   } catch {
     throw new ImportError('wrongPassphrase');
   }
 }
 
 async function passKey(pass: string, salt: Uint8Array, iterations: number) {
-  const base = await crypto.subtle.importKey('raw', strToU8(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const base = await crypto.subtle.importKey('raw', strToU8(pass.normalize('NFKC')), 'PBKDF2', false, [
+    'deriveKey',
+  ]);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
 }
 
 /* ---------------- Lettura di un file da importare (B2) ---------------- */
 
 export class ImportError extends Error {
-  constructor(public code: 'unknown' | 'invalid' | 'wrongPassphrase' | 'needsPassphrase' | 'newer', detail = '') {
+  constructor(
+    public code: 'unknown' | 'invalid' | 'wrongPassphrase' | 'needsPassphrase' | 'newer',
+    detail = '',
+  ) {
     super(code + (detail ? ': ' + detail : ''));
   }
 }
@@ -100,7 +132,11 @@ export interface ParsedImport {
   ics?: ParsedICSEvent[];
 }
 
-export async function parseImportFile(bytes: Uint8Array, name: string, passphrase?: string): Promise<ParsedImport> {
+export async function parseImportFile(
+  bytes: Uint8Array,
+  name: string,
+  passphrase?: string,
+): Promise<ParsedImport> {
   if (isEncryptedBackup(bytes)) {
     if (!passphrase) throw new ImportError('needsPassphrase');
     bytes = await decryptBackup(bytes, passphrase);
@@ -146,7 +182,14 @@ export function parseImportText(text: string): ParsedImport {
 function readSnapshotJSON(o: unknown): Snapshot {
   const s = upgradeSnapshot(o as Snapshot);
   const issues = validateSnapshot(s);
-  if (issues.length) throw new ImportError('invalid', issues.slice(0, 3).map((i) => `${i.entity} ${i.id}: ${i.problem}`).join('; '));
+  if (issues.length)
+    throw new ImportError(
+      'invalid',
+      issues
+        .slice(0, 3)
+        .map((i) => `${i.entity} ${i.id}: ${i.problem}`)
+        .join('; '),
+    );
   return s;
 }
 
@@ -161,7 +204,20 @@ export function dataUrlsToBlobs(m: Record<string, string>): Map<string, Blob> {
 }
 
 function emptyLike(): Snapshot {
-  return { format: 'diario-snapshot', schema: 5, exportedAt: Date.now(), app: '', days: [], notes: [], events: [], photos: [], categories: [], places: [], countdowns: [], settings: null };
+  return {
+    format: 'diario-snapshot',
+    schema: 5,
+    exportedAt: Date.now(),
+    app: '',
+    days: [],
+    notes: [],
+    events: [],
+    photos: [],
+    categories: [],
+    places: [],
+    countdowns: [],
+    settings: null,
+  };
 }
 
 /* ---------------- Anteprima e fusione dei duplicati (B2) ---------------- */
@@ -180,7 +236,12 @@ export interface MergePlan {
  * Prepara la fusione: stesso id → vince la modifica più recente; contenuto identico con id diverso → duplicato scartato.
  * Restituisce solo ciò che va scritto (nuovi e aggiornati).
  */
-export function planMerge(existing: Snapshot, inc: Snapshot, blobs: Map<string, Blob>, existingBlobKeys: Set<string>): MergePlan {
+export function planMerge(
+  existing: Snapshot,
+  inc: Snapshot,
+  blobs: Map<string, Blob>,
+  existingBlobKeys: Set<string>,
+): MergePlan {
   const plan: MergePlan = {
     merged: { ...emptyLike(), settings: null },
     incoming: countSnapshot(inc),
@@ -254,7 +315,8 @@ export function planMerge(existing: Snapshot, inc: Snapshot, blobs: Map<string, 
       plan.missingFiles++;
       continue;
     }
-    const fixed: Photo = blobs.has(p.thumbKey) || existingBlobKeys.has(p.thumbKey) ? p : { ...p, thumbKey: p.blobKey };
+    const fixed: Photo =
+      blobs.has(p.thumbKey) || existingBlobKeys.has(p.thumbKey) ? p : { ...p, thumbKey: p.blobKey };
     m.photos.push(fixed);
     plan.added.photos++;
   }
@@ -285,7 +347,10 @@ export function planMerge(existing: Snapshot, inc: Snapshot, blobs: Map<string, 
     return true;
   });
   simple(existing.categories, incCats, m.categories);
-  if (remap.size) m.events = m.events.map((e) => (e.categoryId && remap.has(e.categoryId) ? { ...e, categoryId: remap.get(e.categoryId)! } : e));
+  if (remap.size)
+    m.events = m.events.map((e) =>
+      e.categoryId && remap.has(e.categoryId) ? { ...e, categoryId: remap.get(e.categoryId)! } : e,
+    );
   simple(existing.places, inc.places, m.places);
   simple(existing.countdowns, inc.countdowns, m.countdowns);
   return plan;

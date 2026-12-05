@@ -1,0 +1,29 @@
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--blue-soft);
+  margin: 0;
+}
+.banner.warn {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+}
+.steps {
+  padding-left: 1.4em;
+  line-height: 1.6;
+}
+.steps li + li {
+  margin-top: 6px;
+}
+.strength-weak {
+  color: var(--danger);
+}

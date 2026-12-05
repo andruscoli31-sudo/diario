@@ -24,7 +24,9 @@ try {
   console.table({ prima: report.before, dopo: { ...report.after } });
   if (report.warnings.length) console.log('Avvisi:\n - ' + report.warnings.join('\n - '));
   if (report.source === 'diario.v1' && report.after.photos > 0)
-    console.log(`Nota: ${report.after.photos} foto sono citate ma i file restano nel browser della v4. Usa l’esportazione della 4.1 o la v5 web sulla stessa origine.`);
+    console.log(
+      `Nota: ${report.after.photos} foto sono citate ma i file restano nel browser della v4. Usa l’esportazione della 4.1 o la v5 web sulla stessa origine.`,
+    );
 } catch (e) {
   console.error(e instanceof MigrationError ? 'Migrazione non riuscita: ' + e.message : e);
   process.exit(1);

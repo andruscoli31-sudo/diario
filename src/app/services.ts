@@ -1,6 +1,6 @@
 import { effect } from '@preact/signals';
 import { t } from '../i18n';
-import { addDays, dateOf, minutesOf, hhmm, todayISO } from '../model/dates';
+import { dateOf, minutesOf, hhmm, todayISO } from '../model/dates';
 import { newId } from '../model/ids';
 import { PHOTO_QUALITY } from '../model/settings';
 import type { ISODate, Photo, Snapshot } from '../model/types';
@@ -74,7 +74,14 @@ export async function ensureThumbnails() {
       const full = await repo.getBlob(p.blobKey);
       if (!full) continue;
       const { thumb, width, height } = await makeThumb(full);
-      const next: Photo = { ...p, thumbKey: p.id + '-t', width, height, bytes: full.size, mime: full.type || 'image/jpeg' };
+      const next: Photo = {
+        ...p,
+        thumbKey: p.id + '-t',
+        width,
+        height,
+        bytes: full.size,
+        mime: full.type || 'image/jpeg',
+      };
       await repo.putPhoto(next, full, thumb);
     } catch {
       /* riproverà al prossimo avvio */
@@ -100,9 +107,19 @@ export async function rescheduleNow() {
     }
     const tx = t();
     const list = s.remindersEnabled
-      ? planReminders(eventIndex, Date.now(), { body: tx.notif.reminderBody, bodyDayBefore: tx.notif.reminderBodyDayBefore, fallbackTitle: tx.event.defaultTitle })
+      ? planReminders(eventIndex, Date.now(), {
+          body: tx.notif.reminderBody,
+          bodyDayBefore: tx.notif.reminderBodyDayBefore,
+          fallbackTitle: tx.event.defaultTitle,
+        })
       : [];
-    if (s.memoriesNotification) list.push(...planMemories(contentDates.peek(), Date.now(), s.memoriesNotificationTime, { title: tx.notif.memoriesTitle, body: tx.notif.memoriesBody }));
+    if (s.memoriesNotification)
+      list.push(
+        ...planMemories(contentDates.peek(), Date.now(), s.memoriesNotificationTime, {
+          title: tx.notif.memoriesTitle,
+          body: tx.notif.memoriesBody,
+        }),
+      );
     await n.replaceAll(list);
   } catch (e) {
     console.warn('Programmazione promemoria non riuscita', e);
@@ -149,7 +166,12 @@ export function installWidgetUpdater() {
       const startsToday = dateOf(o.start) === d;
       return `${startsToday ? hhmm(minutesOf(o.start)) : '…'}  ${o.title}`;
     });
-    void DiarioNative.updateWidget({ title: tx.today.agenda, lines: lines.slice(0, 6), empty: tx.today.agendaEmpty, write: tx.nav.write }).catch(() => {});
+    void DiarioNative.updateWidget({
+      title: tx.today.agenda,
+      lines: lines.slice(0, 6),
+      empty: tx.today.agendaEmpty,
+      write: tx.nav.write,
+    }).catch(() => {});
   });
 }
 
@@ -167,13 +189,18 @@ export async function exportZip(onProgress?: (d: number, t: number) => void, pas
 }
 
 /* Backup automatico (B6). Web: cartella scelta con File System Access; APK: Documenti/Diario. */
-type DirHandle = FileSystemDirectoryHandle & { requestPermission?: (o: { mode: string }) => Promise<string>; queryPermission?: (o: { mode: string }) => Promise<string> };
+type DirHandle = FileSystemDirectoryHandle & {
+  requestPermission?: (o: { mode: string }) => Promise<string>;
+  queryPermission?: (o: { mode: string }) => Promise<string>;
+};
 
 export const canPickFolder = () => 'showDirectoryPicker' in window;
 
 export async function chooseBackupFolder(): Promise<boolean> {
   try {
-    const h = (await (window as unknown as { showDirectoryPicker: (o: object) => Promise<DirHandle> }).showDirectoryPicker({ mode: 'readwrite', id: 'diario-backup' })) as DirHandle;
+    const h = (await (
+      window as unknown as { showDirectoryPicker: (o: object) => Promise<DirHandle> }
+    ).showDirectoryPicker({ mode: 'readwrite', id: 'diario-backup' })) as DirHandle;
     await repo.putMeta('backupDir', h);
     return true;
   } catch {
@@ -198,7 +225,11 @@ export async function runBackup(manual = false): Promise<boolean> {
         else return false;
       } else {
         const perm = (await dir.queryPermission?.({ mode: 'readwrite' })) ?? 'granted';
-        if (perm !== 'granted' && (!manual || (await dir.requestPermission?.({ mode: 'readwrite' })) !== 'granted')) return false;
+        if (
+          perm !== 'granted' &&
+          (!manual || (await dir.requestPermission?.({ mode: 'readwrite' })) !== 'granted')
+        )
+          return false;
         const fh = await dir.getFileHandle(name, { create: true });
         const w = await fh.createWritable();
         await w.write(bytes as BlobPart);
@@ -259,7 +290,13 @@ export function detectLocalV4(): V4Found | null {
     const p = JSON.parse(raw) as { days?: Record<string, { ph?: string[] }> };
     const days = Object.keys(p.days ?? {}).length;
     const photos = Object.values(p.days ?? {}).reduce((a, d) => a + (d.ph?.length ?? 0), 0);
-    return { raw, days, photos, pref: localStorage.getItem('diario.pref'), conti: localStorage.getItem('diario.conti') };
+    return {
+      raw,
+      days,
+      photos,
+      pref: localStorage.getItem('diario.pref'),
+      conti: localStorage.getItem('diario.conti'),
+    };
   } catch {
     return null;
   }
@@ -294,8 +331,16 @@ async function readV4Photo(db: IDBDatabase, id: string): Promise<Blob | null> {
  * Migra i dati della v4 trovati sulla stessa origine, in un'unica transazione.
  * Non modifica né cancella i dati originali.
  */
-export async function migrateLocalV4(found: V4Found): Promise<{ report: MigrationReport; missingPhotos: number }> {
-  const input = { format: 'diario-v4-export', 'diario.v1': found.raw, 'diario.pref': found.pref, 'diario.conti': found.conti, photos: {} };
+export async function migrateLocalV4(
+  found: V4Found,
+): Promise<{ report: MigrationReport; missingPhotos: number }> {
+  const input = {
+    format: 'diario-v4-export',
+    'diario.v1': found.raw,
+    'diario.pref': found.pref,
+    'diario.conti': found.conti,
+    photos: {},
+  };
   const { snapshot, report } = migrateV4(input);
   const blobs = new Map<string, Blob>();
   const db = await openV4PhotoDB();
@@ -337,7 +382,9 @@ export async function wipeEverything() {
   await repo.wipeAll();
   if (isNative()) {
     await DiarioNative.vaultClear().catch(() => {});
-    await notifier().replaceAll([]).catch(() => {});
+    await notifier()
+      .replaceAll([])
+      .catch(() => {});
   }
   resetMemory();
   settings.value = await repo.getSettings();
@@ -365,8 +412,4 @@ export async function requestPersistence(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export function yesterdayOf(d: ISODate) {
-  return addDays(d, -1);
 }

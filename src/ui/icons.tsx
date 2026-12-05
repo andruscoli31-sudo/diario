@@ -125,5 +125,14 @@ export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 22, label }: { name: IconName; size?: number; label?: string }) {
   const C = ICONS[name] as ComponentType<Record<string, unknown>>;
-  return <C size={size} strokeWidth={1.5} aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} class="icon" />;
+  return (
+    <C
+      size={size}
+      strokeWidth={1.5}
+      aria-hidden={label ? undefined : 'true'}
+      aria-label={label}
+      role={label ? 'img' : undefined}
+      class="icon"
+    />
+  );
 }

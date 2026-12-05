@@ -45,20 +45,38 @@ export const DARK: Palette = {
 };
 
 /** Umore: cinque passi dal freddo al caldo (1 = pessimo … 5 = ottimo). */
-export const MOOD_COLORS = ['#4E6FA8', '#6F9FC0', '#A9A08A', '#E0A050', '#D35F3A'] as const;
+export const MOOD_COLORS = ['#3F5F9E', '#86B6D6', '#8F887A', '#EBA048', '#C64B2B'] as const;
 
 /** Colori proposti per le categorie (devono restare distinguibili in entrambi i temi). */
-export const CATEGORY_COLORS = ['#B04832', '#D98A2B', '#B59A1E', '#5E8C4A', '#2F8F7A', '#3D5A80', '#6A5FB0', '#A0508E', '#7A6B5D', '#4F6D7A'] as const;
+export const CATEGORY_COLORS = [
+  '#B04832',
+  '#D98A2B',
+  '#B59A1E',
+  '#5E8C4A',
+  '#2F8F7A',
+  '#3D5A80',
+  '#6A5FB0',
+  '#A0508E',
+  '#7A6B5D',
+  '#4F6D7A',
+] as const;
 
 export const FONT_SERIF = "'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif";
-export const FONT_SANS = "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export const FONT_SANS =
+  "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 /** Mescola due colori esadecimali (p = quota del primo). */
 export function mix(a: string, b: string, p: number): string {
   const pa = hex(a),
     pb = hex(b);
   const c = pa.map((v, i) => Math.round(v * p + pb[i]! * (1 - p)));
-  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return (
+    '#' +
+    c
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
 }
 function hex(h: string) {
   const s = h.replace('#', '');

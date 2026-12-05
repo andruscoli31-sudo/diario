@@ -110,11 +110,21 @@ function parseMaybeJSON<T>(v: unknown, what: string): T | null {
   return v as T;
 }
 
-export function detectV4(input: unknown): { days: Record<string, V4Day>; pref: V4Pref | null; conti: V4Conto[]; photos: Record<string, string>; source: MigrationReport['source']; saved?: number } {
+export function detectV4(input: unknown): {
+  days: Record<string, V4Day>;
+  pref: V4Pref | null;
+  conti: V4Conto[];
+  photos: Record<string, string>;
+  source: MigrationReport['source'];
+  saved?: number;
+} {
   const obj = parseMaybeJSON<Record<string, unknown>>(input, 'File');
   if (!obj || typeof obj !== 'object') throw new MigrationError('Contenuto vuoto o non riconosciuto');
   if (obj.format === 'diario-v4-export') {
-    const d = parseMaybeJSON<{ days?: Record<string, V4Day>; saved?: number }>(obj['diario.v1'], 'diario.v1') ?? { days: {} };
+    const d = parseMaybeJSON<{ days?: Record<string, V4Day>; saved?: number }>(
+      obj['diario.v1'],
+      'diario.v1',
+    ) ?? { days: {} };
     return {
       days: d.days ?? {},
       pref: parseMaybeJSON<V4Pref>(obj['diario.pref'], 'diario.pref'),
@@ -125,15 +135,33 @@ export function detectV4(input: unknown): { days: Record<string, V4Day>; pref: V
     };
   }
   if (obj.days && typeof obj.days === 'object') {
-    return { days: obj.days as Record<string, V4Day>, pref: null, conti: [], photos: {}, source: 'diario.v1', saved: typeof obj.saved === 'number' ? obj.saved : undefined };
+    return {
+      days: obj.days as Record<string, V4Day>,
+      pref: null,
+      conti: [],
+      photos: {},
+      source: 'diario.v1',
+      saved: typeof obj.saved === 'number' ? obj.saved : undefined,
+    };
   }
   const keys = Object.keys(obj);
-  if (keys.length === 0 || keys.every(isValidISODate)) return { days: obj as Record<string, V4Day>, pref: null, conti: [], photos: {}, source: 'days' };
-  throw new MigrationError('Formato non riconosciuto: serve il contenuto di diario.v1 o un’esportazione della v4.1');
+  if (keys.length === 0 || keys.every(isValidISODate))
+    return { days: obj as Record<string, V4Day>, pref: null, conti: [], photos: {}, source: 'days' };
+  throw new MigrationError(
+    'Formato non riconosciuto: serve il contenuto di diario.v1 o un’esportazione della v4.1',
+  );
 }
 
 export function countV4(days: Record<string, V4Day>, conti: V4Conto[]): V4Counts {
-  const c: V4Counts = { days: 0, notes: 0, events: 0, recurring: 0, photos: 0, countdowns: conti.length, words: 0 };
+  const c: V4Counts = {
+    days: 0,
+    notes: 0,
+    events: 0,
+    recurring: 0,
+    photos: 0,
+    countdowns: conti.length,
+    words: 0,
+  };
   for (const [date, d] of Object.entries(days)) {
     if (!d || typeof d !== 'object' || !isValidISODate(date)) continue; // i giorni con data non valida sono segnalati negli avvisi
     c.days++;
@@ -151,7 +179,10 @@ export function countV4(days: Record<string, V4Day>, conti: V4Conto[]): V4Counts
   return c;
 }
 
-export function migrateV4(input: unknown, opts: { now?: number; newId?: () => string } = {}): { snapshot: Snapshot; report: MigrationReport } {
+export function migrateV4(
+  input: unknown,
+  opts: { now?: number; newId?: () => string } = {},
+): { snapshot: Snapshot; report: MigrationReport } {
   const now = opts.now ?? Date.now();
   let seq = 0;
   const newId = opts.newId ?? (() => `m${now.toString(36)}${(seq++).toString(36).padStart(4, '0')}`);
@@ -191,7 +222,9 @@ export function migrateV4(input: unknown, opts: { now?: number; newId?: () => st
 
   for (const [date, d] of Object.entries(src.days).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (!isValidISODate(date)) {
-      warnings.push(`Giorno con data non valida ignorato: «${date}» (il contenuto originale resta nel file della v4)`);
+      warnings.push(
+        `Giorno con data non valida ignorato: «${date}» (il contenuto originale resta nel file della v4)`,
+      );
       continue;
     }
     if (!d || typeof d !== 'object') continue;
@@ -271,7 +304,14 @@ export function migrateV4(input: unknown, opts: { now?: number; newId?: () => st
       warnings.push(`Conto «${c?.name ?? ''}» con data non valida ignorato`);
       continue;
     }
-    const cd: Countdown = { id: c.id ? String(c.id) : newId(), name: c.name ?? '', date: c.date, pinned: false, createdAt: now, updatedAt: now };
+    const cd: Countdown = {
+      id: c.id ? String(c.id) : newId(),
+      name: c.name ?? '',
+      date: c.date,
+      pinned: false,
+      createdAt: now,
+      updatedAt: now,
+    };
     snap.countdowns.push(cd);
   }
 
@@ -281,14 +321,31 @@ export function migrateV4(input: unknown, opts: { now?: number; newId?: () => st
   snap.settings = settings;
 
   const issues = validateSnapshot(snap);
-  if (issues.length) throw new MigrationError('Dati convertiti non validi: ' + issues.slice(0, 3).map((i) => `${i.entity} ${i.id}: ${i.problem}`).join('; '));
+  if (issues.length)
+    throw new MigrationError(
+      'Dati convertiti non validi: ' +
+        issues
+          .slice(0, 3)
+          .map((i) => `${i.entity} ${i.id}: ${i.problem}`)
+          .join('; '),
+    );
 
   const after = countSnapshot(snap);
   // Verifica senza perdite
-  if (after.notes !== before.notes || after.events !== before.events || after.photos !== before.photos || after.recurring > before.recurring)
-    throw new MigrationError(`Conteggi non coerenti dopo la conversione (prima ${JSON.stringify(before)}, dopo ${JSON.stringify(after)})`);
+  if (
+    after.notes !== before.notes ||
+    after.events !== before.events ||
+    after.photos !== before.photos ||
+    after.recurring > before.recurring
+  )
+    throw new MigrationError(
+      `Conteggi non coerenti dopo la conversione (prima ${JSON.stringify(before)}, dopo ${JSON.stringify(after)})`,
+    );
 
-  return { snapshot: snap, report: { source: src.source, before, after, warnings, photoDataUrls: src.photos } };
+  return {
+    snapshot: snap,
+    report: { source: src.source, before, after, warnings, photoDataUrls: src.photos },
+  };
 }
 
 function noonOf(date: string) {

@@ -28,7 +28,9 @@ const subtle = () => globalThis.crypto.subtle;
 const rand = (n: number) => globalThis.crypto.getRandomValues(new Uint8Array(n));
 
 async function deriveKEK(pin: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-  const base = await subtle().importKey('raw', enc.encode(pin.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  const base = await subtle().importKey('raw', enc.encode(pin.normalize('NFKC')), 'PBKDF2', false, [
+    'deriveKey',
+  ]);
   return subtle().deriveKey(
     { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
     base,
@@ -42,7 +44,11 @@ export async function generateDEK(): Promise<CryptoKey> {
   return subtle().generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
 }
 
-export async function wrapDEK(dek: CryptoKey, pin: string, iterations = PBKDF2_ITERATIONS): Promise<KeyEnvelope> {
+export async function wrapDEK(
+  dek: CryptoKey,
+  pin: string,
+  iterations = PBKDF2_ITERATIONS,
+): Promise<KeyEnvelope> {
   const salt = rand(16);
   const iv = rand(12);
   const kek = await deriveKEK(pin, salt, iterations);
@@ -60,10 +66,15 @@ export class WrongPinError extends Error {
 export async function unwrapDEK(env: KeyEnvelope, pin: string, extractable = false): Promise<CryptoKey> {
   const kek = await deriveKEK(pin, env.salt, env.iterations);
   try {
-    return await subtle().unwrapKey('raw', env.wrapped, kek, { name: 'AES-GCM', iv: env.iv as BufferSource }, { name: 'AES-GCM', length: 256 }, extractable, [
-      'encrypt',
-      'decrypt',
-    ]);
+    return await subtle().unwrapKey(
+      'raw',
+      env.wrapped,
+      kek,
+      { name: 'AES-GCM', iv: env.iv as BufferSource },
+      { name: 'AES-GCM', length: 256 },
+      extractable,
+      ['encrypt', 'decrypt'],
+    );
   } catch {
     throw new WrongPinError();
   }
@@ -73,7 +84,10 @@ export async function exportRawKey(k: CryptoKey): Promise<Uint8Array> {
   return new Uint8Array(await subtle().exportKey('raw', k));
 }
 export async function importRawKey(raw: Uint8Array, extractable = false): Promise<CryptoKey> {
-  return subtle().importKey('raw', raw as BufferSource, { name: 'AES-GCM', length: 256 }, extractable, ['encrypt', 'decrypt']);
+  return subtle().importKey('raw', raw as BufferSource, { name: 'AES-GCM', length: 256 }, extractable, [
+    'encrypt',
+    'decrypt',
+  ]);
 }
 
 export async function sealBytes(key: CryptoKey, data: ArrayBuffer | Uint8Array): Promise<Sealed> {

@@ -10,7 +10,9 @@ export interface DiarioNativePlugin {
   /** Testo condiviso verso l'app (G2) e azione di avvio (scorciatoie G3, widget G1). Si consuma una volta. */
   consumeLaunch(): Promise<{ sharedText?: string; action?: 'new-note' | 'new-event' | 'today' }>;
   /** Apre una schermata di sistema. */
-  openSettings(o: { target: 'autostart' | 'battery' | 'notifications' | 'exactAlarm' | 'app' }): Promise<{ opened: boolean }>;
+  openSettings(o: {
+    target: 'autostart' | 'battery' | 'notifications' | 'exactAlarm' | 'app';
+  }): Promise<{ opened: boolean }>;
   deviceInfo(): Promise<{ manufacturer: string; sdk: number; xiaomi: boolean }>;
   /** Aggiorna il widget con l'agenda di oggi (testo già tradotto, niente dati sensibili oltre ai titoli). */
   updateWidget(o: { title: string; lines: string[]; empty: string; write: string }): Promise<void>;
@@ -23,7 +25,10 @@ export interface DiarioNativePlugin {
   vaultStore(o: { key: string; title: string; cancel: string }): Promise<void>;
   vaultLoad(o: { title: string; cancel: string }): Promise<{ key: string }>;
   vaultClear(): Promise<void>;
-  addListener(event: 'launch', fn: (d: { sharedText?: string; action?: string }) => void): Promise<{ remove: () => Promise<void> }>;
+  addListener(
+    event: 'launch',
+    fn: (d: { sharedText?: string; action?: string }) => void,
+  ): Promise<{ remove: () => Promise<void> }>;
 }
 
 export const isNative = () => Capacitor.isNativePlatform();

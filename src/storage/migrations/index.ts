@@ -16,13 +16,15 @@ export class SchemaError extends Error {}
 export function upgradeSnapshot(input: Snapshot): Snapshot {
   let s = { ...input };
   if (typeof s.schema !== 'number') throw new SchemaError('Versione dello schema mancante');
-  if (s.schema > SCHEMA_VERSION) throw new SchemaError(`Il file viene da una versione più recente (schema ${s.schema}). Aggiorna l’app.`);
+  if (s.schema > SCHEMA_VERSION)
+    throw new SchemaError(`Il file viene da una versione più recente (schema ${s.schema}). Aggiorna l’app.`);
   while (s.schema < SCHEMA_VERSION) {
     const step = SNAPSHOT_MIGRATIONS[s.schema];
     if (!step) throw new SchemaError(`Nessuna migrazione dallo schema ${s.schema}`);
     s = step(s);
   }
-  for (const k of ['days', 'notes', 'events', 'photos', 'categories', 'places', 'countdowns'] as const) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ['days', 'notes', 'events', 'photos', 'categories', 'places', 'countdowns'] as const)
+    if (!Array.isArray(s[k])) s[k] = [];
   if (s.settings) s.settings = withDefaults(s.settings);
   return s;
 }

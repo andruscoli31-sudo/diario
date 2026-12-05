@@ -1,7 +1,15 @@
 import { useComputed } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { fmtLong, useT, locale } from '../../i18n';
-import { continueList, parseBlocks, toggleBold, toggleLinePrefix, type Block, type Edit, type Inline } from '../../model/format';
+import {
+  continueList,
+  parseBlocks,
+  toggleBold,
+  toggleLinePrefix,
+  type Block,
+  type Edit,
+  type Inline,
+} from '../../model/format';
 import { hashtagAtCursor, wordCount } from '../../model/text';
 import type { NoteKind } from '../../model/types';
 import { openLayer } from '../../app/nav';
@@ -54,7 +62,11 @@ export function EditorLayer({ date }: { date: string }) {
           <span>{t.editor.wordsMonth(words.month)}</span>
           <span class="spacer" />
           <span role="status" class={state === 'error' ? 'error-text' : ''}>
-            {state === 'saving' ? t.common.saving : state === 'error' ? t.common.saveError : t.editor.draftSaved}
+            {state === 'saving'
+              ? t.common.saving
+              : state === 'error'
+                ? t.common.saveError
+                : t.editor.draftSaved}
           </span>
         </>
       }
@@ -67,7 +79,13 @@ export function EditorLayer({ date }: { date: string }) {
         <MoodMeter value={day?.mood} onChange={(v) => patchDayMeta(date, { mood: v })} />
       </section>
 
-      <NoteArea date={date} kind="free" label={t.noteKinds.free!} placeholder={t.editor.notePlaceholder} big />
+      <NoteArea
+        date={date}
+        kind="free"
+        label={t.noteKinds.free!}
+        placeholder={t.editor.notePlaceholder}
+        big
+      />
 
       <section class="ed-block" aria-labelledby="ed-weather">
         <h3 id="ed-weather" class="section-title">
@@ -75,7 +93,9 @@ export function EditorLayer({ date }: { date: string }) {
         </h3>
         <WeatherPicker
           value={day?.weather?.code}
-          onChange={(code) => patchDayMeta(date, { weather: code ? { ...(day?.weather ?? {}), code } : undefined })}
+          onChange={(code) =>
+            patchDayMeta(date, { weather: code ? { ...(day?.weather ?? {}), code } : undefined })
+          }
         />
         {day?.weather && (
           <div class="row" style={{ marginTop: '8px' }}>
@@ -102,7 +122,11 @@ export function EditorLayer({ date }: { date: string }) {
                 class="input"
                 placeholder={t.weather.note}
                 value={day.weather.note ?? ''}
-                onInput={(e) => patchDayMeta(date, { weather: { ...day.weather!, note: (e.target as HTMLInputElement).value } })}
+                onInput={(e) =>
+                  patchDayMeta(date, {
+                    weather: { ...day.weather!, note: (e.target as HTMLInputElement).value },
+                  })
+                }
               />
             </label>
           </div>
@@ -118,7 +142,16 @@ export function EditorLayer({ date }: { date: string }) {
         const kind: NoteKind = p.builtin ?? 'answer';
         const label = p.text || (p.builtin ? t.noteKinds[p.builtin]! : '');
         const ph = p.builtin ? t.promptDefaults[p.builtin]! : p.text;
-        return <NoteArea key={p.id} date={date} kind={kind} promptId={p.builtin ? undefined : p.id} label={label} placeholder={ph} />;
+        return (
+          <NoteArea
+            key={p.id}
+            date={date}
+            kind={kind}
+            promptId={p.builtin ? undefined : p.id}
+            label={label}
+            placeholder={ph}
+          />
+        );
       })}
 
       <Gallery date={date} />
@@ -129,7 +162,21 @@ export function EditorLayer({ date }: { date: string }) {
 
 /* ---------------- Area di testo con formattazione (C1), hashtag (C5), dettatura (C4) ---------------- */
 
-function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: string; kind: NoteKind; promptId?: string; label: string; placeholder: string; big?: boolean }) {
+function NoteArea({
+  date,
+  kind,
+  promptId,
+  label,
+  placeholder,
+  big,
+}: {
+  date: string;
+  kind: NoteKind;
+  promptId?: string;
+  label: string;
+  placeholder: string;
+  big?: boolean;
+}) {
   const t = useT();
   const value = noteText(daySignal(date).value, kind, promptId);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -187,7 +234,10 @@ function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: str
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         const d = e.key === 'ArrowDown' ? 1 : -1;
-        setSuggest({ ...suggest, active: (suggest.active + d + suggest.items.length) % suggest.items.length });
+        setSuggest({
+          ...suggest,
+          active: (suggest.active + d + suggest.items.length) % suggest.items.length,
+        });
         return;
       }
       if (e.key === 'Enter' || e.key === 'Tab') {
@@ -240,7 +290,13 @@ function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: str
       }
       return;
     }
-    const SR = (window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec }).SpeechRecognition ??
+    const SR =
+      (
+        window as unknown as {
+          SpeechRecognition?: new () => SpeechRec;
+          webkitSpeechRecognition?: new () => SpeechRec;
+        }
+      ).SpeechRecognition ??
       (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec }).webkitSpeechRecognition;
     if (!SR) return toast(t.editor.dictateUnavailable, 'error');
     const rec = new SR();
@@ -248,7 +304,8 @@ function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: str
     rec.interimResults = false;
     rec.continuous = true;
     rec.onresult = (ev) => {
-      for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i]!.isFinal) insert(ev.results[i]![0]!.transcript.trim());
+      for (let i = ev.resultIndex; i < ev.results.length; i++)
+        if (ev.results[i]!.isFinal) insert(ev.results[i]![0]!.transcript.trim());
     };
     rec.onend = () => setListening(false);
     rec.onerror = () => setListening(false);
@@ -269,25 +326,69 @@ function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: str
         <span class="kbd-hint">{t.common.words(wordCount(value))}</span>
       </div>
       <div class="fmt-bar" role="toolbar" aria-label={t.editor.format} aria-controls={id}>
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.editor.bold} title={t.editor.bold} onMouseDown={(e) => e.preventDefault()} onClick={() => fmt('bold')} disabled={preview}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.editor.bold}
+          title={t.editor.bold}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fmt('bold')}
+          disabled={preview}
+        >
           <Icon name="bold" size={20} />
         </button>
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.editor.list} title={t.editor.list} onMouseDown={(e) => e.preventDefault()} onClick={() => fmt('ul')} disabled={preview}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.editor.list}
+          title={t.editor.list}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fmt('ul')}
+          disabled={preview}
+        >
           <Icon name="list" size={20} />
         </button>
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.editor.numbered} title={t.editor.numbered} onMouseDown={(e) => e.preventDefault()} onClick={() => fmt('ol')} disabled={preview}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.editor.numbered}
+          title={t.editor.numbered}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fmt('ol')}
+          disabled={preview}
+        >
           <Icon name="listOrdered" size={20} />
         </button>
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.editor.quote} title={t.editor.quote} onMouseDown={(e) => e.preventDefault()} onClick={() => fmt('quote')} disabled={preview}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.editor.quote}
+          title={t.editor.quote}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fmt('quote')}
+          disabled={preview}
+        >
           <Icon name="quote" size={20} />
         </button>
         {canDictate && (
-          <button type="button" class={'btn btn-ghost btn-icon' + (listening ? ' listening' : '')} aria-pressed={listening} aria-label={listening ? t.editor.dictateStop : t.editor.dictate} onClick={() => void dictate()} disabled={preview}>
+          <button
+            type="button"
+            class={'btn btn-ghost btn-icon' + (listening ? ' listening' : '')}
+            aria-pressed={listening}
+            aria-label={listening ? t.editor.dictateStop : t.editor.dictate}
+            onClick={() => void dictate()}
+            disabled={preview}
+          >
             <Icon name={listening ? 'micOff' : 'mic'} size={20} />
           </button>
         )}
         <span class="spacer" />
-        <button type="button" class="btn btn-ghost" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          aria-pressed={preview}
+          onClick={() => setPreview(!preview)}
+        >
           <Icon name={preview ? 'pen' : 'eye'} size={18} />
           {preview ? t.editor.write : t.editor.preview}
         </button>
@@ -325,7 +426,13 @@ function NoteArea({ date, kind, promptId, label, placeholder, big }: { date: str
           {suggest && (
             <ul id={id + '-sug'} class="tag-suggest" role="listbox" aria-label={t.editor.tagSuggestions}>
               {suggest.items.map((g, i) => (
-                <li key={g} id={`${id}-sug-${i}`} role="option" aria-selected={i === suggest.active} onMouseDown={(e) => (e.preventDefault(), pick(g))}>
+                <li
+                  key={g}
+                  id={`${id}-sug-${i}`}
+                  role="option"
+                  aria-selected={i === suggest.active}
+                  onMouseDown={(e) => (e.preventDefault(), pick(g))}
+                >
                   {g}
                 </li>
               ))}
@@ -343,7 +450,12 @@ interface SpeechRec {
   continuous: boolean;
   start(): void;
   stop(): void;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+  onresult:
+    | ((e: {
+        resultIndex: number;
+        results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+      }) => void)
+    | null;
   onend: (() => void) | null;
   onerror: (() => void) | null;
 }
@@ -351,7 +463,8 @@ interface SpeechRec {
 /** Disegna la formattazione leggera senza HTML (solo nodi e textContent). */
 export function Rich({ text }: { text: string }) {
   const blocks = parseBlocks(text);
-  const inl = (xs: Inline[]) => xs.map((x, i) => (x.bold ? <strong key={i}>{x.text}</strong> : <span key={i}>{x.text}</span>));
+  const inl = (xs: Inline[]) =>
+    xs.map((x, i) => (x.bold ? <strong key={i}>{x.text}</strong> : <span key={i}>{x.text}</span>));
   return (
     <>
       {blocks.map((b: Block, i) => {
@@ -386,7 +499,13 @@ function Gallery({ date }: { date: string }) {
       </h3>
       <div class="photo-grid">
         {photos.map((p, i) => (
-          <button key={p.id} type="button" class="photo-tile" onClick={() => openLayer({ type: 'photo', date, index: i })} aria-label={p.caption || t.photos.of(i + 1, photos.length)}>
+          <button
+            key={p.id}
+            type="button"
+            class="photo-tile"
+            onClick={() => openLayer({ type: 'photo', date, index: i })}
+            aria-label={p.caption || t.photos.of(i + 1, photos.length)}
+          >
             <BlobImage blobKey={p.thumbKey} alt="" />
             {p.caption && <span class="cap">{p.caption}</span>}
           </button>
@@ -423,13 +542,26 @@ function DayPlaces({ date }: { date: string }) {
       </h3>
       <div class="row wrap">
         {linked.map((p) => (
-          <button key={p.id} type="button" class="chip on" aria-pressed="true" onClick={() => patchDayMeta(date, { placeIds: ids.filter((x) => x !== p.id) })}>
+          <button
+            key={p.id}
+            type="button"
+            class="chip on"
+            aria-pressed="true"
+            onClick={() => patchDayMeta(date, { placeIds: ids.filter((x) => x !== p.id) })}
+          >
             <Icon name="pin" size={16} />
             {p.name}
             <Icon name="x" size={14} />
           </button>
         ))}
-        <button type="button" class="chip" onClick={() => (rest.length ? setPicking(!picking) : openLayer({ type: 'tool', name: 'places', arg: 'new' }))} aria-expanded={picking}>
+        <button
+          type="button"
+          class="chip"
+          onClick={() =>
+            rest.length ? setPicking(!picking) : openLayer({ type: 'tool', name: 'places', arg: 'new' })
+          }
+          aria-expanded={picking}
+        >
           <Icon name="plus" size={16} />
           {t.editor.addPlace}
         </button>
@@ -449,7 +581,11 @@ function DayPlaces({ date }: { date: string }) {
               {p.name}
             </button>
           ))}
-          <button type="button" class="chip" onClick={() => openLayer({ type: 'tool', name: 'places', arg: 'new' })}>
+          <button
+            type="button"
+            class="chip"
+            onClick={() => openLayer({ type: 'tool', name: 'places', arg: 'new' })}
+          >
             {t.places.add}
           </button>
         </div>

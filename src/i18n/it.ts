@@ -4,7 +4,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export const it = {
   locale: 'it-IT',
   app: { name: 'Diario', loading: 'Apertura del diario…' },
-  nav: { today: 'Oggi', calendar: 'Calendario', schedule: 'Programma', tools: 'Strumenti', write: 'Scrivi', main: 'Navigazione principale' },
+  nav: {
+    today: 'Oggi',
+    calendar: 'Calendario',
+    schedule: 'Programma',
+    tools: 'Strumenti',
+    write: 'Scrivi',
+    main: 'Navigazione principale',
+  },
   common: {
     close: 'Chiudi',
     done: 'Fatto',
@@ -34,7 +41,8 @@ export const it = {
     error: 'Qualcosa non ha funzionato',
     saved: 'Salvato',
     saving: 'Salvataggio…',
-    saveError: 'Salvataggio non riuscito: i dati restano in memoria finché la pagina è aperta. Riprova o esporta un backup.',
+    saveError:
+      'Salvataggio non riuscito: i dati restano in memoria finché la pagina è aperta. Riprova o esporta un backup.',
     readError: 'Non è stato possibile leggere il diario. I dati sul dispositivo non sono stati modificati.',
     words: (n: number) => plural(n, 'parola', 'parole'),
     days: (n: number) => plural(n, 'giorno', 'giorni'),
@@ -53,13 +61,32 @@ export const it = {
   },
   weather: {
     title: 'Meteo',
-    codes: { sun: 'Sereno', partly: 'Parz. nuvoloso', cloud: 'Nuvoloso', fog: 'Nebbia', rain: 'Pioggia', storm: 'Temporale', snow: 'Neve', wind: 'Vento' } as Record<string, string>,
+    codes: {
+      sun: 'Sereno',
+      partly: 'Parz. nuvoloso',
+      cloud: 'Nuvoloso',
+      fog: 'Nebbia',
+      rain: 'Pioggia',
+      storm: 'Temporale',
+      snow: 'Neve',
+      wind: 'Vento',
+    } as Record<string, string>,
     temperature: 'Temperatura (°C)',
     note: 'Un dettaglio, es. vento forte in centro',
     clear: 'Togli meteo',
   },
-  noteKinds: { free: 'Note', dream: 'Sogni', reflection: 'Riflessioni', learned: 'Cosa ho imparato oggi', answer: 'Domanda' } as Record<string, string>,
-  promptDefaults: { dream: 'Cosa hai sognato?', reflection: 'Cosa ti sei detto oggi?', learned: 'Una cosa nuova che hai capito' } as Record<string, string>,
+  noteKinds: {
+    free: 'Note',
+    dream: 'Sogni',
+    reflection: 'Riflessioni',
+    learned: 'Cosa ho imparato oggi',
+    answer: 'Domanda',
+  } as Record<string, string>,
+  promptDefaults: {
+    dream: 'Cosa hai sognato?',
+    reflection: 'Cosa ti sei detto oggi?',
+    learned: 'Una cosa nuova che hai capito',
+  } as Record<string, string>,
   today: {
     title: 'Oggi',
     openDay: (d: string) => `Apri ${d}`,
@@ -78,7 +105,12 @@ export const it = {
     throughTimeEmpty: 'Quando scriverai per più anni, qui ritroverai questa data negli anni passati.',
     yearsAgo: (n: number) => (n === 1 ? 'Un anno fa' : `${n} anni fa`),
     onlyMood: 'Solo umore, meteo o foto',
-    countdownDays: (n: number) => (n === 0 ? 'oggi' : n > 0 ? `tra ${plural(n, 'giorno', 'giorni')}` : `${plural(-n, 'giorno', 'giorni')} fa`),
+    countdownDays: (n: number) =>
+      n === 0
+        ? 'oggi'
+        : n > 0
+          ? `tra ${plural(n, 'giorno', 'giorni')}`
+          : `${plural(-n, 'giorno', 'giorni')} fa`,
   },
   editor: {
     title: 'Giornata',
@@ -125,7 +157,20 @@ export const it = {
     month: 'Mese',
     year: 'Anno',
     weekdaysShort: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] as string[],
-    months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'] as string[],
+    months: [
+      'Gennaio',
+      'Febbraio',
+      'Marzo',
+      'Aprile',
+      'Maggio',
+      'Giugno',
+      'Luglio',
+      'Agosto',
+      'Settembre',
+      'Ottobre',
+      'Novembre',
+      'Dicembre',
+    ] as string[],
     dayLabel: (d: string, extra: string) => `${d}${extra ? ', ' + extra : ''}`,
     hasNotes: 'con note',
     hasPhotos: 'con foto',
@@ -175,6 +220,7 @@ export const it = {
     now: 'Adesso',
     endsNextDay: 'termina il giorno dopo',
     slot: (t: string) => `Nuovo impegno alle ${t}`,
+    added: (d: string, time: string) => `Aggiunto: ${d} alle ${time}`,
   },
   event: {
     new: 'Nuovo impegno',
@@ -188,13 +234,25 @@ export const it = {
     category: 'Categoria',
     noCategory: 'Senza categoria',
     repeat: 'Ripeti',
-    repeatOptions: { none: 'Non si ripete', daily: 'Ogni giorno', weekly: 'Ogni settimana', monthly: 'Ogni mese', yearly: 'Ogni anno' } as Record<string, string>,
+    repeatOptions: {
+      none: 'Non si ripete',
+      daily: 'Ogni giorno',
+      weekly: 'Ogni settimana',
+      monthly: 'Ogni mese',
+      yearly: 'Ogni anno',
+    } as Record<string, string>,
     every: 'Ogni',
-    intervalUnit: { daily: 'giorni', weekly: 'settimane', monthly: 'mesi', yearly: 'anni' } as Record<string, string>,
+    intervalUnit: { daily: 'giorni', weekly: 'settimane', monthly: 'mesi', yearly: 'anni' } as Record<
+      string,
+      string
+    >,
     until: 'Fino al',
     untilNone: 'Senza fine',
     reminders: 'Promemoria',
-    reminderOptions: { 10: '10 minuti prima', 60: '1 ora prima', 1440: 'Il giorno prima' } as Record<number, string>,
+    reminderOptions: { 10: '10 minuti prima', 60: '1 ora prima', 1440: 'Il giorno prima' } as Record<
+      number,
+      string
+    >,
     note: 'Note',
     notePlaceholder: 'Luogo, cosa portare, dettagli…',
     defaultTitle: 'Impegno',
@@ -247,7 +305,10 @@ export const it = {
   },
   stats: {
     range: 'Periodo',
-    ranges: { week: 'Ultimi 7 giorni', month: 'Questo mese', year: 'Quest’anno', all: 'Tutto' } as Record<string, string>,
+    ranges: { week: 'Ultimi 7 giorni', month: 'Questo mese', year: 'Quest’anno', all: 'Tutto' } as Record<
+      string,
+      string
+    >,
     daysWritten: 'Giorni con note',
     words: 'Parole',
     moodAvg: 'Umore medio',
@@ -287,7 +348,13 @@ export const it = {
     title: (y: number) => `Il tuo ${y}`,
     export: 'Esporta come immagine',
     exported: 'Immagine salvata',
-    slides: { cover: 'Copertina', words: 'Parole', mood: 'Umore', categories: 'Tempo', photos: 'Foto' } as Record<string, string>,
+    slides: {
+      cover: 'Copertina',
+      words: 'Parole',
+      mood: 'Umore',
+      categories: 'Tempo',
+      photos: 'Foto',
+    } as Record<string, string>,
     wroteDays: (n: number) => `Hai scritto in ${plural(n, 'giorno', 'giorni')}`,
     bestMonth: (m: string) => `Il mese più sereno: ${m}`,
     topCategory: (c: string, h: string) => `Più tempo per: ${c} (${h})`,
@@ -310,7 +377,11 @@ export const it = {
     between: 'Giorni tra due date',
     result: (n: number) => plural(n, 'giorno', 'giorni'),
   },
-  hashtags: { title: 'Hashtag', empty: 'Nessun hashtag. Scrivi #parola in una nota.', search: 'Cerca questo hashtag' },
+  hashtags: {
+    title: 'Hashtag',
+    empty: 'Nessun hashtag. Scrivi #parola in una nota.',
+    search: 'Cerca questo hashtag',
+  },
   places: {
     title: 'Luoghi',
     add: 'Nuovo luogo',
@@ -326,7 +397,8 @@ export const it = {
     days: 'Giorni',
     noDays: 'Nessun giorno collegato.',
     empty: 'Nessun luogo. Aggiungine uno con le coordinate o la posizione attuale.',
-    mapNotice: 'La mappa scarica le tile da OpenStreetMap solo mentre questa schermata è aperta. Nessuna posizione viene registrata in background.',
+    mapNotice:
+      'La mappa scarica le tile da OpenStreetMap solo mentre questa schermata è aperta. Nessuna posizione viene registrata in background.',
     mapOffline: 'Mappa non disponibile senza connessione.',
     deleted: 'Luogo eliminato',
     invalid: 'Coordinate non valide',
@@ -348,13 +420,15 @@ export const it = {
     import: 'Importa',
     importHint: 'Archivio ZIP o cifrato, istantanea JSON, file della v4, calendario ICS.',
     importPaste: 'Incolla il contenuto di diario.v1',
-    importPasteHint: 'Dalla v4: apri la console del browser sulla pagina della v4 e copia localStorage.getItem("diario.v1").',
+    importPasteHint:
+      'Dalla v4: apri la console del browser sulla pagina della v4 e copia localStorage.getItem("diario.v1").',
     preview: 'Anteprima importazione',
     previewIncoming: 'Nel file',
     previewNew: 'Nuovi',
     previewUpdated: 'Aggiornati',
     previewDuplicates: 'Duplicati ignorati',
-    previewMissing: (n: number) => `${plural(n, 'foto', 'foto')} senza file nell’archivio: non verranno importate`,
+    previewMissing: (n: number) =>
+      `${plural(n, 'foto', 'foto')} senza file nell’archivio: non verranno importate`,
     importNow: 'Importa e fondi',
     imported: 'Importazione completata',
     importFailed: 'Importazione non riuscita: nessun dato è stato modificato.',
@@ -366,7 +440,8 @@ export const it = {
     icsImport: (n: number) => `Importa ${plural(n, 'impegno', 'impegni')}`,
     migrate: 'Migrazione dalla v4',
     migrateFound: 'Su questo dispositivo c’è un diario della versione precedente.',
-    migrateFoundDetail: (days: number, photos: number) => `${plural(days, 'giorno', 'giorni')} e ${plural(photos, 'foto', 'foto')} trovati.`,
+    migrateFoundDetail: (days: number, photos: number) =>
+      `${plural(days, 'giorno', 'giorni')} e ${plural(photos, 'foto', 'foto')} trovati.`,
     migrateRun: 'Migra i dati',
     migrateDone: 'Migrazione completata',
     migrateBefore: 'Prima (v4)',
@@ -374,15 +449,28 @@ export const it = {
     migrateKeep: 'I dati della v4 restano intatti sul dispositivo.',
     migrateDeleteOld: 'Elimina i dati della v4',
     migrateDeleteOldTitle: 'Eliminare i dati della v4?',
-    migrateDeleteOldBody: 'La v5 ha già una copia. Il vecchio contenuto (localStorage e foto della v4) verrà cancellato da questo dispositivo.',
+    migrateDeleteOldBody:
+      'La v5 ha già una copia. Il vecchio contenuto (localStorage e foto della v4) verrà cancellato da questo dispositivo.',
     migrateDeletedOld: 'Dati della v4 eliminati',
     migrateWarnings: 'Avvisi',
-    migrateMissingPhotos: (n: number) => `${plural(n, 'foto', 'foto')} senza file: restano citate ma non visibili.`,
-    counts: { days: 'Giorni', notes: 'Note', events: 'Impegni', recurring: 'Ricorrenti', photos: 'Foto', countdowns: 'Conti', words: 'Parole', categories: 'Categorie', places: 'Luoghi' } as Record<string, string>,
+    migrateMissingPhotos: (n: number) =>
+      `${plural(n, 'foto', 'foto')} senza file: restano citate ma non visibili.`,
+    counts: {
+      days: 'Giorni',
+      notes: 'Note',
+      events: 'Impegni',
+      recurring: 'Ricorrenti',
+      photos: 'Foto',
+      countdowns: 'Conti',
+      words: 'Parole',
+      categories: 'Categorie',
+      places: 'Luoghi',
+    } as Record<string, string>,
     autoBackup: 'Backup automatico',
     autoBackupHintWeb: 'Scegli una cartella: il Diario vi salva un archivio ogni N giorni, quando è aperto.',
     autoBackupHintNative: 'Ogni N giorni un archivio viene salvato in Documenti/Diario.',
-    autoBackupUnsupported: 'Questo browser non permette di scrivere in una cartella. Usa l’esportazione manuale.',
+    autoBackupUnsupported:
+      'Questo browser non permette di scrivere in una cartella. Usa l’esportazione manuale.',
     chooseFolder: 'Scegli cartella',
     every: 'Ogni',
     lastBackup: (s: string) => `Ultimo backup: ${s}`,
@@ -392,14 +480,16 @@ export const it = {
     backupFailed: 'Backup non riuscito',
     storage: 'Archiviazione',
     persistAsk: 'Proteggi i dati dalla pulizia automatica',
-    persistExplain: 'Il browser può cancellare i dati dei siti quando lo spazio scarseggia. Con l’archiviazione persistente il diario resta al sicuro finché non lo cancelli tu.',
+    persistExplain:
+      'Il browser può cancellare i dati dei siti quando lo spazio scarseggia. Con l’archiviazione persistente il diario resta al sicuro finché non lo cancelli tu.',
     persistOn: 'Archiviazione persistente attiva.',
     persistDenied: 'Il browser non l’ha concessa: esporta spesso un backup.',
     persistUnsupported: 'Questo browser non supporta l’archiviazione persistente.',
     usage: (used: string, quota: string) => `Spazio usato: ${used} di ${quota}`,
     wipe: 'Cancella tutti i dati',
     wipeTitle: 'Cancellare tutti i dati?',
-    wipeBody: 'Spariscono note, impegni, foto, categorie, luoghi, conti, impostazioni e PIN. Esporta prima un backup. Non si può annullare.',
+    wipeBody:
+      'Spariscono note, impegni, foto, categorie, luoghi, conti, impostazioni e PIN. Esporta prima un backup. Non si può annullare.',
     wipeConfirm: 'Cancella tutto',
     wiped: 'Tutti i dati sono stati cancellati',
   },
@@ -413,7 +503,11 @@ export const it = {
     languages: { it: 'Italiano', en: 'English' } as Record<string, string>,
     ruled: 'Righe del quaderno nell’editor',
     photoQuality: 'Qualità delle foto',
-    photoQualities: { small: 'Leggera (1024 px)', medium: 'Media (1600 px)', high: 'Alta (2560 px)' } as Record<string, string>,
+    photoQualities: {
+      small: 'Leggera (1024 px)',
+      medium: 'Media (1600 px)',
+      high: 'Alta (2560 px)',
+    } as Record<string, string>,
     prompts: 'Domande guida',
     promptsHint: 'Compaiono nell’editor sotto le note. Puoi riscriverle, disattivarle o aggiungerne.',
     promptAdd: 'Aggiungi domanda',
@@ -425,20 +519,24 @@ export const it = {
     defaultReminders: 'Promemoria predefiniti per i nuovi impegni',
     memories: 'Notifica «Oggi nel tempo»',
     memoriesTime: 'Ora della notifica',
-    notifWebLimit: 'Sul web i promemoria funzionano solo mentre il Diario è aperto in una scheda. Per avvisi affidabili usa l’app Android.',
+    notifWebLimit:
+      'Sul web i promemoria funzionano solo mentre il Diario è aperto in una scheda. Per avvisi affidabili usa l’app Android.',
     notifBlocked: 'Le notifiche sono bloccate.',
     notifFix: 'Correggi',
     notifOk: 'Notifiche consentite.',
     notifAskTitle: 'Attivare i promemoria?',
-    notifAskBody: 'Il Diario può avvisarti prima degli impegni. Le notifiche restano sul dispositivo: niente server, niente pubblicità.',
+    notifAskBody:
+      'Il Diario può avvisarti prima degli impegni. Le notifiche restano sul dispositivo: niente server, niente pubblicità.',
     notifAllow: 'Consenti notifiche',
-    exactDenied: 'Allarmi precisi non consentiti: i promemoria possono arrivare con qualche minuto di ritardo.',
+    exactDenied:
+      'Allarmi precisi non consentiti: i promemoria possono arrivare con qualche minuto di ritardo.',
     exactFix: 'Consenti allarmi precisi',
     xiaomi: 'Guida per telefoni Xiaomi',
     security: 'Sicurezza',
     lock: 'Blocco con PIN',
     lockHint: 'Con il PIN attivo il diario viene cifrato sul dispositivo (AES-GCM).',
-    lockWarning: 'Attenzione: senza PIN né backup cifrato i dati non sono recuperabili. Se dimentichi il PIN, nessuno può aprire il diario, nemmeno noi.',
+    lockWarning:
+      'Attenzione: senza PIN né backup cifrato i dati non sono recuperabili. Se dimentichi il PIN, nessuno può aprire il diario, nemmeno noi.',
     pinSet: 'Imposta PIN',
     pinChange: 'Cambia PIN',
     pinRemove: 'Disattiva PIN',
@@ -464,7 +562,8 @@ export const it = {
     about: 'Informazioni',
     version: (v: string) => `Versione ${v}`,
     changelog: 'Novità',
-    privacy: 'Nessuna analisi d’uso, nessuna pubblicità, nessun servizio esterno. Le uniche connessioni sono le tile della mappa dei Luoghi, solo quando la apri.',
+    privacy:
+      'Nessuna analisi d’uso, nessuna pubblicità, nessun servizio esterno. Le uniche connessioni sono le tile della mappa dei Luoghi, solo quando la apri.',
   },
   lock: {
     title: 'Diario bloccato',
@@ -486,7 +585,8 @@ export const it = {
   },
   xiaomi: {
     title: 'Telefoni Xiaomi, Redmi e POCO',
-    intro: 'MIUI e HyperOS chiudono le app in background per risparmiare batteria, e così i promemoria possono non arrivare. Controlla questi quattro punti:',
+    intro:
+      'MIUI e HyperOS chiudono le app in background per risparmiare batteria, e così i promemoria possono non arrivare. Controlla questi quattro punti:',
     steps: [
       'Avvio automatico: consentito per Diario.',
       'Risparmio batteria: «Nessuna restrizione».',
@@ -504,7 +604,34 @@ export const it = {
     reminderBody: (time: string) => `Alle ${time}`,
     reminderBodyDayBefore: (time: string) => `Domani alle ${time}`,
     memoriesTitle: 'Oggi nel tempo',
-    memoriesBody: (n: number) => (n === 1 ? 'Un ricordo di questa data negli anni passati' : `${n} ricordi di questa data negli anni passati`),
+    memoriesBody: (n: number) =>
+      n === 1
+        ? 'Un ricordo di questa data negli anni passati'
+        : `${n} ricordi di questa data negli anni passati`,
+  },
+  changelog: {
+    entries: [
+      {
+        version: '5.0.0',
+        items: [
+          'Nuovo aspetto «Carta e inchiostro», tema chiaro e scuro.',
+          'App Android con promemoria affidabili, widget, scorciatoie, condivisione verso il Diario e sblocco con impronta.',
+          'Migrazione dalla v4 senza perdite, con conteggi prima e dopo.',
+          'Impegni ricorrenti con «solo questa», «questa e le successive», «tutte» e data di fine.',
+          'Impegni oltre la mezzanotte, trascinamento nella vista settimana, aggiunta rapida.',
+          'Ricerca con filtri ed evidenziazione, hashtag, sogni, riflessioni e domande guida.',
+          'Statistiche, approfondimenti sull’umore, riepiloghi, «Il tuo anno», luoghi.',
+          'Backup ZIP con foto, backup cifrato, importazione con anteprima e fusione, ICS.',
+          'Blocco con PIN e cifratura del diario sul dispositivo.',
+        ],
+      },
+      {
+        version: '4.1.0',
+        items: [
+          'Correzioni urgenti della v4: foto non più perse, reset completo, conferme accessibili con annullamento, esportazione JSON con foto.',
+        ],
+      },
+    ] as { version: string; items: string[] }[],
   },
   a11y: {
     skipToContent: 'Vai al contenuto',
@@ -515,5 +642,13 @@ export const it = {
   },
 };
 
-type Widen<T> = T extends string ? string : T extends (...a: infer A) => infer R ? (...a: A) => Widen<R> : T extends readonly (infer U)[] ? Widen<U>[] : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
+type Widen<T> = T extends string
+  ? string
+  : T extends (...a: infer A) => infer R
+    ? (...a: A) => Widen<R>
+    : T extends readonly (infer U)[]
+      ? Widen<U>[]
+      : T extends object
+        ? { [K in keyof T]: Widen<T[K]> }
+        : T;
 export type Dict = Widen<typeof it>;

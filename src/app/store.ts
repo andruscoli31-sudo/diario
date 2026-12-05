@@ -1,10 +1,29 @@
 import { batch, signal, type Signal } from '@preact/signals';
 import { newId } from '../model/ids';
-import { EventIndex, deleteOccurrence, editOccurrence, type EditResult, type EditScope, type EventPatch } from '../model/recurrence';
+import {
+  EventIndex,
+  deleteOccurrence,
+  editOccurrence,
+  type EditResult,
+  type EditScope,
+  type EventPatch,
+} from '../model/recurrence';
 import { SearchIndex } from '../model/search';
 import { wordCount } from '../model/text';
 import { todayISO } from '../model/dates';
-import { SCHEMA_VERSION, type CalEvent, type Category, type Countdown, type Day, type ISODate, type Note, type NoteKind, type Photo, type Place, type Settings } from '../model/types';
+import {
+  SCHEMA_VERSION,
+  type CalEvent,
+  type Category,
+  type Countdown,
+  type Day,
+  type ISODate,
+  type Note,
+  type NoteKind,
+  type Photo,
+  type Place,
+  type Settings,
+} from '../model/types';
 import { defaultSettings } from '../model/settings';
 import { Repo, isEmptyBundle, type DayBundle } from '../storage/repo';
 
@@ -200,7 +219,11 @@ export function updateDay(date: ISODate, fn: (b: DayBundle) => DayBundle) {
 export function patchDayMeta(date: ISODate, patch: Partial<Pick<Day, 'mood' | 'weather' | 'placeIds'>>) {
   updateDay(date, (b) => {
     const now = Date.now();
-    const day: Day = { ...(b.day ?? { date, schema: SCHEMA_VERSION, createdAt: now, updatedAt: now }), ...patch, updatedAt: now };
+    const day: Day = {
+      ...(b.day ?? { date, schema: SCHEMA_VERSION, createdAt: now, updatedAt: now }),
+      ...patch,
+      updatedAt: now,
+    };
     for (const k of Object.keys(patch) as (keyof typeof patch)[]) if (patch[k] === undefined) delete day[k];
     return { ...b, day };
   });
@@ -259,16 +282,32 @@ export async function createEvent(e: Omit<CalEvent, 'id' | 'createdAt' | 'update
   return ev;
 }
 
-export async function editEvent(id: string, originalDate: ISODate, patch: EventPatch, scope: EditScope) {
+/** Modifica un'occorrenza secondo l'ambito e restituisce la funzione che annulla. */
+export async function editEvent(
+  id: string,
+  originalDate: ISODate,
+  patch: EventPatch,
+  scope: EditScope,
+): Promise<() => Promise<void>> {
   const ev = eventIndex.get(id);
-  if (!ev) return;
+  if (!ev) return async () => {};
   const res = editOccurrence(ev, originalDate, patch, scope, Date.now(), () => newId('e'));
   applyEventChanges(res);
   await persistEventChanges(res);
+  const created = res.put.filter((e) => e.id !== ev.id).map((e) => e.id);
+  return async () => {
+    const restore = { put: [ev], remove: created };
+    applyEventChanges(restore);
+    await persistEventChanges(restore);
+  };
 }
 
 /** Elimina e restituisce la funzione che annulla. */
-export async function removeEvent(id: string, originalDate: ISODate, scope: EditScope): Promise<() => Promise<void>> {
+export async function removeEvent(
+  id: string,
+  originalDate: ISODate,
+  scope: EditScope,
+): Promise<() => Promise<void>> {
   const ev = eventIndex.get(id);
   if (!ev) return async () => {};
   const res = deleteOccurrence(ev, originalDate, scope, Date.now());
@@ -335,7 +374,10 @@ function markContent(date: ISODate, has: boolean) {
 type Simple = 'categories' | 'places' | 'countdowns';
 const simpleSignals = { categories, places, countdowns } as const;
 
-export async function saveSimple<S extends Simple>(store: S, item: (typeof simpleSignals)[S]['value'][number]) {
+export async function saveSimple<S extends Simple>(
+  store: S,
+  item: (typeof simpleSignals)[S]['value'][number],
+) {
   const sig = simpleSignals[store] as Signal<{ id: string }[]>;
   const now = Date.now();
   const v = { ...item, updatedAt: now };

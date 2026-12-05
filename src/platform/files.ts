@@ -2,12 +2,21 @@ import { isNative } from './native';
 
 /** Salvataggio e scelta di file, web e Android. */
 
-export async function saveFile(name: string, data: Uint8Array | string, mime: string): Promise<'saved' | 'shared'> {
+export async function saveFile(
+  name: string,
+  data: Uint8Array | string,
+  mime: string,
+): Promise<'saved' | 'shared'> {
   if (isNative()) {
     const { Filesystem, Directory } = await import('@capacitor/filesystem');
     const base64 = typeof data === 'string' ? btoa(unescape(encodeURIComponent(data))) : bytesToBase64(data);
     const path = `Diario/${name}`;
-    const res = await Filesystem.writeFile({ path, data: base64, directory: Directory.Documents, recursive: true });
+    const res = await Filesystem.writeFile({
+      path,
+      data: base64,
+      directory: Directory.Documents,
+      recursive: true,
+    });
     try {
       const { Share } = await import('@capacitor/share');
       await Share.share({ title: name, url: res.uri });
@@ -31,7 +40,12 @@ export async function saveFile(name: string, data: Uint8Array | string, mime: st
 /** Scrive un file nella cartella Documenti/Diario (backup automatico B6 su APK). */
 export async function writeDocument(path: string, data: Uint8Array) {
   const { Filesystem, Directory } = await import('@capacitor/filesystem');
-  await Filesystem.writeFile({ path: `Diario/${path}`, data: bytesToBase64(data), directory: Directory.Documents, recursive: true });
+  await Filesystem.writeFile({
+    path: `Diario/${path}`,
+    data: bytesToBase64(data),
+    directory: Directory.Documents,
+    recursive: true,
+  });
 }
 
 export async function listDocuments(): Promise<string[]> {

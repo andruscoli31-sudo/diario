@@ -8,7 +8,7 @@ import { useT } from '../i18n';
 interface ToastItem {
   id: number;
   message: string;
-  kind: 'info' | 'error';
+  kind: 'info' | 'error' | 'ok';
   undo?: () => void;
   timer?: ReturnType<typeof setTimeout>;
   commit?: () => void;
@@ -32,11 +32,21 @@ export function toast(message: string, kind: ToastItem['kind'] = 'info', ms = 26
  * Eliminazione annullabile per 5 secondi. `undo` ripristina; `commit` (facoltativo) rende definitiva
  * l'operazione alla scadenza, per esempio cancellando i file delle foto.
  */
-export function undoable(message: string, undo: () => void | Promise<void>, commit?: () => void | Promise<void>) {
+export function undoable(
+  message: string,
+  undo: () => void | Promise<void>,
+  commit?: () => void | Promise<void>,
+) {
   // una nuova eliminazione rende definitive le precedenti
   flushUndo();
   const id = ++seq;
-  const item: ToastItem = { id, message, kind: 'info', undo: () => void undo(), commit: commit ? () => void commit() : undefined };
+  const item: ToastItem = {
+    id,
+    message,
+    kind: 'info',
+    undo: () => void undo(),
+    commit: commit ? () => void commit() : undefined,
+  };
   item.timer = setTimeout(() => {
     item.commit?.();
     remove(id);
@@ -59,7 +69,11 @@ export function Toasts() {
   return (
     <div class="toasts" role="status" aria-live="polite">
       {toasts.value.map((it) => (
-        <div key={it.id} class={'toast' + (it.kind === 'error' ? ' toast-error' : '')} role={it.kind === 'error' ? 'alert' : undefined}>
+        <div
+          key={it.id}
+          class={'toast' + (it.kind === 'error' ? ' toast-error' : '')}
+          role={it.kind === 'error' ? 'alert' : undefined}
+        >
           <span class="msg">{it.message}</span>
           {it.undo && (
             <button
@@ -89,18 +103,37 @@ interface DialogState {
 }
 export const dialogs = signal<DialogState[]>([]);
 
-export function openDialog<T>(label: string, render: (close: (v: T | null) => void) => ComponentChildren): Promise<T | null> {
+export function openDialog<T>(
+  label: string,
+  render: (close: (v: T | null) => void) => ComponentChildren,
+): Promise<T | null> {
   return new Promise((resolve) => {
     const id = ++seq;
-    dialogs.value = [...dialogs.value, { id, label, render: render as DialogState['render'], resolve: resolve as (v: unknown) => void }];
+    dialogs.value = [
+      ...dialogs.value,
+      { id, label, render: render as DialogState['render'], resolve: resolve as (v: unknown) => void },
+    ];
   });
 }
 
-export function confirmDialog(o: { title: string; body?: string; confirm: string; danger?: boolean; cancel?: string }): Promise<boolean> {
+export function confirmDialog(o: {
+  title: string;
+  body?: string;
+  confirm: string;
+  danger?: boolean;
+  cancel?: string;
+}): Promise<boolean> {
   return openDialog<boolean>(o.title, (close) => <ConfirmBody {...o} close={close} />).then((v) => !!v);
 }
 
-function ConfirmBody(o: { title: string; body?: string; confirm: string; danger?: boolean; cancel?: string; close: (v: boolean | null) => void }) {
+function ConfirmBody(o: {
+  title: string;
+  body?: string;
+  confirm: string;
+  danger?: boolean;
+  cancel?: string;
+  close: (v: boolean | null) => void;
+}) {
   const t = useT();
   return (
     <>
@@ -110,7 +143,11 @@ function ConfirmBody(o: { title: string; body?: string; confirm: string; danger?
         <button type="button" class="btn" data-autofocus onClick={() => o.close(false)}>
           {o.cancel ?? t.common.cancel}
         </button>
-        <button type="button" class={'btn ' + (o.danger ? 'btn-danger' : 'btn-primary')} onClick={() => o.close(true)}>
+        <button
+          type="button"
+          class={'btn ' + (o.danger ? 'btn-danger' : 'btn-primary')}
+          onClick={() => o.close(true)}
+        >
           {o.confirm}
         </button>
       </div>
@@ -119,10 +156,21 @@ function ConfirmBody(o: { title: string; body?: string; confirm: string; danger?
 }
 
 /** Scelta tra più opzioni (es. ambito di modifica delle ricorrenze). */
-export function chooseDialog<T extends string>(title: string, body: string, options: { value: T; label: string }[]): Promise<T | null> {
-  return openDialog<T>(title, (close) => <ChooseBody title={title} body={body} options={options} close={close} />);
+export function chooseDialog<T extends string>(
+  title: string,
+  body: string,
+  options: { value: T; label: string }[],
+): Promise<T | null> {
+  return openDialog<T>(title, (close) => (
+    <ChooseBody title={title} body={body} options={options} close={close} />
+  ));
 }
-function ChooseBody<T extends string>(p: { title: string; body: string; options: { value: T; label: string }[]; close: (v: T | null) => void }) {
+function ChooseBody<T extends string>(p: {
+  title: string;
+  body: string;
+  options: { value: T; label: string }[];
+  close: (v: T | null) => void;
+}) {
   const t = useT();
   return (
     <>
@@ -130,7 +178,13 @@ function ChooseBody<T extends string>(p: { title: string; body: string; options:
       <p>{p.body}</p>
       <div class="dialog-actions vertical">
         {p.options.map((o, i) => (
-          <button type="button" key={o.value} class={'btn' + (i === 0 ? ' btn-primary' : '')} data-autofocus={i === 0 ? true : undefined} onClick={() => p.close(o.value)}>
+          <button
+            type="button"
+            key={o.value}
+            class={'btn' + (i === 0 ? ' btn-primary' : '')}
+            data-autofocus={i === 0 ? true : undefined}
+            onClick={() => p.close(o.value)}
+          >
             {o.label}
           </button>
         ))}
@@ -161,7 +215,10 @@ function DialogFrame({ d }: { d: DialogState }) {
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current!;
-    (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('button, input, select, textarea'))?.focus();
+    (
+      el.querySelector<HTMLElement>('[data-autofocus]') ??
+      el.querySelector<HTMLElement>('button, input, select, textarea')
+    )?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -185,9 +242,11 @@ function DialogFrame({ d }: { d: DialogState }) {
 }
 
 export function trapFocus(el: HTMLElement, e: KeyboardEvent) {
-  const f = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
-    (x) => x.offsetParent !== null || x === document.activeElement,
-  );
+  const f = [
+    ...el.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((x) => x.offsetParent !== null || x === document.activeElement);
   if (!f.length) return;
   const first = f[0]!,
     last = f[f.length - 1]!;

@@ -18,26 +18,87 @@ export interface QuickAddResult {
 }
 
 const WEEKDAYS: Record<string, number> = {
-  lunedi: 0, lun: 0, monday: 0, mon: 0,
-  martedi: 1, mar: 1, tuesday: 1, tue: 1,
-  mercoledi: 2, mer: 2, wednesday: 2, wed: 2,
-  giovedi: 3, gio: 3, thursday: 3, thu: 3,
-  venerdi: 4, ven: 4, friday: 4, fri: 4,
-  sabato: 5, sab: 5, saturday: 5, sat: 5,
-  domenica: 6, dom: 6, sunday: 6, sun: 6,
+  lunedi: 0,
+  lun: 0,
+  monday: 0,
+  mon: 0,
+  martedi: 1,
+  mar: 1,
+  tuesday: 1,
+  tue: 1,
+  mercoledi: 2,
+  mer: 2,
+  wednesday: 2,
+  wed: 2,
+  giovedi: 3,
+  gio: 3,
+  thursday: 3,
+  thu: 3,
+  venerdi: 4,
+  ven: 4,
+  friday: 4,
+  fri: 4,
+  sabato: 5,
+  sab: 5,
+  saturday: 5,
+  sat: 5,
+  domenica: 6,
+  dom: 6,
+  sunday: 6,
+  sun: 6,
 };
 
 const MONTHS: Record<string, number> = {
-  gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12,
-  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
-  gen: 1, feb: 2, apr: 4, mag: 5, giu: 6, lug: 7, ago: 8, set: 9, ott: 10, nov: 11, dic: 12,
+  gennaio: 1,
+  febbraio: 2,
+  marzo: 3,
+  aprile: 4,
+  maggio: 5,
+  giugno: 6,
+  luglio: 7,
+  agosto: 8,
+  settembre: 9,
+  ottobre: 10,
+  novembre: 11,
+  dicembre: 12,
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+  gen: 1,
+  feb: 2,
+  apr: 4,
+  mag: 5,
+  giu: 6,
+  lug: 7,
+  ago: 8,
+  set: 9,
+  ott: 10,
+  nov: 11,
+  dic: 12,
 };
 
-const WD_ALT = Object.keys(WEEKDAYS).sort((a, b) => b.length - a.length).join('|');
-const MONTH_ALT = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
+const WD_ALT = Object.keys(WEEKDAYS)
+  .sort((a, b) => b.length - a.length)
+  .join('|');
+const MONTH_ALT = Object.keys(MONTHS)
+  .sort((a, b) => b.length - a.length)
+  .join('|');
 const TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?`;
 
-export function parseQuickAdd(input: string, today: ISODate = toISODate(new Date()), defaultDurationMin = 60): QuickAddResult | null {
+export function parseQuickAdd(
+  input: string,
+  today: ISODate = toISODate(new Date()),
+  defaultDurationMin = 60,
+): QuickAddResult | null {
   let s = ' ' + normalize(input) + ' ';
   const original = input;
   const recognized: string[] = [];
@@ -61,10 +122,11 @@ export function parseQuickAdd(input: string, today: ISODate = toISODate(new Date
     const wd = WEEKDAYS[m[1]!]!;
     date = nextWeekday(today, wd, true);
     rule = { freq: 'weekly', interval: 1 };
-  } else if ((m = take(/\s(ogni giorno|tutti i giorni|every day|daily)\s/))) rule = { freq: 'daily', interval: 1 };
-  else if ((m = take(/\s(ogni settimana|every week|weekly)\s/))) rule = { freq: 'weekly', interval: 1 };
-  else if ((m = take(/\s(ogni mese|every month|monthly)\s/))) rule = { freq: 'monthly', interval: 1 };
-  else if ((m = take(/\s(ogni anno|every year|yearly)\s/))) rule = { freq: 'yearly', interval: 1 };
+  } else if (take(/\s(ogni giorno|tutti i giorni|every day|daily)\s/))
+    rule = { freq: 'daily', interval: 1 };
+  else if (take(/\s(ogni settimana|every week|weekly)\s/)) rule = { freq: 'weekly', interval: 1 };
+  else if (take(/\s(ogni mese|every month|monthly)\s/)) rule = { freq: 'monthly', interval: 1 };
+  else if (take(/\s(ogni anno|every year|yearly)\s/)) rule = { freq: 'yearly', interval: 1 };
 
   // Intervallo orario «10-12», «dalle 10 alle 12», «9:30-11», «from 9 to 11»
   m = take(new RegExp(String.raw`\s(?:dalle\s|from\s)?${TIME}\s?(?:-|–|alle|to|a)\s?${TIME}\s`));
@@ -72,7 +134,9 @@ export function parseQuickAdd(input: string, today: ISODate = toISODate(new Date
     startMin = toMin(m[1], m[2]);
     endMin = toMin(m[3], m[4]);
   } else {
-    m = take(new RegExp(String.raw`\s(?:alle|all'|ore|at|@)\s?${TIME}\s`)) ?? take(new RegExp(String.raw`\s(\d{1,2})[:.](\d{2})\s`));
+    m =
+      take(new RegExp(String.raw`\s(?:alle|all'|ore|at|@)\s?${TIME}\s`)) ??
+      take(new RegExp(String.raw`\s(\d{1,2})[:.](\d{2})\s`));
     if (m && validTime(m[1], m[2])) startMin = toMin(m[1], m[2]);
   }
 
@@ -123,7 +187,8 @@ function resolveDMY(today: ISODate, d: number, mo: number | null, y: number | nu
     tm = Number(today.slice(5, 7));
   const month = mo ?? tm;
   let year = y ?? ty;
-  const make = (yy: number, mm: number) => `${yy}-${String(mm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const make = (yy: number, mm: number) =>
+    `${yy}-${String(mm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   let k = make(year, month);
   if (!y && k < today) {
     if (mo) year++;

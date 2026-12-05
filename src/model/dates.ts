@@ -2,7 +2,8 @@ import type { ISODate, LocalDateTime } from './types';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 
-export const toISODate = (d: Date): ISODate => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const toISODate = (d: Date): ISODate =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function parseISODate(k: ISODate): Date {
   const [y, m, d] = k.split('-').map(Number);
@@ -52,7 +53,8 @@ export function isValidLocalDateTime(v: unknown): v is LocalDateTime {
 
 export const dateOf = (dt: LocalDateTime): ISODate => dt.slice(0, 10);
 export const timeOf = (dt: LocalDateTime): string => dt.slice(11, 16);
-export const minutesOf = (dt: LocalDateTime): number => Number(dt.slice(11, 13)) * 60 + Number(dt.slice(14, 16));
+export const minutesOf = (dt: LocalDateTime): number =>
+  Number(dt.slice(11, 13)) * 60 + Number(dt.slice(14, 16));
 export const hhmm = (min: number) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 
 export function makeDT(date: ISODate, minutes: number): LocalDateTime {

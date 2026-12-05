@@ -33,7 +33,12 @@
   padding: 0.8em 1em;
 }
 .paper.ruled {
-  background-image: linear-gradient(to bottom, transparent calc(1.6em - 1px), color-mix(in srgb, var(--line) 75%, transparent) calc(1.6em - 1px), color-mix(in srgb, var(--line) 75%, transparent) 1.6em);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(1.6em - 1px),
+    color-mix(in srgb, var(--line) 75%, transparent) calc(1.6em - 1px),
+    color-mix(in srgb, var(--line) 75%, transparent) 1.6em
+  );
   background-size: 100% 1.6em;
   background-position: 0 0.8em;
   background-attachment: local;

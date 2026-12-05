@@ -32,7 +32,11 @@ async function decode(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
   });
 }
 
-function draw(src: ImageBitmap | HTMLImageElement, maxSide: number, quality: number): Promise<{ blob: Blob; w: number; h: number }> {
+function draw(
+  src: ImageBitmap | HTMLImageElement,
+  maxSide: number,
+  quality: number,
+): Promise<{ blob: Blob; w: number; h: number }> {
   const sw = 'naturalWidth' in src ? src.naturalWidth : src.width;
   const sh = 'naturalHeight' in src ? src.naturalHeight : src.height;
   const s = Math.min(1, maxSide / Math.max(sw, sh));
@@ -44,7 +48,13 @@ function draw(src: ImageBitmap | HTMLImageElement, maxSide: number, quality: num
   const ctx = c.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(src, 0, 0, w, h);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res({ blob: b, w, h }) : rej(new Error('Compressione non riuscita'))), 'image/jpeg', quality));
+  return new Promise((res, rej) =>
+    c.toBlob(
+      (b) => (b ? res({ blob: b, w, h }) : rej(new Error('Compressione non riuscita'))),
+      'image/jpeg',
+      quality,
+    ),
+  );
 }
 
 export async function processPhoto(file: Blob, maxSide: number, quality: number): Promise<Processed> {

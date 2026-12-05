@@ -25,7 +25,12 @@ export function PhotoViewer({ date, index }: { date: string; index: number }) {
     if (caption !== p.caption) void updatePhoto({ ...p, caption });
   };
   const del = async () => {
-    const ok = await confirmDialog({ title: t.photos.deleteTitle, body: t.photos.deleteBody, confirm: t.common.delete, danger: true });
+    const ok = await confirmDialog({
+      title: t.photos.deleteTitle,
+      body: t.photos.deleteBody,
+      confirm: t.common.delete,
+      danger: true,
+    });
     if (!ok) return;
     const h = hidePhoto(p);
     undoable(t.photos.deleted, h.undo, h.commit);
@@ -36,7 +41,12 @@ export function PhotoViewer({ date, index }: { date: string; index: number }) {
       title={`${fmtMedium(date)} · ${t.photos.of(i + 1, photos.length)}`}
       onClose={saveCaption}
       actions={
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.common.delete} onClick={() => void del()}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.common.delete}
+          onClick={() => void del()}
+        >
           <Icon name="trash" />
         </button>
       }
@@ -50,11 +60,22 @@ export function PhotoViewer({ date, index }: { date: string; index: number }) {
           if (e.key === 'ArrowLeft') go(-1);
         }}
       >
-        <BlobImage key={p.blobKey} blobKey={p.blobKey} alt={p.caption || t.photos.viewer} class="viewer-img" eager />
+        <BlobImage
+          key={p.blobKey}
+          blobKey={p.blobKey}
+          alt={p.caption || t.photos.viewer}
+          class="viewer-img"
+          eager
+        />
       </div>
       {photos.length > 1 && (
         <div class="row" style={{ justifyContent: 'space-between', marginTop: '8px' }}>
-          <button type="button" class="btn" onClick={() => (saveCaption(), go(-1))} aria-label={t.photos.prev}>
+          <button
+            type="button"
+            class="btn"
+            onClick={() => (saveCaption(), go(-1))}
+            aria-label={t.photos.prev}
+          >
             <Icon name="left" />
           </button>
           <span class="hint">{t.photos.of(i + 1, photos.length)}</span>
@@ -65,7 +86,13 @@ export function PhotoViewer({ date, index }: { date: string; index: number }) {
       )}
       <label class="field" style={{ marginTop: '16px' }}>
         <span>{t.photos.caption}</span>
-        <input class="input" value={caption} placeholder={t.photos.captionPlaceholder} onInput={(e) => setCaption((e.target as HTMLInputElement).value)} onBlur={saveCaption} />
+        <input
+          class="input"
+          value={caption}
+          placeholder={t.photos.captionPlaceholder}
+          onInput={(e) => setCaption((e.target as HTMLInputElement).value)}
+          onBlur={saveCaption}
+        />
       </label>
     </Layer>
   );

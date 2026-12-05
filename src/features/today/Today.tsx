@@ -1,11 +1,21 @@
 import { useComputed } from '@preact/signals';
 import { useRef, useState } from 'preact/hooks';
-import type { JSX } from 'preact';
 import { fmtDate, fmtMedium, useT } from '../../i18n';
 import { addDays, dateOf, daysBetween, minutesOf, hhmm, parseISODate } from '../../model/dates';
 import { excerpt, hashtagsIn } from '../../model/text';
 import { openLayer, goTab } from '../../app/nav';
-import { categoryById, contentDates, countdowns, daySignal, eventIndex, eventsRev, noteText, photosSignal, selected, today } from '../../app/store';
+import {
+  categoryById,
+  contentDates,
+  countdowns,
+  daySignal,
+  eventIndex,
+  eventsRev,
+  noteText,
+  photosSignal,
+  selected,
+  today,
+} from '../../app/store';
 import { addPhotoFiles } from '../../app/services';
 import { pickFiles } from '../../platform/files';
 import { isNative } from '../../platform/native';
@@ -28,7 +38,12 @@ export function TodayPage() {
             {t.today.backToToday}
           </button>
         )}
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.settings.title} onClick={() => openLayer({ type: 'tool', name: 'settings' })}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.settings.title}
+          onClick={() => openLayer({ type: 'tool', name: 'settings' })}
+        >
           <Icon name="settings" />
         </button>
       </header>
@@ -133,7 +148,9 @@ function TearSheet({ date }: { date: string }) {
           <div class="s-month">{fmtDate(date, { month: 'long', year: 'numeric' })}</div>
         </div>
         <div class="sheet-body">
-          <p class={'s-preview' + (text ? '' : ' empty-preview')}>{text ? excerpt(text, 220) : t.today.emptyPreview}</p>
+          <p class={'s-preview' + (text ? '' : ' empty-preview')}>
+            {text ? excerpt(text, 220) : t.today.emptyPreview}
+          </p>
           {(mood || weather || tags.length > 0) && (
             <div class="row wrap s-chips">
               {mood && <MoodChip level={mood} />}
@@ -146,16 +163,34 @@ function TearSheet({ date }: { date: string }) {
             </div>
           )}
         </div>
-        <div class="dog" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={(e) => e.stopPropagation()} />
+        <div
+          class="dog"
+          aria-hidden="true"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onClick={(e) => e.stopPropagation()}
+        />
       </div>
       <div class="sheet-nav">
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.today.tearPrev} onClick={() => tear(-1)}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.today.tearPrev}
+          onClick={() => tear(-1)}
+        >
           <Icon name="left" />
         </button>
         <p id="sheet-hint" class="hint">
           {t.today.sheetHint}
         </p>
-        <button type="button" class="btn btn-ghost btn-icon" aria-label={t.today.tearNext} onClick={() => tear(1)}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.today.tearNext}
+          onClick={() => tear(1)}
+        >
           <Icon name="right" />
         </button>
       </div>
@@ -170,19 +205,25 @@ function PinnedCountdowns() {
   const list = countdowns.value.filter((c) => c.pinned);
   if (!list.length) return null;
   return (
-    <div class="pinned row wrap" role="list">
+    <ul class="pinned row wrap">
       {list.map((c) => {
         const n = daysBetween(today.value, c.date);
         return (
-          <button key={c.id} type="button" role="listitem" class="chip" onClick={() => openLayer({ type: 'tool', name: 'countdowns' })}>
-            <Icon name="hourglass" size={16} />
-            <span>
-              {c.name} · {t.today.countdownDays(n)}
-            </span>
-          </button>
+          <li key={c.id}>
+            <button
+              type="button"
+              class="chip"
+              onClick={() => openLayer({ type: 'tool', name: 'countdowns' })}
+            >
+              <Icon name="hourglass" size={16} />
+              <span>
+                {c.name} · {t.today.countdownDays(n)}
+              </span>
+            </button>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -214,7 +255,7 @@ function Agenda({ date }: { date: string }) {
             key={o.eventId + o.originalDate}
             type="button"
             class="event-card"
-            style={{ '--cc': cat?.color } as JSX.CSSProperties}
+            style={{ '--cc': cat?.color }}
             onClick={() => openLayer({ type: 'event', eventId: o.eventId, originalDate: o.originalDate })}
           >
             <span class="cat-bar" aria-hidden="true" />
@@ -251,7 +292,13 @@ function DayPhotos({ date }: { date: string }) {
       </h2>
       <div class="photo-grid">
         {photos.map((p, i) => (
-          <button key={p.id} type="button" class="photo-tile" onClick={() => openLayer({ type: 'photo', date, index: i })} aria-label={p.caption || t.photos.of(i + 1, photos.length)}>
+          <button
+            key={p.id}
+            type="button"
+            class="photo-tile"
+            onClick={() => openLayer({ type: 'photo', date, index: i })}
+            aria-label={p.caption || t.photos.of(i + 1, photos.length)}
+          >
             <BlobImage blobKey={p.thumbKey} alt="" />
             {p.caption && <span class="cap">{p.caption}</span>}
           </button>
@@ -303,7 +350,14 @@ function ThroughTime({ date }: { date: string }) {
       {!dates.length ? (
         <p class="empty">{t.today.throughTimeEmpty}</p>
       ) : (
-        <div ref={ref} class="carousel memories" tabIndex={0} role="region" aria-label={t.today.throughTime} onKeyDown={onKey}>
+        <div
+          ref={ref}
+          class="carousel memories"
+          tabIndex={0}
+          role="region"
+          aria-label={t.today.throughTime}
+          onKeyDown={onKey}
+        >
           {dates.map((d) => (
             <MemoryCard key={d} date={d} yearsAgo={y - Number(d.slice(0, 4))} />
           ))}

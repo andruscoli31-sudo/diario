@@ -13,6 +13,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/platform/sw-template.js'],
+    languageOptions: { globals: { self: 'readonly', caches: 'readonly', fetch: 'readonly', URL: 'readonly', __ASSETS__: 'readonly' } },
+  },
+  {
     files: ['tools/**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },

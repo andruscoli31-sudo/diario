@@ -16,7 +16,10 @@ export interface SearchQuery {
   kinds?: NoteKind[];
 }
 
-export type HitSource = { type: 'note'; kind: NoteKind; noteId: string } | { type: 'event'; eventId: string } | { type: 'photo'; photoId: string };
+export type HitSource =
+  | { type: 'note'; kind: NoteKind; noteId: string }
+  | { type: 'event'; eventId: string }
+  | { type: 'photo'; photoId: string };
 
 export interface SearchHit {
   date: ISODate;
@@ -72,7 +75,13 @@ export class SearchIndex {
     this.removeSource('event', e.id);
     const text = [e.title, e.note].filter(Boolean).join(' — ');
     const date = dateOf(e.start);
-    const p: IndexedPara = { date, source: { type: 'event', eventId: e.id }, text, norm: normalize(text), tags: hashtagsIn(text) };
+    const p: IndexedPara = {
+      date,
+      source: { type: 'event', eventId: e.id },
+      text,
+      norm: normalize(text),
+      tags: hashtagsIn(text),
+    };
     this.byNote.set('e:' + e.id, [p]);
     this.paras.push(p);
     const set = this.eventDays.get(date) ?? new Set();
@@ -84,7 +93,13 @@ export class SearchIndex {
     this.photoDays.add(ph.date);
     this.removeSource('photo', ph.id);
     if (!ph.caption.trim()) return;
-    const p: IndexedPara = { date: ph.date, source: { type: 'photo', photoId: ph.id }, text: ph.caption, norm: normalize(ph.caption), tags: hashtagsIn(ph.caption) };
+    const p: IndexedPara = {
+      date: ph.date,
+      source: { type: 'photo', photoId: ph.id },
+      text: ph.caption,
+      norm: normalize(ph.caption),
+      tags: hashtagsIn(ph.caption),
+    };
     this.byNote.set('p:' + ph.id, [p]);
     this.paras.push(p);
   }
@@ -115,7 +130,9 @@ export class SearchIndex {
   hashtagCounts(): { tag: string; count: number }[] {
     const m = new Map<string, number>();
     for (const p of this.paras) for (const t of p.tags) m.set(t, (m.get(t) ?? 0) + 1);
-    return [...m.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+    return [...m.entries()]
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
   }
 
   private dayMatches(date: ISODate, q: SearchQuery): boolean {
@@ -133,7 +150,16 @@ export class SearchIndex {
   }
 
   hasFilters(q: SearchQuery) {
-    return !!(q.from || q.to || q.moods?.length || q.weather?.length || q.withEvents || q.withPhotos || q.categoryId || q.kinds?.length);
+    return !!(
+      q.from ||
+      q.to ||
+      q.moods?.length ||
+      q.weather?.length ||
+      q.withEvents ||
+      q.withPhotos ||
+      q.categoryId ||
+      q.kinds?.length
+    );
   }
 
   search(q: SearchQuery, limit = 500): { hits: SearchHit[]; total: number; days: ISODate[] } {
@@ -148,7 +174,12 @@ export class SearchIndex {
     };
     if (!terms.length) {
       // Solo filtri: elenca i giorni che corrispondono.
-      const all = new Set<ISODate>([...this.days.keys(), ...this.eventDays.keys(), ...this.photoDays, ...this.paras.map((p) => p.date)]);
+      const all = new Set<ISODate>([
+        ...this.days.keys(),
+        ...this.eventDays.keys(),
+        ...this.photoDays,
+        ...this.paras.map((p) => p.date),
+      ]);
       const days = [...all].filter(dayOk).sort().reverse();
       return { hits: [], total: days.length, days };
     }
@@ -173,7 +204,11 @@ export function tokenize(text: string): Term[] {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .map((t) => (t.startsWith('#') && t.length > 1 ? { tag: true, value: t.toLowerCase() } : { tag: false, value: normalize(t) }));
+    .map((t) =>
+      t.startsWith('#') && t.length > 1
+        ? { tag: true, value: t.toLowerCase() }
+        : { tag: false, value: normalize(t) },
+    );
 }
 
 function matches(p: IndexedPara, terms: Term[]): boolean {
@@ -185,7 +220,9 @@ function matches(p: IndexedPara, terms: Term[]): boolean {
 
 /** Spezza il testo nei tratti che corrispondono ai termini, per l'evidenziazione (rispetta gli accenti originali). */
 export function highlight(text: string, query: string): { text: string; mark: boolean }[] {
-  const terms = tokenize(query).map((t) => (t.tag ? normalize(t.value) : t.value)).filter(Boolean);
+  const terms = tokenize(query)
+    .map((t) => (t.tag ? normalize(t.value) : t.value))
+    .filter(Boolean);
   if (!terms.length) return [{ text, mark: false }];
   // normalize() su ogni carattere mantiene la lunghezza per i caratteri latini comuni
   const chars = [...text];

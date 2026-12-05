@@ -65,7 +65,11 @@ export function toggleBold(text: string, a: number, b: number): Edit {
     return { text: text.slice(0, a - 2) + sel + text.slice(b + 2), selStart: a - 2, selEnd: b - 2 };
   }
   const inner = sel || '';
-  return { text: text.slice(0, a) + '**' + inner + '**' + text.slice(b), selStart: a + 2, selEnd: a + 2 + inner.length };
+  return {
+    text: text.slice(0, a) + '**' + inner + '**' + text.slice(b),
+    selStart: a + 2,
+    selEnd: a + 2 + inner.length,
+  };
 }
 
 /** Aggiunge o toglie un prefisso di riga ("- ", "> ", "1. ") alle righe selezionate. */
@@ -101,5 +105,9 @@ export function continueList(text: string, cursor: number): Edit | null {
   }
   const prefix = m[2] ? `${Number(m[2]) + 1}. ` : m[1]!;
   const ins = '\n' + prefix;
-  return { text: text.slice(0, cursor) + ins + text.slice(cursor), selStart: cursor + ins.length, selEnd: cursor + ins.length };
+  return {
+    text: text.slice(0, cursor) + ins + text.slice(cursor),
+    selStart: cursor + ins.length,
+    selEnd: cursor + ins.length,
+  };
 }

@@ -105,7 +105,16 @@ async function boot() {
   installAutoBackup();
   installAutoLock();
   if (isNative()) await bootNative();
-  else registerSW();
+  else {
+    registerSW();
+    // Scorciatoie della PWA (manifest): ?action=new-note | new-event
+    const action = new URLSearchParams(location.search).get('action');
+    if (action) {
+      history.replaceState(null, '', location.pathname);
+      if (action === 'new-note') openLayer({ type: 'editor', date: selected.peek() });
+      if (action === 'new-event') openLayer({ type: 'event', date: selected.peek() });
+    }
+  }
 
   // Accesso per i test end-to-end (nessun dato esce dal dispositivo).
   window.__diario = { repo, settings, selected, layers, tab, eventIndex };

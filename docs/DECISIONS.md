@@ -74,3 +74,40 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 ### D17. Ambiente di build: SDK installato da riga di comando
 - **Scelta:** Android SDK (platform 37, build-tools 37.0.0, platform-tools) installato in `~/android-sdk` con `sdkmanager`. Nel sandbox `dl.google.com` era bloccato: è stato creato un ambiente con quell'host consentito.
 - **Motivo:** il prompt chiede di installarlo dalla riga di comando.
+
+### D18. Accento chiaro #B04832 al posto di #C8553D (2026-12-05)
+- **Scelta:** l'accento del tema chiaro è `#B04832`; le tinte morbide (`--accent-soft`, `--blue-soft`) sono il 10% del colore sulla superficie.
+- **Scartata:** `#C8553D` della tabella del prompt.
+- **Motivo:** `#C8553D` su carta dà 3,9:1, sotto il 4,5:1 richiesto da WCAG AA per il testo. `#B04832` dà 4,93:1 su carta e 5,50:1 con testo bianco sopra. Stessa famiglia di colore, verificato da `tests/unit/contrast.test.ts`.
+
+### D19. Scala dell'umore ricalibrata (2026-12-05)
+- **Scelta:** `#3F5F9E, #86B6D6, #8F887A, #EBA048, #C64B2B` (da freddo a caldo, neutro al centro).
+- **Scartata:** la prima scala `#4E6FA8 … #D35F3A`.
+- **Motivo:** il validatore della palette (separazione percettiva in OKLab, simulazione di daltonismo) dava 10,3 di ΔE tra «Così così» e «Bene» per la visione normale, sotto la soglia di 15. Con la nuova scala ogni coppia vicina supera 15 (visione normale) e 14 (protanopia/deuteranopia), in chiaro e in scuro. Il colore non è mai l'unica informazione: l'umore ha sempre la sua etichetta (H2).
+
+### D20. Niente backup cloud di Android (2026-12-05)
+- **Scelta:** `allowBackup=false` e regole di estrazione dati che escludono tutto, sia dal backup cloud sia dal trasferimento tra dispositivi.
+- **Scartata:** il backup automatico predefinito di Android.
+- **Motivo:** il prompt vieta servizi esterni. Il backup automatico copierebbe il database del diario (anche in chiaro, se il PIN non è attivo) sui server di Google. Il backup dell'utente resta il file ZIP, manuale o automatico in Documenti/Diario (B6).
+
+### D21. Rimosso `@aparajita/capacitor-biometric-auth` (2026-12-05)
+- **Scelta:** l'impronta passa dal plugin locale `DiarioNative` (Keystore + `BiometricPrompt` con `CryptoObject`), con la sola dipendenza `androidx.biometric`.
+- **Scartata:** il plugin di terze parti installato all'inizio.
+- **Motivo:** quel plugin verifica l'identità ma non lega la chiave del diario all'autenticazione. Con `CryptoObject` la copia della chiave si decifra solo dopo un'impronta valida e viene invalidata se si aggiunge una nuova impronta. Una dipendenza in meno.
+
+### D22. Fuso orario e ora legale: ricalcolo nativo dei promemoria (2026-12-05)
+- **Scelta:** ogni notifica programmata porta con sé l'ora locale di consegna (`extra.local`). Un ricevitore Android (`TimeChangeReceiver`) su `TIMEZONE_CHANGED`, `TIME_SET` e `MY_PACKAGE_REPLACED` ricalcola l'istante da quell'ora locale e fa riprogrammare tutto al sistema. Il riavvio è coperto dal ricevitore del plugin delle notifiche. All'apertura l'app ricalcola comunque i 60 giorni.
+- **Scartata:** aspettare la riapertura dell'app.
+- **Motivo:** un impegno «alle 18» resta alle 18 dopo un viaggio o il cambio dell'ora, anche se l'app non viene aperta.
+
+### D23. Ricerca per sottostringa, statistiche per parola intera (2026-12-05)
+- **Scelta:** la ricerca trova anche parti di parola («cine» trova «cinese»), ignorando maiuscole e accenti. Le statistiche contano solo parole intere.
+- **Motivo:** chi cerca mentre scrive si aspetta risultati dalla prima lettera. Il bug della v4 sulle parole intere riguardava i conteggi delle statistiche, ed è corretto lì.
+
+### D24. Node 24 per la CLI di Capacitor (2026-12-05)
+- **Scelta:** Capacitor CLI 9 richiede Node ≥ 24. Vite, i test e la build web funzionano anche con Node 22. Per `npm run android:*` serve Node 24.
+- **Motivo:** documentato in README per evitare l'errore all'avvio della CLI.
+
+### D25. Viste legate a una data: `useMemo` e non `useComputed` (2026-12-05)
+- **Scelta:** dove il calcolo dipende da una data ricevuta come proprietà (Programma, «Oggi nel tempo») si usa `useMemo` con le dipendenze esplicite, non `useComputed`.
+- **Motivo:** `useComputed` si ricalcola solo quando cambiano i segnali letti al suo interno. Con una data passata come proprietà la vista restava ferma al primo giorno: un bug trovato dai test end-to-end.

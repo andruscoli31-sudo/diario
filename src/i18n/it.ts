@@ -603,6 +603,8 @@ export const it = {
   notif: {
     reminderBody: (time: string) => `Alle ${time}`,
     reminderBodyDayBefore: (time: string) => `Domani alle ${time}`,
+    channelName: 'Promemoria',
+    channelDescription: 'Promemoria degli impegni e ricordi',
     memoriesTitle: 'Oggi nel tempo',
     memoriesBody: (n: number) =>
       n === 1

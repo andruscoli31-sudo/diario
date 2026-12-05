@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { isNative, DiarioNative } from './native';
 import type { PlannedNotification } from './reminders';
 
@@ -97,8 +98,8 @@ class NativeNotifier implements Notifier {
     if (!this.channelReady) {
       await ln.createChannel({
         id: CHANNEL,
-        name: 'Promemoria',
-        description: 'Promemoria degli impegni e ricordi',
+        name: t().notif.channelName,
+        description: t().notif.channelDescription,
         importance: 4,
         visibility: 0,
       });
@@ -118,7 +119,7 @@ class NativeNotifier implements Notifier {
         channelId: CHANNEL,
         smallIcon: 'ic_stat_diario',
         schedule: { at: new Date(n.at), allowWhileIdle: true },
-        extra: { date: n.date, eventId: n.eventId ?? null, kind: n.kind },
+        extra: { date: n.date, eventId: n.eventId ?? null, kind: n.kind, local: n.local },
       })),
     });
   }

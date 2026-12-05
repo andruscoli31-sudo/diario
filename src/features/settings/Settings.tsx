@@ -603,10 +603,9 @@ function PinForm({
 export function XiaomiGuide() {
   const t = useT();
   const native = isNative();
-  const open = async (target: 'autostart' | 'battery' | 'notifications') => {
-    const r = await DiarioNative.openSettings({ target }).catch(() => ({ opened: false }));
-    if (!r.opened) await DiarioNative.openSettings({ target: 'app' }).catch(() => {});
-  };
+  // Se la schermata MIUI/HyperOS non esiste, il plugin apre da sé la scheda dell'app.
+  const open = (target: 'autostart' | 'battery' | 'notifications') => void DiarioNative.openSettings({ target }).catch(() => {});
+
   return (
     <div class="stack">
       <p>{t.xiaomi.intro}</p>
@@ -617,13 +616,13 @@ export function XiaomiGuide() {
       </ol>
       {native ? (
         <div class="stack">
-          <button type="button" class="btn" onClick={() => void open('autostart')}>
+          <button type="button" class="btn" onClick={() => open('autostart')}>
             {t.xiaomi.openAutostart}
           </button>
-          <button type="button" class="btn" onClick={() => void open('battery')}>
+          <button type="button" class="btn" onClick={() => open('battery')}>
             {t.xiaomi.openBattery}
           </button>
-          <button type="button" class="btn" onClick={() => void open('notifications')}>
+          <button type="button" class="btn" onClick={() => open('notifications')}>
             {t.xiaomi.openNotifications}
           </button>
         </div>

@@ -578,6 +578,8 @@ export const en: Dict = {
   notif: {
     reminderBody: (time) => `At ${time}`,
     reminderBodyDayBefore: (time) => `Tomorrow at ${time}`,
+    channelName: 'Reminders',
+    channelDescription: 'Event reminders and memories',
     memoriesTitle: 'On this day',
     memoriesBody: (n) =>
       n === 1 ? 'A memory from this date in past years' : `${n} memories from this date in past years`,

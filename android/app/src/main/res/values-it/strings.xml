@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_write">Scrivi</string>
+    <string name="widget_description">Agenda di oggi e pulsante per scrivere</string>
+    <string name="shortcut_note">Scrivi</string>
+    <string name="shortcut_note_long">Scrivi la pagina di oggi</string>
+    <string name="shortcut_event">Nuovo impegno</string>
+    <string name="shortcut_event_long">Aggiungi un nuovo impegno</string>
+    <string name="share_label">Aggiungi al Diario</string>
+</resources>

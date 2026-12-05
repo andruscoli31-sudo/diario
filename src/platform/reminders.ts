@@ -1,4 +1,4 @@
-import { addDays, dateOf, timeOf, toInstant, todayISO } from '../model/dates';
+import { addDays, dateOf, fromInstant, timeOf, toInstant, todayISO } from '../model/dates';
 import type { EventIndex } from '../model/recurrence';
 import type { ISODate } from '../model/types';
 
@@ -13,6 +13,8 @@ export interface PlannedNotification {
   /** Id intero stabile (richiesto da Android): stesso impegno + occorrenza + anticipo → stesso id. */
   id: number;
   at: number;
+  /** Ora locale di consegna (senza fuso): al cambio di fuso/ora legale Android ricalcola `at` da qui. */
+  local: string;
   title: string;
   body: string;
   eventId?: string;
@@ -52,6 +54,7 @@ export function planReminders(
       out.push({
         id: stableId(`${o.eventId}|${o.originalDate}|${before}`),
         at,
+        local: fromInstant(at),
         title: o.title || texts.fallbackTitle,
         body: before >= 1440 ? texts.bodyDayBefore(timeOf(o.start)) : texts.body(timeOf(o.start)),
         eventId: o.eventId,
@@ -85,6 +88,7 @@ export function planMemories(
     out.push({
       id: stableId('mem|' + day),
       at,
+      local: fromInstant(at),
       title: texts.title,
       body: texts.body(n),
       date: day,

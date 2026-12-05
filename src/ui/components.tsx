@@ -95,10 +95,12 @@ export function MoodMeter({
   const t = useT();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent) => {
-    const cur = value ?? 3;
+    // Senza valore si parte dal cerchio che ha il focus (H2: radiogroup)
+    const focused = refs.current.findIndex((r) => r === document.activeElement) + 1;
+    const cur = value ?? (focused || 3);
     let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(5, (value ?? 2) + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(1, (value ?? 4) - 1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = value ? Math.min(5, cur + 1) : cur;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = value ? Math.max(1, cur - 1) : cur;
     else if (e.key === 'Home') next = 1;
     else if (e.key === 'End') next = 5;
     else if (/^[1-5]$/.test(e.key)) next = Number(e.key);
@@ -112,7 +114,6 @@ export function MoodMeter({
       onChange(next as MoodLevel);
       refs.current[next - 1]?.focus();
     }
-    void cur;
   };
   return (
     <div class="mood-meter" role="radiogroup" aria-label={t.mood.question} onKeyDown={onKey}>

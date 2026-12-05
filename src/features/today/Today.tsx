@@ -1,5 +1,5 @@
 import { useComputed } from '@preact/signals';
-import { useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { fmtDate, fmtMedium, useT } from '../../i18n';
 import { addDays, dateOf, daysBetween, minutesOf, hhmm, parseISODate } from '../../model/dates';
 import { excerpt, hashtagsIn } from '../../model/text';
@@ -324,12 +324,15 @@ function ThroughTime({ date }: { date: string }) {
   const t = useT();
   const md = date.slice(5);
   const y = Number(date.slice(0, 4));
-  const dates = useComputed(() =>
-    [...contentDates.value]
-      .filter((d) => d.slice(5) === md && Number(d.slice(0, 4)) < y)
-      .sort()
-      .reverse(),
-  ).value;
+  const all = contentDates.value;
+  const dates = useMemo(
+    () =>
+      [...all]
+        .filter((d) => d.slice(5) === md && Number(d.slice(0, 4)) < y)
+        .sort()
+        .reverse(),
+    [all, md, y],
+  );
   const ref = useRef<HTMLDivElement>(null);
   const onKey = (e: KeyboardEvent) => {
     const el = ref.current;

@@ -9,6 +9,7 @@ import { App } from './app/App';
 import { goTab, installHistory, layers, closeLayer, openLayer, tab } from './app/nav';
 import { installAutoLock, locked } from './app/lock';
 import {
+  eventIndex,
   flushSaves,
   loadAllData,
   loadInitial,
@@ -107,7 +108,7 @@ async function boot() {
   else registerSW();
 
   // Accesso per i test end-to-end (nessun dato esce dal dispositivo).
-  window.__diario = { repo, settings, selected, layers, tab };
+  window.__diario = { repo, settings, selected, layers, tab, eventIndex };
 }
 
 async function bootNative() {

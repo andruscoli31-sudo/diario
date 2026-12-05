@@ -1,4 +1,3 @@
-import { useComputed } from '@preact/signals';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fmtDate, fmtLong, useT } from '../../i18n';
 import { addDays, addMinutes, dateOf, hhmm, minutesOf, startOfWeek, todayISO } from '../../model/dates';
@@ -210,12 +209,13 @@ function segmentOn(o: Occurrence, k: string): Seg | null {
   return { o, s, e, cont: sd < k, more: ed > k };
 }
 
+// useMemo e non useComputed: le date arrivano come proprietà, non come segnali.
 function useOccurrences(from: string, to: string, filter: string | null) {
-  return useComputed(() => {
-    void eventsRev.value;
+  const rev = eventsRev.value;
+  return useMemo(() => {
     const all = eventIndex.between(from, to);
     return filter ? all.filter((o) => o.categoryId === filter) : all;
-  }).value;
+  }, [from, to, filter, rev]);
 }
 
 function nowMinutes() {

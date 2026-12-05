@@ -122,8 +122,7 @@ export function parseQuickAdd(
     const wd = WEEKDAYS[m[1]!]!;
     date = nextWeekday(today, wd, true);
     rule = { freq: 'weekly', interval: 1 };
-  } else if (take(/\s(ogni giorno|tutti i giorni|every day|daily)\s/))
-    rule = { freq: 'daily', interval: 1 };
+  } else if (take(/\s(ogni giorno|tutti i giorni|every day|daily)\s/)) rule = { freq: 'daily', interval: 1 };
   else if (take(/\s(ogni settimana|every week|weekly)\s/)) rule = { freq: 'weekly', interval: 1 };
   else if (take(/\s(ogni mese|every month|monthly)\s/)) rule = { freq: 'monthly', interval: 1 };
   else if (take(/\s(ogni anno|every year|yearly)\s/)) rule = { freq: 'yearly', interval: 1 };

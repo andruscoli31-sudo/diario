@@ -508,4 +508,3 @@ function DayPreview({ date }: { date: string }) {
     </section>
   );
 }
-

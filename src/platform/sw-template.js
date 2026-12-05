@@ -4,7 +4,12 @@ const CACHE = 'diario5-' + VERSION;
 const ASSETS = __ASSETS__;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 // Elimina solo le cache del service worker (anche quella della v4). I dati del diario non stanno qui.
@@ -12,7 +17,13 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && (k.startsWith('diario5-') || k.startsWith('diario-v'))).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE && (k.startsWith('diario5-') || k.startsWith('diario-v')))
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });

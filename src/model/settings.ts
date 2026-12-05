@@ -1,0 +1,48 @@
+import { SCHEMA_VERSION, type Settings } from './types';
+
+export function defaultSettings(now = Date.now()): Settings {
+  return {
+    id: 'settings',
+    schema: SCHEMA_VERSION,
+    theme: 'system',
+    dynamicColor: false,
+    locale: 'it',
+    ruledPaper: true,
+    photoQuality: 'medium',
+    prompts: [
+      { id: 'p-dream', text: '', builtin: 'dream', enabled: true },
+      { id: 'p-reflection', text: '', builtin: 'reflection', enabled: true },
+      { id: 'p-learned', text: '', builtin: 'learned', enabled: true },
+    ],
+    defaultReminders: [10],
+    remindersEnabled: false,
+    memoriesNotification: false,
+    memoriesNotificationTime: '20:00',
+    lock: { enabled: false, autoLockMinutes: 5, biometric: false },
+    secureScreen: true,
+    backup: { enabled: false, everyDays: 7 },
+    onboardingDone: false,
+    updatedAt: now,
+  };
+}
+
+/** Completa impostazioni parziali o di versioni precedenti con i valori predefiniti. */
+export function withDefaults(s: Partial<Settings> | null | undefined, now = Date.now()): Settings {
+  const d = defaultSettings(now);
+  if (!s) return d;
+  return {
+    ...d,
+    ...s,
+    lock: { ...d.lock, ...(s.lock ?? {}) },
+    backup: { ...d.backup, ...(s.backup ?? {}) },
+    prompts: Array.isArray(s.prompts) && s.prompts.length ? s.prompts : d.prompts,
+    id: 'settings',
+    schema: SCHEMA_VERSION,
+  };
+}
+
+export const PHOTO_QUALITY: Record<Settings['photoQuality'], { maxSide: number; quality: number }> = {
+  small: { maxSide: 1024, quality: 0.72 },
+  medium: { maxSide: 1600, quality: 0.8 },
+  high: { maxSide: 2560, quality: 0.9 },
+};

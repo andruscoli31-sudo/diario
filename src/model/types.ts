@@ -1,0 +1,218 @@
+/**
+ * Modello dati v5. Entità separate, nomi leggibili, identificativi stabili
+ * e date di creazione/modifica, così che in futuro si possa aggiungere una
+ * sincronizzazione cifrata senza migrare i dati.
+ *
+ * Date: `ISODate` = "YYYY-MM-DD" (giorno di calendario locale).
+ * Orari: `LocalDateTime` = "YYYY-MM-DDTHH:mm" (orario locale senza fuso, vedi DECISIONS D10).
+ * Istanti: `Timestamp` = millisecondi Unix (creazione/modifica).
+ */
+
+export const SCHEMA_VERSION = 5;
+
+export type ISODate = string;
+export type LocalDateTime = string;
+export type Timestamp = number;
+export type Id = string;
+
+export interface Stamped {
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export type MoodLevel = 1 | 2 | 3 | 4 | 5;
+
+export const WEATHER_CODES = ['sun', 'partly', 'cloud', 'fog', 'rain', 'storm', 'snow', 'wind'] as const;
+export type WeatherCode = (typeof WEATHER_CODES)[number];
+
+export interface Weather {
+  code: WeatherCode;
+  temperatureC?: number;
+  note?: string;
+}
+
+/** Giorno: metadati di una data. */
+export interface Day extends Stamped {
+  date: ISODate;
+  mood?: MoodLevel;
+  weather?: Weather;
+  placeIds?: Id[];
+  /** Versione dello schema con cui il record è stato scritto. */
+  schema: number;
+}
+
+export type NoteKind = 'free' | 'dream' | 'reflection' | 'learned' | 'answer';
+
+/** Nota: testo libero o risposta a una domanda guida (C2). */
+export interface Note extends Stamped {
+  id: Id;
+  date: ISODate;
+  kind: NoteKind;
+  /** Solo per kind === 'answer': id della domanda guida. */
+  promptId?: Id;
+  /** Testo con formattazione leggera (vedi model/format.ts). */
+  text: string;
+}
+
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface RecurrenceRule {
+  freq: Frequency;
+  /** Ogni N giorni/settimane/mesi/anni. Predefinito 1. */
+  interval: number;
+  /** Ultimo giorno incluso (E7). */
+  until?: ISODate;
+}
+
+/** Modifica di una singola occorrenza. */
+export interface OccurrenceOverride {
+  start?: LocalDateTime;
+  end?: LocalDateTime;
+  title?: string;
+  note?: string;
+  categoryId?: Id | null;
+}
+
+export type OccurrenceException = { skip: true } | { override: OccurrenceOverride };
+
+/** Impegno. `start`/`end` sono quelli della prima occorrenza; `end` può cadere il giorno dopo (oltre la mezzanotte). */
+export interface CalEvent extends Stamped {
+  id: Id;
+  title: string;
+  note: string;
+  start: LocalDateTime;
+  end: LocalDateTime;
+  categoryId: Id | null;
+  rule?: RecurrenceRule;
+  /** Chiave: data originale dell'occorrenza (ISODate). */
+  exceptions?: Record<ISODate, OccurrenceException>;
+  /** Minuti di anticipo dei promemoria (es. 10, 60, 1440). */
+  reminders: number[];
+  /** Se la serie nasce da una divisione «questa e le successive», id della serie originale. */
+  seriesOf?: Id;
+}
+
+/** Occorrenza calcolata (non salvata). */
+export interface Occurrence {
+  eventId: Id;
+  /** Data originale dell'occorrenza nella serie: chiave per le eccezioni. */
+  originalDate: ISODate;
+  start: LocalDateTime;
+  end: LocalDateTime;
+  title: string;
+  note: string;
+  categoryId: Id | null;
+  recurring: boolean;
+  reminders: number[];
+}
+
+export interface Photo extends Stamped {
+  id: Id;
+  date: ISODate;
+  caption: string;
+  width: number;
+  height: number;
+  mime: string;
+  bytes: number;
+  /** Chiave del blob a piena risoluzione nello store `blobs`. */
+  blobKey: Id;
+  /** Chiave della miniatura nello store `blobs`. */
+  thumbKey: Id;
+}
+
+export interface Category extends Stamped {
+  id: Id;
+  name: string;
+  color: string;
+  order: number;
+}
+
+export interface Place extends Stamped {
+  id: Id;
+  name: string;
+  lat: number;
+  lng: number;
+  note: string;
+}
+
+export interface Countdown extends Stamped {
+  id: Id;
+  name: string;
+  date: ISODate;
+  /** Fissato in cima a Oggi (E6). */
+  pinned: boolean;
+}
+
+export interface GuidePrompt {
+  id: Id;
+  /** Testo della domanda; se vuoto si usa l'etichetta tradotta di `builtin`. */
+  text: string;
+  builtin?: 'dream' | 'reflection' | 'learned';
+  enabled: boolean;
+}
+
+export type ThemePref = 'system' | 'light' | 'dark';
+export type Locale = 'it' | 'en';
+
+export interface Settings {
+  id: 'settings';
+  schema: number;
+  theme: ThemePref;
+  dynamicColor: boolean;
+  locale: Locale;
+  ruledPaper: boolean;
+  photoQuality: 'small' | 'medium' | 'high';
+  prompts: GuidePrompt[];
+  defaultReminders: number[];
+  remindersEnabled: boolean;
+  memoriesNotification: boolean;
+  memoriesNotificationTime: string; // "HH:mm"
+  lock: {
+    enabled: boolean;
+    autoLockMinutes: number;
+    biometric: boolean;
+  };
+  secureScreen: boolean;
+  backup: {
+    enabled: boolean;
+    everyDays: number;
+    lastAt?: Timestamp;
+  };
+  onboardingDone: boolean;
+  /** Ultima versione di cui l'utente ha visto le novità. */
+  lastSeenVersion?: string;
+  updatedAt: Timestamp;
+}
+
+/** Istantanea completa: formato di esportazione, importazione e migrazione. */
+export interface Snapshot {
+  format: 'diario-snapshot';
+  schema: number;
+  exportedAt: Timestamp;
+  app: string;
+  days: Day[];
+  notes: Note[];
+  events: CalEvent[];
+  photos: Photo[];
+  categories: Category[];
+  places: Place[];
+  countdowns: Countdown[];
+  settings: Settings | null;
+}
+
+export function emptySnapshot(now: Timestamp = Date.now()): Snapshot {
+  return {
+    format: 'diario-snapshot',
+    schema: SCHEMA_VERSION,
+    exportedAt: now,
+    app: '',
+    days: [],
+    notes: [],
+    events: [],
+    photos: [],
+    categories: [],
+    places: [],
+    countdowns: [],
+    settings: null,
+  };
+}

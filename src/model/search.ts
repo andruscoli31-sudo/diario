@@ -40,6 +40,14 @@ export class SearchIndex {
   private eventDays = new Map<ISODate, Set<string>>(); // data → categorie (o '' se nessuna)
   private photoDays = new Set<ISODate>();
 
+  clear() {
+    this.paras = [];
+    this.byNote.clear();
+    this.days.clear();
+    this.eventDays.clear();
+    this.photoDays.clear();
+  }
+
   setDay(d: Day) {
     this.days.set(d.date, d);
   }

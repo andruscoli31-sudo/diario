@@ -59,6 +59,16 @@ test('scrivere una nota con hashtag, ritrovarla dopo il riavvio e cercarla', asy
   await expect(page.locator('.hit').first().locator('mark')).toHaveText('Roma');
   await page.locator('#search-input').fill('xyzzy');
   await expect(page.getByText('Nessun risultato.')).toBeVisible();
+  // pannello hashtag: un solo «#» (prima compariva «##viaggio») e il tocco avvia la ricerca
+  await page.getByTestId('tab-tools').click();
+  const card = page.getByRole('button', { name: /^Hashtag/ });
+  await expect(card).toContainText('#viaggio');
+  await expect(card).not.toContainText('##');
+  await card.click();
+  const chip = page.getByRole('button', { name: /^#viaggio, / });
+  await expect(chip).toBeVisible();
+  await chip.click();
+  await expect(page.locator('#search-input')).toHaveValue('#viaggio');
 });
 
 test('l’umore si sceglie da tastiera e ha sempre un’etichetta', async ({ page }) => {

@@ -5,109 +5,155 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 ## 2026-12-05 — Avvio
 
 ### D1. Il file originale e gli asset della v4 vanno in `reference/`
+
 - **Scelta:** `index.html`, `manifest.json`, `sw.js`, `mappa-test.html` e le icone della v4 sono stati spostati in `reference/` (`reference/index-v4.html` resta identico byte per byte all'originale).
 - **Scartata:** lasciarli alla radice accanto al nuovo progetto Vite.
 - **Motivo:** la radice ora è un progetto Vite; tenere un secondo `index.html` alla radice confonderebbe la build. Il prompt diceva che manifest, icone e `sw.js` mancavano: in realtà erano nel repository. Sono conservati come riferimento e la v5 li rigenera dalla nuova identità visiva.
 
 ### D2. Preact (con `@preact/signals`) invece di Svelte
+
 - **Scelta:** Preact 11 + signals.
 - **Scartata:** Svelte 5.
 - **Motivo:** Preact pesa circa 4 kB, è TypeScript/JSX puro (niente compilatore dedicato né file `.svelte` da imparare per chi riprende il progetto), e i signals danno aggiornamenti mirati: un componente si ridisegna solo quando cambia il dato che legge, così nessuna azione ridisegna tutto il diario (obiettivo «nessuna ridisegnatura dell'intero diario»).
 
 ### D3. Wrapper IndexedDB: `idb` (1 kB)
+
 - **Scartata:** wrapper scritto a mano; Dexie (~25 kB).
 - **Motivo:** `idb` aggiunge solo le promesse sopra l'API nativa, senza un modello proprio. I test usano `fake-indexeddb`.
 
 ### D4. ZIP: `fflate`
+
 - **Scartata:** JSZip (~100 kB, più lento).
 - **Motivo:** è piccolo, veloce e funziona in modo sincrono e asincrono. Serve all'esportazione completa B1 e all'importazione B2.
 
 ### D5. Icone: `lucide-preact`
+
 - **Motivo:** il prompt chiede Lucide con tratto 1,5 px. Il pacchetto si può alleggerire con il tree-shaking: entrano nella build solo le icone importate.
 
 ### D6. Mappa dei Luoghi: Leaflet caricato a richiesta
+
 - **Scartata:** MapLibre (~200 kB, WebGL); OpenLayers.
 - **Motivo:** Leaflet pesa circa 40 kB gzip ed era già stato provato in `mappa-test.html`. Si carica con `import()` solo all'apertura dello strumento Luoghi, quindi non pesa sull'avvio e non fa chiamate di rete altrove.
 
 ### D7. Font da `@fontsource-variable` (Fraunces con asse `opsz`, Inter)
+
 - **Motivo:** i font sono inclusi nella build (G4, offline) e non si chiama Google Fonts. Per Fraunces si usa il file con l'asse ottico.
 
 ### D8. Service worker scritto a mano, generato da un plugin Vite di 40 righe
+
 - **Scartata:** `vite-plugin-pwa` + Workbox.
 - **Motivo:** basta un precache di tutti i file della build con versione nel nome della cache. Così si evitano una ventina di dipendenze transitive, e il file generato è leggibile.
 
 ### D9. Archiviazione: un record per giorno, entità logiche separate
+
 - **Scelta:** nel modello TypeScript Giorno, Nota, Impegno, Foto, Categoria, Luogo e Impostazioni sono entità separate (`src/model/types.ts`). In IndexedDB lo store `days` contiene **un record per giorno** con i metadati del giorno più l'elenco delle sue note (B5). Impegni, foto (metadati), blob delle foto, miniature, categorie, luoghi, conti e impostazioni hanno store propri.
 - **Scartata:** uno store per le note con indice per data.
 - **Motivo:** il prompt chiede sia entità separate sia «un record per giorno». Raggruppare le note nel giorno rende l'avvio e la cifratura per-record molto più veloci (circa 3.650 record in 10 anni invece di 15.000), e le note hanno comunque id, giorno, tipo e date proprie, pronte per una futura sincronizzazione.
 
 ### D10. Date e orari come stringhe locali
+
 - **Scelta:** giorni `YYYY-MM-DD`, impegni `YYYY-MM-DDTHH:mm` in **orario locale senza fuso**.
 - **Motivo:** un impegno alle 9:00 deve restare alle 9:00 anche dopo un cambio di ora legale o un viaggio. Le notifiche vengono ricalcolate in istanti assoluti solo al momento della programmazione.
 
 ### D11. Cifratura: chiave dati casuale incapsulata dal PIN
+
 - **Scelta:** una chiave AES-GCM 256 bit casuale (DEK) cifra i record. La DEK è cifrata («wrapped») con una chiave derivata dal PIN tramite PBKDF2-SHA-256, 600.000 iterazioni, sale casuale. Cambiare il PIN ricifra solo la DEK. Le chiavi di indice (data, id) restano in chiaro, il contenuto no.
 - **Scartata:** derivare direttamente dal PIN la chiave dei dati.
 - **Motivo:** cambiare PIN non richiede di ricifrare il diario. L'impronta nell'APK sblocca una copia della DEK protetta dal Keystore Android (vedi D15). Limite onesto: un PIN di 4-6 cifre resiste poco a un attacco offline sul file del database, quindi l'app consiglia un PIN lungo. Tutto è documentato in `docs/privacy.md`.
 
 ### D12. Ricorrenze: regola semplice + eccezioni per data
+
 - **Scelta:** `rule = {freq: daily|weekly|monthly|yearly, interval, until?}`. Le eccezioni sono una mappa `data originale → {skip} | {override}`. «Questa e le successive» divide la serie: la vecchia finisce il giorno prima e ne nasce una nuova con `seriesOf` che punta all'originale.
 - **Scartata:** RRULE completo (RFC 5545).
 - **Motivo:** copre tutto ciò che la v4 permetteva più data di fine ed eccezioni (E7). Si converte da e verso ICS per i casi semplici. Se una ricorrenza mensile cade il 31, nei mesi senza 31 viene saltata (come in RFC 5545).
 
 ### D13. Categorie migrate dai colori della v4
+
 - **Scelta:** ogni colore usato dagli impegni v4 diventa una categoria, con il colore originale e come nome il titolo più frequente tra gli impegni di quel colore (es. «Lavoro»).
 - **Motivo:** conserva l'aspetto e dà alle statistiche per categoria (D6) un punto di partenza sensato, senza indovinare dal testo. Le parole «lavoro» e «corsa» delle preferenze v4 restano solo come nome suggerito.
 
 ### D14. Rilascio interno 4.1 in `legacy/index-v4.1.html`
+
 - **Scelta:** la fase 0 corregge una copia della v4 (A1, A2, A3, A6, A7, B9) e aggiunge un'esportazione JSON completa, foto comprese in base64, che la v5 sa importare.
 - **Motivo:** `reference/index-v4.html` non si tocca. Chi usa ancora la v4 sulla sua origine web ha così una correzione immediata e un ponte sicuro verso l'APK, che da solo non vede quei dati.
 
 ### D15. Codice nativo Android in un plugin locale `DiarioNative` (Java)
+
 - **Scelta:** FLAG_SECURE, testo condiviso verso l'app (G2), scorciatoie dell'icona (G3), widget (G1), apertura delle schermate Xiaomi e degli allarmi precisi, colori dinamici (G5) e cassaforte biometrica della chiave (Keystore + BiometricPrompt con CryptoObject) stanno in un unico plugin dentro `android/app`.
 - **Scartata:** cinque o sei plugin di terze parti.
 - **Motivo:** meno dipendenze, nessun codice esterno con accesso ai dati, e un solo posto da aggiornare.
 
 ### D16. TypeScript 6.0 e non 7.0
+
 - **Motivo:** `typescript-eslint` supporta TypeScript fino a < 6.1. La 7.0 (il port in Go) arriverà quando lo supporterà il lint.
 
 ### D17. Ambiente di build: SDK installato da riga di comando
+
 - **Scelta:** Android SDK (platform 37, build-tools 37.0.0, platform-tools) installato in `~/android-sdk` con `sdkmanager`. Nel sandbox `dl.google.com` era bloccato: è stato creato un ambiente con quell'host consentito.
 - **Motivo:** il prompt chiede di installarlo dalla riga di comando.
 
 ### D18. Accento chiaro #B04832 al posto di #C8553D (2026-12-05)
+
 - **Scelta:** l'accento del tema chiaro è `#B04832`; le tinte morbide (`--accent-soft`, `--blue-soft`) sono il 10% del colore sulla superficie.
 - **Scartata:** `#C8553D` della tabella del prompt.
 - **Motivo:** `#C8553D` su carta dà 3,9:1, sotto il 4,5:1 richiesto da WCAG AA per il testo. `#B04832` dà 4,93:1 su carta e 5,50:1 con testo bianco sopra. Stessa famiglia di colore, verificato da `tests/unit/contrast.test.ts`.
 
 ### D19. Scala dell'umore ricalibrata (2026-12-05)
+
 - **Scelta:** `#3F5F9E, #86B6D6, #8F887A, #EBA048, #C64B2B` (da freddo a caldo, neutro al centro).
 - **Scartata:** la prima scala `#4E6FA8 … #D35F3A`.
 - **Motivo:** il validatore della palette (separazione percettiva in OKLab, simulazione di daltonismo) dava 10,3 di ΔE tra «Così così» e «Bene» per la visione normale, sotto la soglia di 15. Con la nuova scala ogni coppia vicina supera 15 (visione normale) e 14 (protanopia/deuteranopia), in chiaro e in scuro. Il colore non è mai l'unica informazione: l'umore ha sempre la sua etichetta (H2).
 
 ### D20. Niente backup cloud di Android (2026-12-05)
+
 - **Scelta:** `allowBackup=false` e regole di estrazione dati che escludono tutto, sia dal backup cloud sia dal trasferimento tra dispositivi.
 - **Scartata:** il backup automatico predefinito di Android.
 - **Motivo:** il prompt vieta servizi esterni. Il backup automatico copierebbe il database del diario (anche in chiaro, se il PIN non è attivo) sui server di Google. Il backup dell'utente resta il file ZIP, manuale o automatico in Documenti/Diario (B6).
 
 ### D21. Rimosso `@aparajita/capacitor-biometric-auth` (2026-12-05)
+
 - **Scelta:** l'impronta passa dal plugin locale `DiarioNative` (Keystore + `BiometricPrompt` con `CryptoObject`), con la sola dipendenza `androidx.biometric`.
 - **Scartata:** il plugin di terze parti installato all'inizio.
 - **Motivo:** quel plugin verifica l'identità ma non lega la chiave del diario all'autenticazione. Con `CryptoObject` la copia della chiave si decifra solo dopo un'impronta valida e viene invalidata se si aggiunge una nuova impronta. Una dipendenza in meno.
 
 ### D22. Fuso orario e ora legale: ricalcolo nativo dei promemoria (2026-12-05)
+
 - **Scelta:** ogni notifica programmata porta con sé l'ora locale di consegna (`extra.local`). Un ricevitore Android (`TimeChangeReceiver`) su `TIMEZONE_CHANGED`, `TIME_SET` e `MY_PACKAGE_REPLACED` ricalcola l'istante da quell'ora locale e fa riprogrammare tutto al sistema. Il riavvio è coperto dal ricevitore del plugin delle notifiche. All'apertura l'app ricalcola comunque i 60 giorni.
 - **Scartata:** aspettare la riapertura dell'app.
 - **Motivo:** un impegno «alle 18» resta alle 18 dopo un viaggio o il cambio dell'ora, anche se l'app non viene aperta.
 
 ### D23. Ricerca per sottostringa, statistiche per parola intera (2026-12-05)
+
 - **Scelta:** la ricerca trova anche parti di parola («cine» trova «cinese»), ignorando maiuscole e accenti. Le statistiche contano solo parole intere.
 - **Motivo:** chi cerca mentre scrive si aspetta risultati dalla prima lettera. Il bug della v4 sulle parole intere riguardava i conteggi delle statistiche, ed è corretto lì.
 
 ### D24. Node 24 per la CLI di Capacitor (2026-12-05)
+
 - **Scelta:** Capacitor CLI 9 richiede Node ≥ 24. Vite, i test e la build web funzionano anche con Node 22. Per `npm run android:*` serve Node 24.
 - **Motivo:** documentato in README per evitare l'errore all'avvio della CLI.
 
 ### D25. Viste legate a una data: `useMemo` e non `useComputed` (2026-12-05)
+
 - **Scelta:** dove il calcolo dipende da una data ricevuta come proprietà (Programma, «Oggi nel tempo») si usa `useMemo` con le dipendenze esplicite, non `useComputed`.
 - **Motivo:** `useComputed` si ricalcola solo quando cambiano i segnali letti al suo interno. Con una data passata come proprietà la vista restava ferma al primo giorno: un bug trovato dai test end-to-end.
+
+### D26. Dettatura: avviso prima del primo uso (2026-12-05)
+
+- **Scelta:** la dettatura (C4) usa il servizio vocale del sistema: Web Speech API sul web, `RecognizerIntent` su APK. Al primo tocco del microfono un dialogo spiega che l'audio può essere elaborato online dal fornitore del servizio. L'avviso si ripete finché l'utente non conferma.
+- **Scartata:** un riconoscimento vocale incluso nell'app (modelli da decine di MB, contro il limite di 15 MB); oppure nessuna dettatura.
+- **Motivo:** il diario non invia nulla da sé, ma Chrome e molti telefoni elaborano l'audio sui server di Google. È un'azione esplicita dell'utente e va dichiarata (`docs/privacy.md`).
+
+### D27. Niente Web Share Target sulla PWA (2026-12-05)
+
+- **Scelta:** la condivisione verso l'app (G2) funziona solo nell'APK.
+- **Motivo:** sul web richiede un'installazione come PWA, una voce `share_target` con POST gestita dal service worker e la scrittura su IndexedDB dal worker, che però non può decifrare il diario quando il PIN è attivo. Il costo è alto per un caso marginale: sul web si può copiare e incollare.
+
+### D28. Backup automatico sul web: promemoria invece del download silenzioso (2026-12-05)
+
+- **Scelta:** dove non si può scegliere una cartella (Firefox, Safari) o il permesso è scaduto, il backup automatico non scarica file da solo. Mostra un avviso, una volta per sessione, che porta a «Esegui ora».
+- **Motivo:** un download non richiesto a ogni avvio sarebbe invadente, e il browser lo bloccherebbe senza un gesto dell'utente.
+
+### D29. Schermate per lo store da un diario inventato (2026-12-05)
+
+- **Scelta:** `tools/store-screens.mjs` compila un diario di esempio e cattura le schermate a 1080×2400, nei temi chiaro e scuro.
+- **Motivo:** si possono rigenerare dopo ogni cambio di interfaccia e non contengono dati reali.

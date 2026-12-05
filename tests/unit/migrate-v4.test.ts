@@ -19,7 +19,12 @@ describe('migrazione v4 → v5', () => {
   it('giorni solo-foto: nessuna foto persa (bug A1)', () => {
     const { snapshot, report } = migrateV4(fx('v4-photo-only.json'));
     expect(report.before.photos).toBe(4);
-    expect(snapshot.photos.map((p) => p.id).sort()).toEqual(['lx1a2b3c4d', 'lx1a2b3c4e', 'lx1a2b3c4f', 'lx1a2b3c50']);
+    expect(snapshot.photos.map((p) => p.id).sort()).toEqual([
+      'lx1a2b3c4d',
+      'lx1a2b3c4e',
+      'lx1a2b3c4f',
+      'lx1a2b3c50',
+    ]);
     expect(snapshot.days.map((d) => d.date)).toEqual(['2024-07-14', '2024-08-02', '2024-08-03']);
     expect(snapshot.photos.find((p) => p.id === 'lx1a2b3c4f')!.date).toBe('2024-08-02');
   });
@@ -38,12 +43,16 @@ describe('migrazione v4 → v5', () => {
     const kinds = { t: 'free', so: 'dream', ri: 'reflection', im: 'learned' } as const;
     for (const [date, d] of Object.entries<Record<string, unknown>>(raw.days)) {
       for (const [f, kind] of Object.entries(kinds)) {
-        if (typeof d[f] === 'string') expect(snapshot.notes.find((n) => n.date === date && n.kind === kind)?.text).toBe(d[f]);
+        if (typeof d[f] === 'string')
+          expect(snapshot.notes.find((n) => n.date === date && n.kind === kind)?.text).toBe(d[f]);
       }
     }
     // Umore e meteo
     const day = (k: string) => snapshot.days.find((d) => d.date === k)!;
-    expect(day('2023-12-05')).toMatchObject({ mood: 4, weather: { code: 'snow', temperatureC: -2, note: 'strade bianche' } });
+    expect(day('2023-12-05')).toMatchObject({
+      mood: 4,
+      weather: { code: 'snow', temperatureC: -2, note: 'strade bianche' },
+    });
     expect(day('2024-01-08').weather).toEqual({ code: 'sun', temperatureC: 7 }); // temperatura stringa → numero
     expect(day('2025-06-21').weather).toEqual({ code: 'partly', note: 'afa' });
 
@@ -59,8 +68,12 @@ describe('migrazione v4 → v5', () => {
 
     // Categorie dai colori, nominate col titolo più frequente
     const cat = (id: string | null) => snapshot.categories.find((c) => c.id === id);
-    expect(cat(snapshot.events.find((e) => e.id === 'ev-lavoro1')!.categoryId)).toMatchObject({ color: '#c4704f' });
-    expect(cat(snapshot.events.find((e) => e.id === 'ev-cinese')!.categoryId)!.name).toBe('Lezione di cinese');
+    expect(cat(snapshot.events.find((e) => e.id === 'ev-lavoro1')!.categoryId)).toMatchObject({
+      color: '#c4704f',
+    });
+    expect(cat(snapshot.events.find((e) => e.id === 'ev-cinese')!.categoryId)!.name).toBe(
+      'Lezione di cinese',
+    );
     expect(snapshot.categories).toHaveLength(5);
 
     // Foto
@@ -90,7 +103,12 @@ describe('migrazione v4 → v5', () => {
   });
 
   it('valori strani vengono corretti con avvisi', () => {
-    const { snapshot, report } = migrateV4({ days: { '2024-01-01': { m: 9, w: { c: 'boh' }, ev: [{ s: 600, e: 500, t: 'x', rr: 'q' }] }, 'non-data': { t: 'x' } } });
+    const { snapshot, report } = migrateV4({
+      days: {
+        '2024-01-01': { m: 9, w: { c: 'boh' }, ev: [{ s: 600, e: 500, t: 'x', rr: 'q' }] },
+        'non-data': { t: 'x' },
+      },
+    });
     expect(report.warnings.length).toBeGreaterThanOrEqual(4);
     expect(snapshot.events[0]!.end).toBe('2024-01-01T11:00');
     expect(snapshot.days[0]!.mood).toBeUndefined();
@@ -104,6 +122,8 @@ describe('schema versionato (B3)', () => {
   });
   it('rifiuta versioni future', () => {
     const { snapshot } = migrateV4(fx('v4-empty.json'));
-    expect(() => upgradeSnapshot({ ...snapshot, schema: SCHEMA_VERSION + 1 } as Snapshot)).toThrow(SchemaError);
+    expect(() => upgradeSnapshot({ ...snapshot, schema: SCHEMA_VERSION + 1 } as Snapshot)).toThrow(
+      SchemaError,
+    );
   });
 });

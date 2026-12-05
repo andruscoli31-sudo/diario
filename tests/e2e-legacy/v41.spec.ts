@@ -13,13 +13,18 @@ const PNG = Buffer.from(
 async function orphanCount(page: Page) {
   return page.evaluate(async () => {
     const w = window as unknown as {
-      __diario: { photoKeys: () => Promise<string[]>; state: () => { days: Record<string, { ph?: string[] }> }; persistNow: () => void };
+      __diario: {
+        photoKeys: () => Promise<string[]>;
+        state: () => { days: Record<string, { ph?: string[] }> };
+        persistNow: () => void;
+      };
     };
     w.__diario.persistNow();
     const keys = await w.__diario.photoKeys();
     const raw = JSON.parse(localStorage.getItem('diario.v1') || '{"days":{}}');
     const ref = new Set<string>();
-    for (const d of Object.values(raw.days as Record<string, { ph?: string[] }>)) for (const id of d.ph || []) ref.add(id);
+    for (const d of Object.values(raw.days as Record<string, { ph?: string[] }>))
+      for (const id of d.ph || []) ref.add(id);
     return { orphans: keys.filter((k) => !ref.has(k)).length, total: keys.length, referenced: ref.size };
   });
 }
@@ -47,7 +52,9 @@ test('4.1: 50 operazioni senza foto orfane, poi reset completo', async ({ page }
     await expect(page.locator('#fotoList img')).toHaveCount(1);
     ops++;
     // 2) forza un salvataggio (prima della correzione, cleanup cancellava il giorno solo-foto)
-    await page.evaluate(() => (window as unknown as { __diario: { persistNow: () => void } }).__diario.persistNow());
+    await page.evaluate(() =>
+      (window as unknown as { __diario: { persistNow: () => void } }).__diario.persistNow(),
+    );
     ops++;
     // 3) elimina la foto con conferma propria
     await page.locator('#fotoList button').first().click();

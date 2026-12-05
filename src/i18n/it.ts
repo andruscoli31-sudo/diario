@@ -124,6 +124,9 @@ export const it = {
     dictateStop: 'Ferma dettatura',
     dictating: 'In ascolto…',
     dictateUnavailable: 'La dettatura non è disponibile su questo dispositivo.',
+    dictatePrivacyTitle: 'Prima di dettare',
+    dictatePrivacyBody:
+      'La dettatura usa il riconoscimento vocale del telefono o del browser. A seconda del dispositivo l’audio può essere elaborato online dal fornitore di quel servizio (per esempio Google). Il diario non invia nulla da sé: se preferisci, scrivi a mano.',
     preview: 'Anteprima',
     write: 'Scrivi',
     prompts: 'Domande guida',
@@ -478,6 +481,7 @@ export const it = {
     backupNow: 'Esegui ora',
     backupDone: 'Backup salvato',
     backupFailed: 'Backup non riuscito',
+    backupDue: 'È ora del backup automatico: apri Strumenti › Dati e backup e premi «Esegui ora».',
     storage: 'Archiviazione',
     persistAsk: 'Proteggi i dati dalla pulizia automatica',
     persistExplain:

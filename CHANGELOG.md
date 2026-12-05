@@ -2,10 +2,95 @@
 
 Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
+## [5.0.0] — 2026-12-05
+
+Prima versione della nuova app: PWA e APK Android dallo stesso codice (TypeScript, Vite, Preact, Capacitor).
+
+### Aggiunto
+
+- **Interfaccia «Carta e inchiostro».**
+  - Quattro schede (Oggi, Calendario, Programma, Strumenti) e il pulsante «Scrivi».
+  - Foglio del giorno da strappare.
+  - Tema chiaro, scuro o del sistema, e colore dinamico su Android 12 e successivi.
+  - Italiano e inglese.
+- **Scrittura.**
+  - Formattazione leggera, domande guida personalizzabili, bozza sempre salvata, conteggio parole.
+  - Hashtag con completamento e pannello.
+  - Dettatura, con un avviso sulla privacy prima del primo uso.
+- **Ricerca** che ignora accenti e maiuscole, anche negli impegni, con filtri per date, umore, meteo, impegni, foto, categoria e tipo di nota.
+- **Programma.**
+  - Vista giorno con colonne per categoria e vista settimana con trascinamento, anche da tastiera.
+  - Inserimento rapido in linguaggio naturale, in italiano e in inglese.
+  - Categorie e filtri, ricorrenze con data di fine ed eccezioni, impegni oltre la mezzanotte.
+  - Importazione ed esportazione ICS.
+- **Promemoria** da 10 minuti, 1 ora o il giorno prima.
+  - Su APK sono programmati dal sistema per 60 giorni e vengono ricalcolati all'apertura, al riavvio e al cambio di fuso o di ora.
+  - Avvisi sui permessi e guida per i telefoni Xiaomi.
+- **Approfondimenti.**
+  - Statistiche, mappa dell'anno per umore, media mobile a 7 giorni, confronto con gli anni passati.
+  - Correlazioni con meteo e categorie, riepilogo della settimana e del mese.
+  - «Il tuo anno», esportabile in PNG.
+- **Foto e ricordi.** Galleria con didascalie, qualità di compressione, scatto diretto, «Oggi nel tempo» con notifica facoltativa.
+- **Luoghi** con mappa OpenStreetMap caricata a richiesta. La posizione si legge solo al tocco.
+- **Dati.**
+  - Esportazione ZIP completa e backup cifrato con frase segreta.
+  - Importazione con anteprima e fusione dei duplicati.
+  - Backup automatico periodico.
+  - Migrazione non distruttiva dalla v4, con tabella prima/dopo.
+- **Sicurezza.**
+  - PIN con cifratura a riposo AES-GCM: chiave dei dati incapsulata con PBKDF2, 600.000 iterazioni.
+  - Sblocco con l'impronta tramite il Keystore Android.
+  - Blocco automatico.
+  - Blocco degli screenshot, che si può disattivare.
+- **Android.**
+  - Widget dell'agenda con il pulsante «Scrivi», scorciatoie dell'icona, condivisione di testo verso l'app.
+  - Icona adattiva e schermata di avvio.
+  - Diario escluso dal backup cloud.
+- Novità e versione in Impostazioni.
+
+### Corretto (rispetto alla v4)
+
+Tutti i bug P0 elencati in `docs/STATUS.md`. In particolare:
+
+- le foto non si perdono più;
+- il reset è completo;
+- giorno e settimana coincidono;
+- modificare una ricorrenza non sposta più tutta la serie;
+- l'umorometro si usa da tastiera;
+- non ci sono più `confirm()`;
+- gli errori sono visibili;
+- gli impegni possono superare la mezzanotte.
+
+### Tecnico
+
+- Codice diviso in moduli: modello puro, storage IndexedDB con un record per giorno, stato a signal con aggiornamenti mirati.
+- 79 test unitari, 8 test end-to-end e 3 test end-to-end della 4.1.
+- ESLint e Prettier.
+- Avvio fino a Oggi in meno di 0,2 s con 5 anni di dati. APK release di 1,6 MB.
+
+## [5.0.0-rc.1] — rilascio interno (fase 3)
+
+- Progetto Android con Capacitor: plugin nativo `DiarioNative`, notifiche locali, ricalcolo al cambio di fuso, cassaforte biometrica, widget.
+- Chiave di firma, APK di debug, APK release firmato e AAB.
+
+## [5.0.0-beta.1] — rilascio interno (fase 2)
+
+- Interfaccia completa: Oggi, editor, Calendario con ricerca avanzata, Programma, Strumenti, Dati, Impostazioni, blocco, benvenuto.
+- Service worker e icone.
+- Test end-to-end dei flussi principali e prova di prestazioni.
+
+## [5.0.0-alpha.1] — rilascio interno (fase 1)
+
+- Modello dati v5, ricorrenze con eccezioni, indice degli impegni, ricerca, statistiche, ICS, inserimento rapido.
+- IndexedDB con cifratura per record.
+- Migrazione v4 con fixture, esportazione e importazione ZIP.
+
 ## [4.1.0] — rilascio interno (fase 0)
+
 File: `legacy/index-v4.1.html` (la v4 originale resta intatta in `reference/index-v4.html`).
 
 ### Corretto
+
 - A1 — Un giorno con sole foto non viene più eliminato al salvataggio (`isEmpty` considera `ph`), quindi le foto non restano più orfane.
 - A2 — «Cancella tutti i dati» svuota diario, foto in IndexedDB, conti e preferenze.
 - A3 — Gli URL delle foto vengono revocati. Le foto si ricaricano solo quando cambia il giorno o il loro elenco, e il carosello carica solo le immagini visibili.
@@ -17,5 +102,6 @@ File: `legacy/index-v4.1.html` (la v4 originale resta intatta in `reference/inde
 - Font: niente più Google Fonts.
 
 ### Aggiunto
+
 - B9 — Richiesta di archiviazione persistente, spiegata in Impostazioni.
 - Esportazione completa in JSON, foto incluse, importabile dalla v5.

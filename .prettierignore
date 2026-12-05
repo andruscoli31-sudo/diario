@@ -2,9 +2,12 @@ dist
 android
 reference
 legacy
-node_modules
 secrets
+store
+tests/fixtures
+tests/tmp
 coverage
-test-results
 playwright-report
+test-results
 package-lock.json
+node_modules

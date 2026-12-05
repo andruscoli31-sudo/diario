@@ -11,7 +11,12 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: false,
   },
   plugins: {
-    SplashScreen: { launchAutoHide: false, backgroundColor: '#F7F2E9', androidScaleType: 'CENTER_CROP', showSpinner: false },
+    SplashScreen: {
+      launchAutoHide: false,
+      backgroundColor: '#F7F2E9',
+      androidScaleType: 'CENTER_CROP',
+      showSpinner: false,
+    },
     LocalNotifications: { smallIcon: 'ic_stat_diario', iconColor: '#B04832' },
   },
 };

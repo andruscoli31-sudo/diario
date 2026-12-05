@@ -26,7 +26,10 @@ const copy = (from, to) => {
 const v = pkg.version;
 if (mode === 'release') {
   copy('android/app/build/outputs/apk/release/app-release.apk', `dist/android/diario-${v}-release.apk`);
-  copy('android/app/build/outputs/apk/release/app-release-unsigned.apk', `dist/android/diario-${v}-release-unsigned.apk`);
+  copy(
+    'android/app/build/outputs/apk/release/app-release-unsigned.apk',
+    `dist/android/diario-${v}-release-unsigned.apk`,
+  );
   copy('android/app/build/outputs/bundle/release/app-release.aab', `dist/android/diario-${v}-release.aab`);
 } else {
   copy('android/app/build/outputs/apk/debug/app-debug.apk', `dist/android/diario-${v}-debug.apk`);

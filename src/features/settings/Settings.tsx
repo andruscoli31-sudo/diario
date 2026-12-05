@@ -604,7 +604,8 @@ export function XiaomiGuide() {
   const t = useT();
   const native = isNative();
   // Se la schermata MIUI/HyperOS non esiste, il plugin apre da sé la scheda dell'app.
-  const open = (target: 'autostart' | 'battery' | 'notifications') => void DiarioNative.openSettings({ target }).catch(() => {});
+  const open = (target: 'autostart' | 'battery' | 'notifications') =>
+    void DiarioNative.openSettings({ target }).catch(() => {});
 
   return (
     <div class="stack">

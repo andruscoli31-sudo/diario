@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Repo, type DayBundle } from '../../src/storage/repo';
 import { WrongPinError } from '../../src/storage/crypto';
-import { buildZip, decryptBackup, encryptBackup, parseImportFile, parseImportText, planMerge } from '../../src/storage/backup';
+import {
+  buildZip,
+  decryptBackup,
+  encryptBackup,
+  parseImportFile,
+  parseImportText,
+  planMerge,
+} from '../../src/storage/backup';
 import { migrateV4 } from '../../src/storage/migrations/v4';
 import type { Photo } from '../../src/model/types';
 
@@ -17,7 +24,19 @@ const bundle = (date: string, text = '', mood?: 1): DayBundle => ({
   day: mood ? { date, mood, schema: 5, createdAt: 1, updatedAt: 1 } : null,
   notes: text ? [{ id: 'n-' + date, date, kind: 'free', text, createdAt: 1, updatedAt: 1 }] : [],
 });
-const photo = (id: string, date: string): Photo => ({ id, date, caption: '', width: 1, height: 1, mime: 'image/jpeg', bytes: 3, blobKey: 'b-' + id, thumbKey: 't-' + id, createdAt: 1, updatedAt: 1 });
+const photo = (id: string, date: string): Photo => ({
+  id,
+  date,
+  caption: '',
+  width: 1,
+  height: 1,
+  mime: 'image/jpeg',
+  bytes: 3,
+  blobKey: 'b-' + id,
+  thumbKey: 't-' + id,
+  createdAt: 1,
+  updatedAt: 1,
+});
 const blob = (s: string) => new Blob([s], { type: 'image/jpeg' });
 
 describe('repository', () => {
@@ -41,7 +60,14 @@ describe('repository', () => {
   it('il reset azzera tutto (bug A2)', async () => {
     await repo.put('days', bundle('2024-01-01', 'ciao'));
     await repo.putPhoto(photo('p', '2024-01-01'), blob('x'), blob('y'));
-    await repo.put('countdowns', { id: 'c', name: 'n', date: '2025-01-01', pinned: false, createdAt: 1, updatedAt: 1 });
+    await repo.put('countdowns', {
+      id: 'c',
+      name: 'n',
+      date: '2025-01-01',
+      pinned: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
     await repo.putSettings({ ...(await repo.getSettings()), theme: 'dark' });
     await repo.enableEncryption('123456');
     await repo.wipeAll();
@@ -56,10 +82,14 @@ describe('repository', () => {
     await repo.putPhoto(photo('p', '2024-01-01'), blob('foto'), blob('mini'));
     await repo.enableEncryption('2468');
     // sul disco non c'è testo in chiaro
-    const raw = await (repo as unknown as { db: { get: (s: string, k: string) => Promise<Record<string, unknown>> } }).db.get('days', '2024-01-01');
+    const raw = await (
+      repo as unknown as { db: { get: (s: string, k: string) => Promise<Record<string, unknown>> } }
+    ).db.get('days', '2024-01-01');
     expect(raw.d).toBeUndefined();
     expect(raw.ct).toBeDefined();
-    const rawBlob = await (repo as unknown as { db: { get: (s: string, k: string) => Promise<Record<string, unknown>> } }).db.get('blobs', 'b-p');
+    const rawBlob = await (
+      repo as unknown as { db: { get: (s: string, k: string) => Promise<Record<string, unknown>> } }
+    ).db.get('blobs', 'b-p');
     expect(rawBlob.b).toBeUndefined();
 
     repo.lock();
@@ -86,7 +116,9 @@ describe('repository', () => {
   });
 
   it('migrazione v4 scritta in un’unica transazione, poi esportazione e reimportazione ZIP senza perdite', async () => {
-    const { snapshot } = migrateV4(readFileSync(new URL('../fixtures/v4-full.json', import.meta.url), 'utf8'));
+    const { snapshot } = migrateV4(
+      readFileSync(new URL('../fixtures/v4-full.json', import.meta.url), 'utf8'),
+    );
     const blobs = new Map(snapshot.photos.map((p) => [p.blobKey, blob('img-' + p.id)]));
     await repo.writeSnapshot(snapshot, blobs, 'replace');
     const snap = await repo.snapshot('test');
@@ -107,8 +139,18 @@ describe('repository', () => {
   });
 
   it('fusione: stesso testo con id diverso è un duplicato, testo diverso si aggiunge', async () => {
-    const a = migrateV4({ days: { '2024-01-01': { t: 'Ciao', ev: [{ id: 'x', s: 600, e: 660, t: 'Yoga', c: '#123456' }] } } }).snapshot;
-    const b = migrateV4({ days: { '2024-01-01': { t: 'ciao', so: 'Sogno nuovo', ev: [{ id: 'y', s: 600, e: 660, t: 'yoga', c: '#123456' }] } } }).snapshot;
+    const a = migrateV4({
+      days: { '2024-01-01': { t: 'Ciao', ev: [{ id: 'x', s: 600, e: 660, t: 'Yoga', c: '#123456' }] } },
+    }).snapshot;
+    const b = migrateV4({
+      days: {
+        '2024-01-01': {
+          t: 'ciao',
+          so: 'Sogno nuovo',
+          ev: [{ id: 'y', s: 600, e: 660, t: 'yoga', c: '#123456' }],
+        },
+      },
+    }).snapshot;
     const plan = planMerge(a, b, new Map(), new Set());
     expect(plan.added.notes).toBe(1); // solo il sogno
     expect(plan.added.events).toBe(0); // stesso titolo e orario
@@ -124,7 +166,9 @@ describe('repository', () => {
   });
 
   it('importa il testo di diario.v1 incollato', () => {
-    const p = parseImportText(readFileSync(new URL('../fixtures/v4-photo-only.json', import.meta.url), 'utf8'));
+    const p = parseImportText(
+      readFileSync(new URL('../fixtures/v4-photo-only.json', import.meta.url), 'utf8'),
+    );
     expect(p.kind).toBe('v4');
     expect(p.v4Report!.before.photos).toBe(4);
   });

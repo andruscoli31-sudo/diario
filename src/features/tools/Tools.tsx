@@ -85,7 +85,7 @@ export function ToolsPage() {
   const tags = searchIndex
     .hashtagCounts()
     .slice(0, 3)
-    .map(({ tag }) => '#' + tag)
+    .map(({ tag }) => tag)
     .join(' ');
 
   const items: { name: ToolName; icon: IconName; title: string; preview: string }[] = [
@@ -672,14 +672,14 @@ function Hashtags() {
             type="button"
             class="chip"
             style={{ fontSize: `${0.85 + (n / max) * 0.5}rem` }}
-            aria-label={`#${tag}, ${t.common.times(n)}. ${t.hashtags.search}`}
+            aria-label={`${tag}, ${t.common.times(n)}. ${t.hashtags.search}`}
             onClick={() => {
-              pendingSearch.value = '#' + tag;
+              pendingSearch.value = tag;
               goTab('calendar');
               history.back();
             }}
           >
-            #{tag} <span class="hint">{n}</span>
+            {tag} <span class="hint">{n}</span>
           </button>
         </li>
       ))}

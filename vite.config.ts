@@ -3,7 +3,9 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { readFileSync } from 'node:fs';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
 
 /**
  * Genera `sw.js` con l'elenco di tutti i file della build (precache, DECISIONS D8).
@@ -15,13 +17,17 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       // I sottoinsiemi di caratteri non latini si scaricano solo se servono (unicode-range).
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !/(cyrillic|greek|vietnamese)/.test(f));
+      const files = Object.keys(bundle).filter(
+        (f) => !f.endsWith('.map') && f !== 'sw.js' && !/(cyrillic|greek|vietnamese)/.test(f),
+      );
       const assets = ['./', ...files.map((f) => './' + f), './manifest.webmanifest'];
       const tpl = readFileSync(new URL('./src/platform/sw-template.js', import.meta.url), 'utf8');
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
-        source: tpl.replace('__VERSION__', pkg.version + '-' + Date.now().toString(36)).replace('__ASSETS__', JSON.stringify([...new Set(assets)])),
+        source: tpl
+          .replace('__VERSION__', pkg.version + '-' + Date.now().toString(36))
+          .replace('__ASSETS__', JSON.stringify([...new Set(assets)])),
       });
     },
   };

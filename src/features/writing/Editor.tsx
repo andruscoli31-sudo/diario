@@ -34,8 +34,10 @@ import { pickFiles } from '../../platform/files';
 import { DiarioNative, isNative } from '../../platform/native';
 import { BlobImage, Layer, MoodMeter, WeatherPicker } from '../../ui/components';
 import { Icon } from '../../ui/icons';
-import { toast } from '../../ui/feedback';
+import { confirmDialog, toast } from '../../ui/feedback';
 import './editor.css';
+
+const DICTATION_OK = 'diario5.dictationNotice';
 
 export function EditorLayer({ date }: { date: string }) {
   const t = useT();
@@ -269,6 +271,17 @@ function NoteArea({
     if (listening) {
       recRef.current?.stop();
       return;
+    }
+    // La dettatura usa il servizio vocale del sistema o del browser, che può inviare l'audio
+    // al suo fornitore: lo diciamo una volta, prima del primo uso (docs/privacy.md).
+    if (localStorage.getItem(DICTATION_OK) !== '1') {
+      const ok = await confirmDialog({
+        title: t.editor.dictatePrivacyTitle,
+        body: t.editor.dictatePrivacyBody,
+        confirm: t.editor.dictate,
+      });
+      if (!ok) return;
+      localStorage.setItem(DICTATION_OK, '1');
     }
     const lang = locale.value === 'it' ? 'it-IT' : 'en-GB';
     const insert = (txt: string) => {

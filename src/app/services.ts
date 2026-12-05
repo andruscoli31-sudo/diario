@@ -245,12 +245,18 @@ export async function runBackup(manual = false): Promise<boolean> {
   }
 }
 
+let remindedBackup = false;
 export function installAutoBackup() {
   const tick = async () => {
     const b = settings.peek().backup;
     if (!b.enabled) return;
     if (b.lastAt && Date.now() - b.lastAt < b.everyDays * 86_400_000) return;
-    await runBackup(false);
+    const ok = await runBackup(false);
+    // Web senza cartella scelta (o permesso scaduto): lo ricordiamo una volta per sessione.
+    if (!ok && !remindedBackup) {
+      remindedBackup = true;
+      toast(t().data.backupDue, 'info', 8000);
+    }
   };
   setTimeout(() => void tick(), 15_000);
   setInterval(() => void tick(), 3_600_000);

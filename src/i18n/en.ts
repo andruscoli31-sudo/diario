@@ -121,6 +121,9 @@ export const en: Dict = {
     dictateStop: 'Stop dictation',
     dictating: 'Listening…',
     dictateUnavailable: 'Dictation is not available on this device.',
+    dictatePrivacyTitle: 'Before you dictate',
+    dictatePrivacyBody:
+      'Dictation uses the speech recognition of your phone or browser. Depending on the device, the audio may be processed online by that service’s provider (for example Google). The diary itself sends nothing: if you prefer, type instead.',
     preview: 'Preview',
     write: 'Write',
     prompts: 'Guiding questions',
@@ -458,6 +461,7 @@ export const en: Dict = {
     backupNow: 'Back up now',
     backupDone: 'Backup saved',
     backupFailed: 'Backup failed',
+    backupDue: 'Time for the automatic backup: open Tools › Data & backup and press “Back up now”.',
     storage: 'Storage',
     persistAsk: 'Protect data from automatic clean-up',
     persistExplain:

@@ -1,0 +1,13 @@
+dist
+android
+reference
+legacy
+secrets
+store
+tests/fixtures
+tests/tmp
+coverage
+playwright-report
+test-results
+package-lock.json
+node_modules

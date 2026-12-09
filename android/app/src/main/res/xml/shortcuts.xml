@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="new_note"
+        android:shortcutLongLabel="@string/shortcut_note_long"
+        android:shortcutShortLabel="@string/shortcut_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="app.diario.personale.MainActivity"
+            android:targetPackage="app.diario.personale">
+            <extra android:name="diario_action" android:value="new-note" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="new_event"
+        android:shortcutLongLabel="@string/shortcut_event_long"
+        android:shortcutShortLabel="@string/shortcut_event">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="app.diario.personale.MainActivity"
+            android:targetPackage="app.diario.personale">
+            <extra android:name="diario_action" android:value="new-event" />
+        </intent>
+    </shortcut>
+</shortcuts>

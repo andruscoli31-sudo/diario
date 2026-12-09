@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colori dei widget (punto 10): carta e inchiostro, con la variante scura in values-night -->
+<resources>
+    <color name="widget_paper">#FFFDF8</color>
+    <color name="widget_line">#E4DCCB</color>
+    <color name="widget_ink">#23212B</color>
+    <color name="widget_ink_soft">#5E5949</color>
+    <color name="widget_accent">#B04832</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_chip">#F3EEE4</color>
+</resources>

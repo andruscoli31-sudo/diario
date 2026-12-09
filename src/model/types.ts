@@ -8,6 +8,8 @@
  * Istanti: `Timestamp` = millisecondi Unix (creazione/modifica).
  */
 
+import type { EventStyle } from './colors';
+
 export const SCHEMA_VERSION = 5;
 
 export type ISODate = string;
@@ -71,6 +73,7 @@ export interface OccurrenceOverride {
   title?: string;
   note?: string;
   categoryId?: Id | null;
+  style?: EventStyle | null;
 }
 
 export type OccurrenceException = { skip: true } | { override: OccurrenceOverride };
@@ -90,6 +93,8 @@ export interface CalEvent extends Stamped {
   reminders: number[];
   /** Se la serie nasce da una divisione «questa e le successive», id della serie originale. */
   seriesOf?: Id;
+  /** Colore e pattern scelti per l'impegno (token, vedi model/colors.ts). Senza: colore della categoria. */
+  style?: EventStyle;
 }
 
 /** Occorrenza calcolata (non salvata). */
@@ -104,6 +109,7 @@ export interface Occurrence {
   categoryId: Id | null;
   recurring: boolean;
   reminders: number[];
+  style?: EventStyle;
 }
 
 export interface Photo extends Stamped {
@@ -178,6 +184,8 @@ export interface Settings {
     everyDays: number;
     lastAt?: Timestamp;
   };
+  /** Colori personalizzati (esadecimali) aggiunti alla tavolozza dall'utente. */
+  customColors: string[];
   onboardingDone: boolean;
   /** Ultima versione di cui l'utente ha visto le novità. */
   lastSeenVersion?: string;

@@ -1,4 +1,5 @@
 import { dateOf, fromInstant, isValidLocalDateTime, makeDT, minutesOf } from './dates';
+import { sanitizeStyle, type EventStyle } from './colors';
 import type { CalEvent, Frequency, ISODate, LocalDateTime } from './types';
 
 /**
@@ -47,6 +48,9 @@ export function toICS(events: CalEvent[], categories: Map<string, string>, now =
     if (e.note) lines.push(`DESCRIPTION:${esc(e.note)}`);
     const cat = e.categoryId ? categories.get(e.categoryId) : undefined;
     if (cat) lines.push(`CATEGORIES:${esc(cat)}`);
+    // Proprietà estesa (RFC 5545 §3.8.8.2): colore e pattern del diario, ignorata dagli altri calendari
+    if (e.style)
+      lines.push(`X-DIARIO-STYLE:${[e.style.color, e.style.pattern ?? '', e.style.color2 ?? ''].join(';')}`);
     if (e.rule) {
       let r = `RRULE:FREQ=${FREQ[e.rule.freq]}`;
       if (e.rule.interval > 1) r += `;INTERVAL=${e.rule.interval}`;
@@ -98,6 +102,7 @@ export interface ParsedICSEvent {
   exdates: ISODate[];
   reminders: number[];
   recurrenceId?: LocalDateTime;
+  style?: EventStyle;
 }
 
 function parseDT(value: string, params: string): LocalDateTime | null {
@@ -154,6 +159,7 @@ export function parseICS(text: string): ParsedICSEvent[] {
           exdates: cur.exdates ?? [],
           reminders: cur.reminders ?? [],
           recurrenceId: cur.recurrenceId,
+          ...(cur.style ? { style: cur.style } : {}),
         });
       }
       cur = null;
@@ -182,6 +188,12 @@ export function parseICS(text: string): ParsedICSEvent[] {
       case 'DESCRIPTION':
         cur.note = unesc(value);
         break;
+      case 'X-DIARIO-STYLE': {
+        const [color, pattern, color2] = value.split(';');
+        const st = sanitizeStyle({ color, pattern: pattern || undefined, color2: color2 || undefined });
+        if (st) cur.style = st;
+        break;
+      }
       case 'CATEGORIES':
         cur.category = unesc(value.split(',')[0] ?? '');
         break;
@@ -245,6 +257,7 @@ export function icsToEvents(
       updatedAt: now,
     };
     if (p.rule) e.rule = p.rule;
+    if (p.style) e.style = p.style;
     if (p.exdates.length)
       e.exceptions = Object.fromEntries(p.exdates.map((d) => [d, { skip: true as const }]));
     out.push(e);

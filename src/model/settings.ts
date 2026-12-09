@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION, type Settings } from './types';
+import { parseHex } from './colors';
 
 export function defaultSettings(now = Date.now()): Settings {
   return {
@@ -21,6 +22,7 @@ export function defaultSettings(now = Date.now()): Settings {
     lock: { enabled: false, autoLockMinutes: 5, biometric: false },
     secureScreen: true,
     backup: { enabled: false, everyDays: 7 },
+    customColors: [],
     onboardingDone: false,
     updatedAt: now,
   };
@@ -36,6 +38,12 @@ export function withDefaults(s: Partial<Settings> | null | undefined, now = Date
     lock: { ...d.lock, ...(s.lock ?? {}) },
     backup: { ...d.backup, ...(s.backup ?? {}) },
     prompts: Array.isArray(s.prompts) && s.prompts.length ? s.prompts : d.prompts,
+    // tavolozza personale: solo esadecimali validi, senza doppioni (arriva anche dai backup)
+    customColors: Array.isArray(s.customColors)
+      ? ([
+          ...new Set(s.customColors.map((c) => (typeof c === 'string' ? parseHex(c) : null)).filter(Boolean)),
+        ].slice(-24) as string[])
+      : d.customColors,
     id: 'settings',
     schema: SCHEMA_VERSION,
   };

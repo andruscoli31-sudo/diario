@@ -180,3 +180,23 @@
   font-variant-numeric: tabular-nums;
   z-index: 30;
 }
+/* Impegni con colore proprio: tinta piena (o motivo), testo a contrasto automatico. */
+.ev-block.styled {
+  border-left-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  color: var(--ev-text);
+}
+.ev-block.styled .ev-time {
+  color: var(--ev-text);
+  opacity: 1;
+}
+.ev-block.styled.more {
+  border-bottom-color: var(--ev-text);
+}
+/* «Targhetta»: se il motivo abbassa il contrasto, titolo e ora poggiano sul colore base. */
+.ev-block.backed .ev-title,
+.ev-block.backed .ev-time {
+  background: var(--ev-bg);
+  padding: 0 4px;
+  border-radius: 4px;
+}

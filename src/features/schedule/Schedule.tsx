@@ -23,6 +23,7 @@ import { Icon } from '../../ui/icons';
 import { scopeChoice } from '../events/scope';
 import './schedule.css';
 import { PROSE } from '../../ui/textinput';
+import { resolveStyle, styleCSS } from '../../model/colors';
 
 const HOUR = 48; // px per ora
 const SNAP = 15; // minuti
@@ -344,19 +345,30 @@ function EventBlock({
 }) {
   const t = useT();
   const cat = categoryById(seg.o.categoryId);
+  const st = seg.o.style;
+  const backed = st ? resolveStyle(st).backing : false;
   const h = ((seg.e - seg.s) / 60) * HOUR;
   const label = `${seg.o.title}, ${hhmm(minutesOf(seg.o.start))}–${hhmm(minutesOf(seg.o.end))}${seg.more ? ', ' + t.schedule.endsNextDay : ''}${cat ? ', ' + cat.name : ''}`;
   return (
     <button
       type="button"
-      class={'ev-block' + (h < 36 ? ' short' : '') + (seg.cont ? ' cont' : '') + (seg.more ? ' more' : '')}
+      class={
+        'ev-block' +
+        (h < 36 ? ' short' : '') +
+        (seg.cont ? ' cont' : '') +
+        (seg.more ? ' more' : '') +
+        (st ? ' styled' : '') +
+        (backed ? ' backed' : '')
+      }
       style={{
         top: (seg.s / 60) * HOUR + 'px',
         height: Math.max(h, 20) + 'px',
         left: `calc(${(lane / lanes) * 100}% + 2px)`,
         width: `calc(${100 / lanes}% - 4px)`,
         '--cc': cat?.color,
+        ...(st ? styleCSS(st) : {}),
       }}
+      data-style={st ? st.color + (st.pattern ? ';' + st.pattern : '') : undefined}
       aria-label={label}
       aria-describedby={drag ? 'drag-hint' : undefined}
       onClick={(e) => {

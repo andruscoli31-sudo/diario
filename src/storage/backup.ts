@@ -6,6 +6,7 @@ import { countSnapshot, validateSnapshot, type Counts } from '../model/validate'
 import { upgradeSnapshot } from './migrations';
 import { detectV4, migrateV4, type MigrationReport } from './migrations/v4';
 import { parseICS, type ParsedICSEvent } from '../model/ics';
+import { parseHex } from '../model/colors';
 
 /* ---------------- Esportazione ZIP (B1) ---------------- */
 
@@ -230,6 +231,8 @@ export interface MergePlan {
   duplicates: number;
   /** Foto il cui file manca nell'archivio. */
   missingFiles: number;
+  /** Colori personalizzati del backup che qui mancano (tavolozza degli impegni). */
+  newColors: string[];
 }
 
 /**
@@ -249,6 +252,7 @@ export function planMerge(
     updated: 0,
     duplicates: 0,
     missingFiles: 0,
+    newColors: [],
   };
   const m = plan.merged;
 
@@ -353,5 +357,13 @@ export function planMerge(
     );
   simple(existing.places, inc.places, m.places);
   simple(existing.countdowns, inc.countdowns, m.countdowns);
+  const have = new Set((existing.settings?.customColors ?? []).map((c) => c.toUpperCase()));
+  plan.newColors = [
+    ...new Set(
+      (inc.settings?.customColors ?? [])
+        .map((c) => (typeof c === 'string' ? parseHex(c) : null))
+        .filter((c): c is string => !!c && !have.has(c)),
+    ),
+  ];
   return plan;
 }

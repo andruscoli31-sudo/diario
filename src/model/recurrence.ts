@@ -1,5 +1,6 @@
 import { addDays, dateOf, daysBetween, daysInMonth, makeDT, minutesBetween, minutesOf } from './dates';
 import type { CalEvent, ISODate, Occurrence, OccurrenceOverride, RecurrenceRule } from './types';
+import type { EventStyle } from './colors';
 
 /** La data `k` è una data di serie (prima di eccezioni) per l'impegno? */
 export function isSeriesDate(ev: Pick<CalEvent, 'start' | 'rule'>, k: ISODate): boolean {
@@ -50,11 +51,12 @@ export function occurrenceAt(ev: CalEvent, k: ISODate): Occurrence | null {
     note: ev.note,
     categoryId: ev.categoryId,
     recurring: !!ev.rule,
+    ...(ev.style ? { style: ev.style } : {}),
     reminders: ev.reminders,
   };
   if (ex && 'override' in ex) {
     const o = ex.override;
-    return {
+    const out: Occurrence = {
       ...base,
       start: o.start ?? base.start,
       end: o.end ?? base.end,
@@ -62,6 +64,11 @@ export function occurrenceAt(ev: CalEvent, k: ISODate): Occurrence | null {
       note: o.note ?? base.note,
       categoryId: o.categoryId === undefined ? base.categoryId : o.categoryId,
     };
+    if (o.style !== undefined) {
+      if (o.style) out.style = o.style;
+      else delete out.style;
+    }
+    return out;
   }
   return base;
 }
@@ -153,6 +160,8 @@ export interface EventPatch {
   end?: string;
   rule?: RecurrenceRule | null;
   reminders?: number[];
+  /** Colore/motivo: null lo toglie (torna al colore della categoria). */
+  style?: EventStyle | null;
 }
 type Id = string;
 
@@ -183,6 +192,10 @@ export function editOccurrence(
     if (patch.note !== undefined) next.note = patch.note;
     if (patch.categoryId !== undefined) next.categoryId = patch.categoryId;
     if (patch.reminders !== undefined) next.reminders = patch.reminders;
+    if (patch.style !== undefined) {
+      if (patch.style) next.style = patch.style;
+      else delete next.style;
+    }
     if (patch.start && patch.end) {
       // sposta la serie dello stesso scarto applicato all'occorrenza
       const occ = occurrenceAt({ ...ev, exceptions: {} }, originalDate);
@@ -213,6 +226,7 @@ export function editOccurrence(
     if (patch.title !== undefined) override.title = patch.title;
     if (patch.note !== undefined) override.note = patch.note;
     if (patch.categoryId !== undefined) override.categoryId = patch.categoryId;
+    if (patch.style !== undefined) override.style = patch.style;
     if (patch.start) override.start = patch.start;
     if (patch.end) override.end = patch.end;
     const prev = ev.exceptions?.[originalDate];

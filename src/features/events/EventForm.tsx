@@ -18,6 +18,8 @@ import { toast, undoable } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import { scopeChoice } from './scope';
 import { PROSE } from '../../ui/textinput';
+import { StylePicker } from '../../ui/ColorPicker';
+import type { EventStyle } from '../../model/colors';
 
 type Props = Extract<L, { type: 'event' }>;
 
@@ -42,6 +44,7 @@ export function EventForm(p: Props) {
   const [until, setUntil] = useState(init.rule?.until ?? '');
   const [reminders, setReminders] = useState<number[]>(init.reminders);
   const [note, setNote] = useState(init.note);
+  const [style, setStyle] = useState<EventStyle | null>(init.style ?? null);
   const [error, setError] = useState('');
 
   const startDT = makeDT(date, toMin(start));
@@ -64,7 +67,7 @@ export function EventForm(p: Props) {
       reminders: [...reminders].sort((a, b) => a - b),
     };
     if (!existing) {
-      await createEvent({ ...data, ...(rule ? { rule } : {}) });
+      await createEvent({ ...data, ...(rule ? { rule } : {}), ...(style ? { style } : {}) });
       selected.value = date;
       toast(t.event.saved, 'ok');
       closeLayer();
@@ -80,7 +83,11 @@ export function EventForm(p: Props) {
     const undo = await editEvent(
       existing.id,
       p.originalDate ?? dateOf(existing.start),
-      { ...data, ...(ruleChanged ? { rule: rule ?? null } : {}) },
+      {
+        ...data,
+        ...(JSON.stringify(style ?? null) !== JSON.stringify(init.style ?? null) ? { style } : {}),
+        ...(ruleChanged ? { rule: rule ?? null } : {}),
+      },
       scope,
     );
     selected.value = date;
@@ -234,6 +241,12 @@ export function EventForm(p: Props) {
             ))}
           </div>
         </fieldset>
+        <StylePicker
+          value={style}
+          onChange={setStyle}
+          categoryColor={categories.value.find((c) => c.id === categoryId)?.color}
+          previewTitle={title.trim() || t.event.defaultTitle}
+        />
         <div class="row wrap">
           <label class="field" style={{ flex: '1 1 160px' }}>
             <span>{t.event.repeat}</span>
@@ -319,6 +332,7 @@ function initial(p: Props, ev: CalEvent | undefined, occ: ReturnType<typeof occu
       end: hhmm(minutesOf(e)),
       nextDay: dateOf(e) > dateOf(s),
       categoryId: occ?.categoryId ?? ev.categoryId,
+      style: occ ? occ.style : ev.style,
       rule: ev.rule,
       reminders: ev.reminders,
       note: occ?.note ?? ev.note,
@@ -332,6 +346,7 @@ function initial(p: Props, ev: CalEvent | undefined, occ: ReturnType<typeof occu
       end: hhmm(minutesOf(p.prefill.end)),
       nextDay: dateOf(p.prefill.end) > dateOf(p.prefill.start),
       categoryId: null,
+      style: undefined as EventStyle | undefined,
       rule: p.prefill.rule,
       reminders: [...settings.value.defaultReminders],
       note: '',
@@ -348,6 +363,7 @@ function initial(p: Props, ev: CalEvent | undefined, occ: ReturnType<typeof occu
     end: hhmm(em % 1440),
     nextDay: em >= 1440,
     categoryId: null as string | null,
+    style: undefined as EventStyle | undefined,
     rule: undefined as RecurrenceRule | undefined,
     reminders: [...settings.value.defaultReminders],
     note: '',

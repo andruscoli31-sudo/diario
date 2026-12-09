@@ -10,6 +10,7 @@ import {
   type Place,
   type Snapshot,
 } from './types';
+import { sanitizeStyle } from './colors';
 
 /** Validazione dei dati in ingresso (importazione, migrazione). Restituisce gli errori invece di lanciare. */
 
@@ -43,6 +44,7 @@ export function validateEvent(e: CalEvent): string | null {
     return 'ricorrenza non valida';
   if (e.rule?.until && !isValidISODate(e.rule.until)) return 'data di fine non valida';
   if (!Array.isArray(e.reminders)) return 'promemoria non validi';
+  if (e.style !== undefined && !sanitizeStyle(e.style)) return 'colore non valido';
   return null;
 }
 export function validatePhoto(p: Photo): string | null {

@@ -22,6 +22,16 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
   - Gli stessi colori valgono nel calendario, nella mappa dell'anno, nelle statistiche e in «Il tuo anno».
   - Le scelte salvate restano valide.
 
+### Aggiunto
+
+- **Colori e motivi degli impegni.**
+  - 48 tinte in 12 famiglie, più colori personalizzati in esadecimale (anche con il selettore di sistema).
+  - Sei motivi facoltativi con un secondo colore: zebrato, mucca, pois, quadretti, onde, diagonale.
+  - Il testo dell'impegno sceglie da solo bianco o nero. Se un motivo abbassa il contrasto, titolo e ora poggiano su una targhetta del colore base.
+  - Senza colore proprio vale quello della categoria; senza motivo la tinta è piena.
+  - Lo stesso colore compare nel Programma, nell'agenda di Oggi e nell'anteprima del Calendario, ed è pronto per il widget.
+  - Colori e tavolozza personale viaggiano nel backup ZIP; il colore viaggia anche nell'esportazione ICS.
+
 ## [5.0.0] — 2026-12-05
 
 Prima versione della nuova app: PWA e APK Android dallo stesso codice (TypeScript, Vite, Preact, Capacitor).

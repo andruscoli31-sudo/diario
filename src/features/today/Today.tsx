@@ -19,7 +19,7 @@ import {
 import { addPhotoFiles } from '../../app/services';
 import { pickFiles } from '../../platform/files';
 import { isNative } from '../../platform/native';
-import { BlobImage, MoodChip, WeatherChip } from '../../ui/components';
+import { BlobImage, MoodChip, WeatherChip, eventSwatch } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import './today.css';
 
@@ -255,10 +255,10 @@ function Agenda({ date }: { date: string }) {
             key={o.eventId + o.originalDate}
             type="button"
             class="event-card"
-            style={{ '--cc': cat?.color }}
+            style={{ '--cc': o.style ? eventSwatch(o.style)['--cc'] : cat?.color }}
             onClick={() => openLayer({ type: 'event', eventId: o.eventId, originalDate: o.originalDate })}
           >
-            <span class="cat-bar" aria-hidden="true" />
+            <span class="cat-bar" aria-hidden="true" style={o.style ? eventSwatch(o.style) : undefined} />
             <span class="time">{starts ? hhmm(minutesOf(o.start)) : '…'}</span>
             <span class="stack" style={{ gap: '2px' }}>
               <span class="title">

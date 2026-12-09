@@ -270,7 +270,13 @@ export async function previewImport(parsed: ParsedImport) {
   return planMerge(existing, parsed.snapshot, parsed.blobs, keys);
 }
 
-export async function applyImport(merged: Snapshot, blobs: Map<string, Blob>) {
+export async function applyImport(merged: Snapshot, blobs: Map<string, Blob>, newColors: string[] = []) {
+  if (newColors.length) {
+    const s = await repo.getSettings();
+    const next = { ...s, customColors: [...s.customColors, ...newColors].slice(-24), updatedAt: Date.now() };
+    await repo.putSettings(next);
+    settings.value = next;
+  }
   const needed = new Set(merged.photos.flatMap((p) => [p.blobKey, p.thumbKey]));
   const useBlobs = new Map([...blobs].filter(([k]) => needed.has(k)));
   await repo.writeSnapshot(merged, useBlobs, 'merge', false);

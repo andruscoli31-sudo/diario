@@ -177,3 +177,20 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 - **Scartata:** un solo colore per entrambi i temi. Il nero sul fondo scuro (1,3:1) sarebbe invisibile.
 - **Scartata:** un bordo chiaro su tutti i livelli. Appesantisce la mappa dell'anno.
 - **Motivo:** la richiesta dell'utente (verde = bella giornata). Rosso e verde sono la coppia peggiore per il daltonismo, quindi il significato passa anche da simbolo e testo. Il numero salvato resta lo stesso: nessuna migrazione.
+
+### D33. Colori degli impegni come token; motivi in SVG; testo nero puro o bianco
+
+- **Scelta.**
+  - Un impegno salva `style: { color, pattern?, color2? }`, dove un colore è un token (`blu-4`, famiglia e passo) oppure un esadecimale `#RRGGBB`.
+  - Il token si risolve in un solo punto (`src/model/colors.ts`), così Programma, Oggi, Calendario e il futuro widget mostrano la stessa tinta.
+  - I motivi sono tessere SVG ripetute (data URI) sopra il colore base, con opacità fissa 0,55. Senza secondo colore se ne calcola uno più scuro o più chiaro del base.
+  - Il testo è bianco oppure nero puro (`#000`): con il nero puro qualsiasi sfondo raggiunge almeno 4,5:1 con uno dei due.
+  - Se il motivo porta il contrasto sotto 4,5:1 in qualche punto, titolo e ora ricevono una «targhetta» del colore base.
+  - Il colore si può cambiare anche per una sola occorrenza di una serie (`override.style`, `null` torna al colore della serie).
+  - La tavolozza personale (massimo 24 colori) sta nelle impostazioni. Nell'importazione per fusione si aggiungono solo i colori mancanti.
+  - Nell'ICS lo stile viaggia in `X-DIARIO-STYLE`, che gli altri calendari ignorano.
+- **Alternative scartate.**
+  - Salvare l'esadecimale risolto: un ritocco futuro della tavolozza non arriverebbe agli impegni esistenti.
+  - Motivi con `repeating-linear-gradient`: zebrato e diagonale sì, ma mucca, pois e onde no.
+  - Testo `#1B1A17` (l'inchiostro dell'app): su alcune tinte medie si ferma a 4,47:1.
+- **Verifica.** `tests/unit/colors.test.ts` prova il contrasto di tutte le 48 tinte × 7 motivi × secondi colori; `tests/e2e/colors.spec.ts` prova scelta, persistenza e backup.

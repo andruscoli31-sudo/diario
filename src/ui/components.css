@@ -362,3 +362,92 @@ mark {
   border-bottom: 2px solid var(--accent);
   padding: 0 1px;
 }
+
+/* ---------- Scelta colore impegno (seconda mandata, punto 3) ---------- */
+.style-picker {
+  display: grid;
+  gap: var(--s-2);
+}
+.sp-preview {
+  border-radius: var(--r-2, 10px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sp-preview-text {
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.sp-grid.small {
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+  align-items: center;
+}
+.sp-grid.small .chip {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.sp-swatch {
+  aspect-ratio: 1;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 6px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+.sp-grid .sp-swatch {
+  grid-row: auto;
+}
+.sp-swatch[aria-checked='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.sp-custom-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.sp-custom-item .sp-swatch {
+  width: 32px;
+}
+.sp-custom input[type='color'] {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.sp-pat {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+.sp-grid:not(.small) {
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+}
+.style-picker {
+  min-width: 0;
+  min-inline-size: 0;
+}
+.sp-custom .row {
+  min-width: 0;
+}
+.sp-custom .field {
+  min-width: 0;
+}
+.sp-custom .field input {
+  width: 100%;
+  min-width: 0;
+}

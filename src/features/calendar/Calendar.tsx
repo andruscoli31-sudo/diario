@@ -8,6 +8,7 @@ import { WEATHER_CODES, type MoodLevel, type WeatherCode } from '../../model/typ
 import { goTab, openLayer, pendingSearch } from '../../app/nav';
 import {
   categories,
+  categoryById,
   contentDates,
   daySignal,
   eventIndex,
@@ -19,7 +20,7 @@ import {
   today,
 } from '../../app/store';
 import { Rich } from '../writing/Editor';
-import { MoodChip, WeatherChip, moodSwatch, moodVars } from '../../ui/components';
+import { MoodChip, WeatherChip, moodSwatch, moodVars, eventSwatch } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import './calendar.css';
 import { SEARCH_TEXT } from '../../ui/textinput';
@@ -483,6 +484,15 @@ function DayPreview({ date }: { date: string }) {
         <button type="button" class="btn btn-ghost" onClick={() => goTab('schedule')}>
           <Icon name="clock" size={18} />
           {t.common.events(events.length)}
+          <span class="ev-swatches" aria-hidden="true">
+            {events.slice(0, 6).map((o) => (
+              <span
+                key={o.eventId + o.originalDate}
+                class="ev-sw"
+                style={eventSwatch(o.style, categoryById(o.categoryId)?.color)}
+              />
+            ))}
+          </span>
         </button>
       )}
       {notes.length ? (

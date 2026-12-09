@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { styleCSS, type EventStyle } from '../model/colors';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useT } from '../i18n';
 import { closeLayer } from '../app/nav';
@@ -325,4 +326,13 @@ export function Progress({ done, total, label }: { done: number; total: number; 
       </div>
     </div>
   );
+}
+
+/** Campione di colore di un impegno: stile proprio (tinta o motivo) o colore della categoria. */
+export function eventSwatch(style: EventStyle | undefined, categoryColor?: string) {
+  if (style) {
+    const css = styleCSS(style);
+    return { background: css.background, '--cc': css['--ev-bg'] };
+  }
+  return { '--cc': categoryColor };
 }

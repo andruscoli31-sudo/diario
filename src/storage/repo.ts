@@ -433,6 +433,7 @@ export function isEmptyBundle(b: DayBundle): boolean {
     (!d.mood &&
       !d.weather &&
       !(d.placeIds && d.placeIds.length) &&
+      !d.song &&
       !Object.values(d.counters ?? {}).some((v) => v !== 0));
   return dayEmpty && !b.notes.some((n) => n.text.trim());
 }

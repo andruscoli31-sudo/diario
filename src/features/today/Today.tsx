@@ -25,6 +25,7 @@ import { visibleSections } from '../../model/sections';
 import { openOccurrence } from '../events/open';
 import type { NoteKind } from '../../model/types';
 import { MemoriesSection } from '../memories/Memories';
+import { DaySong } from '../song/Song';
 import './today.css';
 
 export function TodayPage() {
@@ -315,6 +316,8 @@ function DayBlocks({ date }: { date: string }) {
           <CounterRow key={id} date={date} />
         ) : id === 'photos' ? (
           <DayPhotos key={id} date={date} />
+        ) : id === 'song' ? (
+          <DaySong key={id} date={date} />
         ) : null,
       )}
     </>

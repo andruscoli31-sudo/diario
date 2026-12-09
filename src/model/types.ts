@@ -41,6 +41,8 @@ export interface Day extends Stamped {
   placeIds?: Id[];
   /** Valori dei contatori del giorno (punto 4 della seconda mandata): id contatore → valore. */
   counters?: Record<Id, number>;
+  /** Canzone del giorno (punto 7): una al giorno. */
+  song?: import('./song').Song;
   /** Versione dello schema con cui il record è stato scritto. */
   schema: number;
 }

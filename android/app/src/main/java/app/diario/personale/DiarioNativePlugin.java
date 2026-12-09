@@ -122,6 +122,24 @@ public class DiarioNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Apre un link https nel browser o nell'app che lo gestisce (canzone del giorno, punto 7). */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("solo https");
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("nessuna app per aprire il link");
+        }
+    }
+
     @PluginMethod
     public void deviceInfo(PluginCall call) {
         String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER;

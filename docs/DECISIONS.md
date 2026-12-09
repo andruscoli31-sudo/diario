@@ -275,3 +275,17 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Più carte per la stessa data: la fila diventava lunga e ripetitiva.
   - Un generatore casuale con seme giornaliero: la richiesta vuole ricordi aggiornati a ogni apertura.
   - Un elenco dei ricordi già visti nel database: sarebbe finito nei backup per niente.
+
+### D39. Canzone del giorno: riconoscimento locale, rete solo al tocco
+
+- **Scelta.**
+  - `Day.song` contiene il link canonico e il servizio, oppure il testo così com'è. Titolo e autore si aggiungono dopo il primo «Ascolta qui». Il riconoscimento dei link (Spotify: brano, album, playlist, episodio, podcast, artista; YouTube: `watch`, `youtu.be`, Music, Shorts, `embed`) è una funzione pura, senza rete.
+  - Nessuna richiesta prima del tocco: niente anteprime, copertine o titoli automatici. Al tocco di «Ascolta qui» si carica il lettore in un iframe e si chiede oEmbed. Le copertine non si scaricano mai: sarebbero un'altra richiesta a server di terzi.
+  - YouTube dal dominio `youtube-nocookie.com`. La CSP elenca solo i due domini dei lettori in `frame-src`.
+  - Sull'APK «Apri nel browser» usa un intent `ACTION_VIEW` (metodo nativo `openUrl`, solo https): apre l'app di Spotify o YouTube se c'è. Sul web apre una nuova scheda senza referrer.
+  - oEmbed sull'APK passa dall'HTTP nativo; sul web da `fetch` senza cookie né referrer. Se non risponde (CORS, rete), il titolo resta il link e il lettore funziona lo stesso.
+  - Senza connessione «Ascolta qui» è disattivato e lo dice; il link resta salvato.
+- **Alternative scartate.**
+  - Leggere il titolo appena si incolla il link: comodo, ma manda il link a Spotify o YouTube senza un'azione esplicita.
+  - Le API di Spotify o YouTube: servono chiavi e account, e un servizio esterno fisso.
+  - Il lettore subito visibile: l'iframe chiama il servizio già all'apertura del giorno.

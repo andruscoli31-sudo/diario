@@ -121,7 +121,7 @@ export function sectionHasData(
     case 'questions':
       return text('answer');
     case 'song':
-      return !!(d as { song?: unknown } | undefined)?.song;
+      return !!d?.song;
     case 'photos':
       return photos.length > 0;
     case 'places':

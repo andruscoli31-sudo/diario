@@ -13,6 +13,8 @@ export interface DiarioNativePlugin {
   openSettings(o: {
     target: 'autostart' | 'battery' | 'notifications' | 'exactAlarm' | 'app';
   }): Promise<{ opened: boolean }>;
+  /** Apre un link https fuori dall'app (browser o app del servizio). */
+  openUrl(o: { url: string }): Promise<void>;
   deviceInfo(): Promise<{ manufacturer: string; sdk: number; xiaomi: boolean }>;
   /** Aggiorna il widget con l'agenda di oggi (testo già tradotto, niente dati sensibili oltre ai titoli). */
   updateWidget(o: { title: string; lines: string[]; empty: string; write: string }): Promise<void>;
@@ -35,3 +37,10 @@ export const isNative = () => Capacitor.isNativePlatform();
 export const platformName = () => Capacitor.getPlatform();
 
 export const DiarioNative = registerPlugin<DiarioNativePlugin>('DiarioNative');
+
+/** Apre un link https fuori dall'app: sull'APK con un intent, sul web in una nuova scheda senza referrer. */
+export async function openExternal(url: string): Promise<void> {
+  if (!url.startsWith('https://')) return;
+  if (isNative()) await DiarioNative.openUrl({ url });
+  else window.open(url, '_blank', 'noopener,noreferrer');
+}

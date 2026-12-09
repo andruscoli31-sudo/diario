@@ -159,4 +159,15 @@ describe('ricordi dinamici (punto 4)', () => {
     const b = pickMemories('2026-12-09', src, { random: seq(0.9), kinds: ['sentence'] })[0]!;
     expect(a.key).not.toBe(b.key);
   });
+
+  it('canzoni del giorno tra i ricordi', () => {
+    const src = {
+      ...sources({ days: [day('2025-12-09', { mood: 3 })] }),
+      song: (d: string) =>
+        d === '2025-12-09' ? { url: 'https://youtu.be/dQw4w9WgXcQ', title: 'Titolo' } : null,
+    };
+    const m = pickMemories('2026-12-09', src, { kinds: ['song'] });
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ kind: 'song', title: 'Titolo', reason: 'yearAgo' });
+  });
 });

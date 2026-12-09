@@ -26,6 +26,11 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Canzone del giorno.**
+  - Nell'editor si incolla un link di Spotify o YouTube (anche `spotify:`, `youtu.be`, YouTube Music, Shorts) o si scrive un titolo. Una canzone al giorno.
+  - Finché non tocchi un pulsante, ai servizi non arriva nulla. «Ascolta qui» carica il lettore (YouTube dal dominio senza cookie) e legge titolo e autore con oEmbed; «Apri nel browser» apre il link fuori dall'app.
+  - I link non riconosciuti si tengono come testo.
+  - Compare in Oggi (nell'ordine delle sezioni) e tra i Ricordi.
 - **Ricordi dinamici in Oggi** (al posto di «Oggi nel tempo»).
   - Fonti: foto, frasi delle note, impegni, umore, meteo, valori dei contatori, giornate in cui hai scritto di più (e canzoni, con il punto 7).
   - Date: questa data negli anni passati, un anno fa, un mese fa, questa settimana dell'anno scorso, più un ricordo a caso che non ripete quelli visti di recente né il tipo già più presente.

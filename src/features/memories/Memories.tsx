@@ -65,6 +65,12 @@ export function storeSources(): MemorySources {
         .map((o) => ({ id: `${o.eventId}:${o.originalDate}`, title: o.title, start: o.start })),
     counters: counters.peek(),
     words: wordsByDay,
+    song: (d) => {
+      const s = daySignal(d).peek()?.day?.song;
+      if (!s) return null;
+      const title = s.title ? (s.author ? `${s.title} · ${s.author}` : s.title) : (s.text ?? s.url);
+      return { url: s.url ?? s.text ?? '', ...(title ? { title } : {}) };
+    },
   };
 }
 

@@ -253,7 +253,10 @@ export function updateDay(date: ISODate, fn: (b: DayBundle) => DayBundle) {
   scheduleDaySave(date);
 }
 
-export function patchDayMeta(date: ISODate, patch: Partial<Pick<Day, 'mood' | 'weather' | 'placeIds'>>) {
+export function patchDayMeta(
+  date: ISODate,
+  patch: Partial<Pick<Day, 'mood' | 'weather' | 'placeIds' | 'song'>>,
+) {
   updateDay(date, (b) => {
     const now = Date.now();
     const day: Day = {

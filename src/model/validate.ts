@@ -12,6 +12,7 @@ import {
   type Place,
   type Snapshot,
 } from './types';
+import { isValidSong } from './song';
 import { sanitizeStyle } from './colors';
 
 /** Validazione dei dati in ingresso (importazione, migrazione). Restituisce gli errori invece di lanciare. */
@@ -29,6 +30,7 @@ export function validateDay(d: Day): string | null {
   if (!isValidISODate(d.date)) return 'data non valida';
   if (d.mood !== undefined && ![1, 2, 3, 4, 5].includes(d.mood)) return 'umore non valido';
   if (d.weather && !WEATHER_CODES.includes(d.weather.code)) return 'meteo non valido';
+  if (d.song !== undefined && !isValidSong(d.song)) return 'canzone non valida';
   if (d.counters !== undefined) {
     if (!d.counters || typeof d.counters !== 'object') return 'contatori non validi';
     for (const v of Object.values(d.counters)) if (!isNum(v)) return 'valore contatore non valido';

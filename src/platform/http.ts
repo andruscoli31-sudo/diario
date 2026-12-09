@@ -84,3 +84,43 @@ export async function fetchFeed(
   if (!/BEGIN:VCALENDAR/i.test(text.slice(0, 4096))) throw new FeedError('notIcs');
   return { status: 'ok', text, etag: h('etag'), lastModified: h('last-modified') };
 }
+
+/**
+ * Lettura di un piccolo JSON (oEmbed della canzone del giorno, punto 7). Parte solo dopo un tocco
+ * dell'utente; senza cookie né referrer. Restituisce null se non si può leggere: chi chiama ripiega
+ * su «apri nel browser».
+ */
+export async function fetchJson(url: string, timeoutMs = 8000): Promise<Record<string, unknown> | null> {
+  try {
+    let text: string;
+    if (isNative()) {
+      const r = await CapacitorHttp.get({
+        url,
+        responseType: 'text',
+        connectTimeout: timeoutMs,
+        readTimeout: timeoutMs,
+      });
+      if (r.status !== 200) return null;
+      text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+    } else {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), timeoutMs);
+      try {
+        const r = await fetch(url, {
+          signal: ctl.signal,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        });
+        if (r.status !== 200) return null;
+        text = await r.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    if (text.length > 256 * 1024) return null;
+    const v = JSON.parse(text) as unknown;
+    return v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}

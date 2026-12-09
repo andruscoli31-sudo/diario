@@ -40,6 +40,7 @@ import { sectionHasData, visibleSections, type SectionId } from '../../model/sec
 import { Icon } from '../../ui/icons';
 import { confirmDialog, toast } from '../../ui/feedback';
 import './editor.css';
+import { EditorSong } from '../song/Song';
 import { PROSE, imeSafeValue, isComposing } from '../../ui/textinput';
 
 const DICTATION_OK = 'diario5.dictationNotice';
@@ -193,7 +194,7 @@ export function EditorLayer({ date }: { date: string }) {
               </div>
             ) : null;
           case 'song':
-            return null;
+            return <EditorSong key={id} date={date} />;
           case 'photos':
             return <Gallery key={id} date={date} />;
           case 'places':

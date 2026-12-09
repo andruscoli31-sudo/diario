@@ -219,6 +219,7 @@ function emptyLike(): Snapshot {
     places: [],
     countdowns: [],
     counters: [],
+    calendars: [],
     settings: null,
   };
 }
@@ -363,6 +364,7 @@ export function planMerge(
   simple(existing.places, inc.places, m.places);
   simple(existing.countdowns, inc.countdowns, m.countdowns);
   simple(existing.counters ?? [], inc.counters ?? [], m.counters);
+  simple(existing.calendars ?? [], inc.calendars ?? [], m.calendars);
   const have = new Set((existing.settings?.customColors ?? []).map((c) => c.toUpperCase()));
   plan.newColors = [
     ...new Set(

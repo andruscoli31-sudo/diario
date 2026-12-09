@@ -30,6 +30,7 @@ import { onNotificationTap } from './platform/notifications';
 import { Repo } from './storage/repo';
 import { flushUndo, toast } from './ui/feedback';
 import { applyTokens } from './ui/tokens';
+import { installCalendarRefresh } from './app/calendars';
 import { installCompositionTracking, installKeyboardLayout } from './ui/textinput';
 
 declare global {
@@ -125,6 +126,7 @@ async function boot() {
 
 async function bootNative() {
   installWidgetUpdater();
+  installCalendarRefresh();
   void DiarioNative.setSecure({ enabled: settings.peek().secureScreen }).catch(() => {});
   const { App: CapApp } = await import('@capacitor/app');
   void CapApp.addListener('backButton', () => {

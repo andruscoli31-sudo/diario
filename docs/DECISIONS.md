@@ -227,3 +227,21 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Una libreria di drag and drop: troppo peso per un elenco di 11 righe.
   - L'API HTML5 drag and drop: non funziona con il tocco su Android WebView.
   - Una visibilità separata per le domande guida: due interruttori per la stessa cosa.
+
+### D36. Calendari esterni: archivio separato in sola lettura, istanti calcolati all'importazione
+
+- **Scelta.**
+  - Ogni calendario è un record dello store `calendars` (creato con la versione 2 del database). Contiene gli eventi già espansi e l'elenco degli eventi nascosti. Gli impegni propri non vengono mai toccati: rimuovere un calendario cancella solo quel record.
+  - Le ripetizioni si espandono sulla data «da orologio» nel fuso del calendario; poi ogni istanza diventa un istante UTC con `Intl`. Così un evento delle 9:00 a Roma resta alle 9:00 anche dopo il cambio dell'ora legale. Un orario che non esiste (l'ora saltata a marzo) va avanti di un'ora, come fanno Google e Apple.
+  - Fusi riconosciuti: nomi IANA, nomi Windows (tabella), nomi con un IANA dentro, UTC. Un fuso sconosciuto si tratta come ora locale e la schermata lo segnala.
+  - Finestra: da un anno indietro a due anni avanti, al massimo 20.000 eventi per calendario. Ripetizioni infinite non bloccano l'app.
+  - Gli eventi esterni si leggono soltanto. Nell'agenda, nel calendario e nella pianificazione hanno il simbolo del collegamento e il nome del calendario. Non si trascinano, e aprendoli si vede una scheda con «Nascondi questo evento» e «Gestisci il calendario».
+  - Rete: nessuna richiesta senza una sottoscrizione. Gli aggiornamenti partono 5 secondi dopo l'apertura, poi ogni 15 minuti, al ritorno in primo piano e al ritorno della connessione, solo per i calendari scaduti. Dopo un errore si riprova dopo 30 minuti. Offline non si prova.
+  - Nell'APK la lettura passa dall'HTTP nativo di Capacitor, che non ha limiti CORS, e usa ETag e Last-Modified. Sul web si usa `fetch` senza cookie né referrer, e senza intestazioni personalizzate, per non far partire una richiesta preliminare CORS. A riconoscere un calendario invariato ci pensa un'impronta del contenuto.
+  - La politica di sicurezza dei contenuti (CSP) ora permette `connect-src https:`. Senza, il browser blocca le sottoscrizioni prima ancora di inviare la richiesta. Il limite «nessuna rete senza sottoscrizione» sta nel codice ed è verificato dai test e2e, che registrano ogni richiesta.
+  - Un `.ics` oltre i 10 MB o senza `BEGIN:VCALENDAR` viene rifiutato con un messaggio chiaro.
+- **Alternative scartate.**
+  - Copiare gli eventi tra gli impegni propri: si mescolerebbero ai dati dell'utente, e rimuovere il calendario diventerebbe rischioso.
+  - Espandere le ricorrenze a ogni disegno: più lento, e con 20.000 eventi la pianificazione rallenterebbe.
+  - Una libreria ICS (ical.js): pesa circa 70 kB, e servivano comunque la gestione dei fusi Windows e la finestra limitata.
+  - Aggiornare in background con l'app chiusa: sarebbe servito un lavoro nativo periodico. La richiesta dice «quando l'app è in uso».

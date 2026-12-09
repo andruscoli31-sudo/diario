@@ -13,6 +13,7 @@ import { openDialog, toast } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import './settings.css';
 import { PROSE } from '../../ui/textinput';
+import { importIcsFromPicker } from '../calendars/ExtCalendars';
 
 type T = ReturnType<typeof useT>;
 
@@ -102,6 +103,27 @@ export function SettingsTool() {
           <Icon name="grip" size={18} />
           {t.sections.open}
         </button>
+      </section>
+      <section class="card stack" aria-labelledby="s-extcal">
+        <h3 id="s-extcal" class="section-title">
+          {t.extcal.title}
+        </h3>
+        <p class="hint">{t.extcal.hint}</p>
+        <div class="row wrap">
+          <button
+            type="button"
+            class="btn"
+            data-testid="open-extcal"
+            onClick={() => openLayer({ type: 'tool', name: 'calendars' })}
+          >
+            <Icon name="calendar" size={18} />
+            {t.extcal.open}
+          </button>
+          <button type="button" class="btn btn-ghost" onClick={() => void importIcsFromPicker()}>
+            <Icon name="upload" size={18} />
+            {t.extcal.importFile}
+          </button>
+        </div>
       </section>
       <PromptsSection />
       <NotificationsSection />

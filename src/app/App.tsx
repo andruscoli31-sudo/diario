@@ -10,6 +10,7 @@ import { SchedulePage } from '../features/schedule/Schedule';
 import { ToolLayer, ToolsPage } from '../features/tools/Tools';
 import { EditorLayer } from '../features/writing/Editor';
 import { EventForm } from '../features/events/EventForm';
+import { ExtEventView } from '../features/calendars/ExtCalendars';
 import { PhotoViewer } from '../features/photos/PhotoViewer';
 import { LockScreen } from '../features/lock/Lock';
 import { Onboarding } from '../features/onboarding/Onboarding';
@@ -57,6 +58,8 @@ function LayerView({ layer }: { layer: L }) {
       return <ToolLayer {...layer} />;
     case 'photo':
       return <PhotoViewer date={layer.date} index={layer.index} />;
+    case 'extEvent':
+      return <ExtEventView {...layer} />;
   }
 }
 

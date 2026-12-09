@@ -9,7 +9,7 @@ import {
   contentDates,
   countdowns,
   daySignal,
-  eventIndex,
+  occurrencesOn,
   eventsRev,
   settings,
   photosSignal,
@@ -23,6 +23,7 @@ import { BlobImage, MoodChip, WeatherChip, eventSwatch } from '../../ui/componen
 import { Icon } from '../../ui/icons';
 import { CounterRow, CounterValues } from '../counters/Counters';
 import { visibleSections } from '../../model/sections';
+import { openOccurrence } from '../events/open';
 import type { NoteKind } from '../../model/types';
 import './today.css';
 
@@ -251,7 +252,7 @@ function Agenda({ date }: { date: string }) {
   const t = useT();
   const items = useComputed(() => {
     void eventsRev.value;
-    return eventIndex.on(selected.value);
+    return occurrencesOn(selected.value);
   }).value;
   return (
     <section class="today-section" aria-labelledby="agenda-h">
@@ -274,17 +275,25 @@ function Agenda({ date }: { date: string }) {
             type="button"
             class="event-card"
             style={{ '--cc': o.style ? eventSwatch(o.style)['--cc'] : cat?.color }}
-            onClick={() => openLayer({ type: 'event', eventId: o.eventId, originalDate: o.originalDate })}
+            onClick={() => openOccurrence(o)}
           >
             <span class="cat-bar" aria-hidden="true" style={o.style ? eventSwatch(o.style) : undefined} />
-            <span class="time">{starts ? hhmm(minutesOf(o.start)) : '…'}</span>
+            <span class="time">
+              {o.external?.allDay ? t.extcal.allDay : starts ? hhmm(minutesOf(o.start)) : '…'}
+            </span>
             <span class="stack" style={{ gap: '2px' }}>
               <span class="title">
                 {o.title} {o.recurring && <Icon name="repeat" size={14} label={t.event.recurring} />}
               </span>
               <span class="sub">
-                {hhmm(minutesOf(o.start))}–{hhmm(minutesOf(o.end))}
+                {!o.external?.allDay && `${hhmm(minutesOf(o.start))}–${hhmm(minutesOf(o.end))}`}
                 {cat ? ` · ${cat.name}` : ''}
+                {o.external && (
+                  <span class="ext-mark">
+                    {' · '}
+                    <Icon name="link" size={12} /> {o.external.calendarName}
+                  </span>
+                )}
               </span>
             </span>
           </button>

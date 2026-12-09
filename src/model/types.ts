@@ -112,6 +112,8 @@ export interface Occurrence {
   recurring: boolean;
   reminders: number[];
   style?: EventStyle;
+  /** Occorrenza di un calendario esterno: sola lettura (punto 3 della seconda mandata). */
+  external?: { calendarId: Id; calendarName: string; key: string; allDay: boolean };
 }
 
 export interface Photo extends Stamped {
@@ -229,6 +231,8 @@ export interface Snapshot {
   places: Place[];
   countdowns: Countdown[];
   counters: Counter[];
+  /** Calendari esterni importati o sottoscritti (punto 3). */
+  calendars: import('./extcal').ExtCalendar[];
   settings: Settings | null;
 }
 
@@ -246,6 +250,7 @@ export function emptySnapshot(now: Timestamp = Date.now()): Snapshot {
     places: [],
     countdowns: [],
     counters: [],
+    calendars: [],
     settings: null,
   };
 }

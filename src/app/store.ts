@@ -2,6 +2,7 @@ import { batch, signal, type Signal } from '@preact/signals';
 import { newId } from '../model/ids';
 import {
   EventIndex,
+  compareOcc,
   deleteOccurrence,
   editOccurrence,
   type EditResult,
@@ -20,6 +21,7 @@ import {
   type Day,
   type ISODate,
   type Note,
+  type Occurrence,
   type NoteKind,
   type Photo,
   type Place,
@@ -27,6 +29,7 @@ import {
 } from '../model/types';
 import { defaultSettings } from '../model/settings';
 import { counterValue, withCounterValue } from '../model/counters';
+import { extOccurrences, type ExtCalendar } from '../model/extcal';
 import { Repo, isEmptyBundle, type DayBundle } from '../storage/repo';
 
 /**
@@ -54,6 +57,8 @@ export const eventsRev = signal(0);
 export const categories = signal<Category[]>([]);
 export const places = signal<Place[]>([]);
 export const countdowns = signal<Countdown[]>([]);
+/** Calendari esterni, in sola lettura (punto 3 della seconda mandata). */
+export const extCalendars = signal<ExtCalendar[]>([]);
 /** Contatori del diario, in ordine (punto 4 della seconda mandata). */
 export const counters = signal<Counter[]>([]);
 export const searchIndex = new SearchIndex();
@@ -141,6 +146,7 @@ export async function loadAllData() {
     places.value = all.places.sort((a, b) => a.name.localeCompare(b.name));
     countdowns.value = all.countdowns.sort((a, b) => a.date.localeCompare(b.date));
     counters.value = all.counters.sort((a, b) => a.order - b.order);
+    extCalendars.value = all.calendars.sort((a, b) => a.createdAt - b.createdAt);
     contentDates.value = dates;
     eventsRev.value++;
     searchRev.value++;
@@ -160,6 +166,7 @@ export function resetMemory() {
     places.value = [];
     countdowns.value = [];
     counters.value = [];
+    extCalendars.value = [];
     contentDates.value = new Set();
     wordsByDay.clear();
     eventsRev.value++;
@@ -518,3 +525,19 @@ export async function deleteCounter(id: string): Promise<() => Promise<void>> {
     await flushSaves();
   };
 }
+
+/* ---------------- Occorrenze per le viste: impegni propri + calendari esterni ---------------- */
+
+/**
+ * Tutte le occorrenze tra due giorni, per Programma, Oggi, Calendario e widget.
+ * Quelle dei calendari esterni hanno `external` e non si modificano. Reattiva su `eventsRev`.
+ */
+export function occurrencesBetween(from: ISODate, to: ISODate): Occurrence[] {
+  void eventsRev.value;
+  const own = eventIndex.between(from, to);
+  const cals = extCalendars.value;
+  if (!cals.length) return own;
+  return [...own, ...extOccurrences(cals, from, to)].sort(compareOcc);
+}
+
+export const occurrencesOn = (date: ISODate) => occurrencesBetween(date, date);

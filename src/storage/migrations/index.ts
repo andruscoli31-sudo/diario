@@ -32,6 +32,7 @@ export function upgradeSnapshot(input: Snapshot): Snapshot {
     'places',
     'countdowns',
     'counters',
+    'calendars',
   ] as const)
     if (!Array.isArray(s[k])) s[k] = [];
   if (s.settings) s.settings = withDefaults(s.settings);

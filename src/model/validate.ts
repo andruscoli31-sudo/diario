@@ -1,3 +1,4 @@
+import type { ExtCalendar } from './extcal';
 import { isValidISODate, isValidLocalDateTime } from './dates';
 import {
   WEATHER_CODES,
@@ -75,6 +76,22 @@ export function validateCounter(c: Counter): string | null {
     : 'contatore non valido';
 }
 
+export function validateCalendar(c: ExtCalendar): string | null {
+  if (!isStr(c.id) || !c.id || !isStr(c.name) || !Array.isArray(c.events) || !Array.isArray(c.hidden))
+    return 'calendario non valido';
+  const src = c.source as { kind?: string; url?: unknown } | undefined;
+  if (!src || (src.kind !== 'file' && src.kind !== 'url')) return 'origine del calendario non valida';
+  if (src.kind === 'url' && (typeof src.url !== 'string' || !/^https?:\/\//.test(src.url)))
+    return 'indirizzo non valido';
+  for (const e of c.events) {
+    const ok = e.allDay
+      ? isValidISODate(e.start) && isValidISODate(e.end)
+      : isNum(e.start) && isNum(e.end);
+    if (!ok || !isStr(e.key)) return 'evento del calendario non valido';
+  }
+  return null;
+}
+
 export function validateSnapshot(s: Snapshot): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const check = <T extends { id?: string; date?: string }>(
@@ -101,6 +118,7 @@ export function validateSnapshot(s: Snapshot): ValidationIssue[] {
   check('place', s.places, validatePlace);
   check('countdown', s.countdowns, validateCountdown);
   check('counter', s.counters ?? [], validateCounter);
+  check('calendar', s.calendars ?? [], validateCalendar);
   return issues;
 }
 
@@ -114,6 +132,7 @@ export interface Counts {
   places: number;
   countdowns: number;
   counters: number;
+  calendars: number;
   words: number;
 }
 
@@ -132,6 +151,7 @@ export function countSnapshot(s: Snapshot): Counts {
     places: s.places.length,
     countdowns: s.countdowns.length,
     counters: (s.counters ?? []).length,
+    calendars: (s.calendars ?? []).length,
     words: s.notes.reduce((a, n) => a + (n.text.match(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu)?.length ?? 0), 0),
   };
 }

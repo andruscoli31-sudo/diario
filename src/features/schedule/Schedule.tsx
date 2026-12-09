@@ -10,8 +10,8 @@ import {
   categoryById,
   createEvent,
   editEvent,
-  eventIndex,
   eventsRev,
+  occurrencesBetween,
   removeEvent,
   selected,
   settings,
@@ -24,6 +24,7 @@ import { scopeChoice } from '../events/scope';
 import './schedule.css';
 import { PROSE } from '../../ui/textinput';
 import { resolveStyle, styleCSS } from '../../model/colors';
+import { openOccurrence } from '../events/open';
 
 const HOUR = 48; // px per ora
 const SNAP = 15; // minuti
@@ -207,6 +208,7 @@ interface Seg {
 
 /** Porzione di un'occorrenza che cade nel giorno k, in minuti 0–1440. */
 function segmentOn(o: Occurrence, k: string): Seg | null {
+  if (o.external?.allDay) return null; // nella striscia «tutto il giorno»
   const sd = dateOf(o.start);
   const ed = dateOf(o.end);
   const s = sd < k ? 0 : sd === k ? minutesOf(o.start) : null;
@@ -219,7 +221,7 @@ function segmentOn(o: Occurrence, k: string): Seg | null {
 function useOccurrences(from: string, to: string, filter: string | null) {
   const rev = eventsRev.value;
   return useMemo(() => {
-    const all = eventIndex.between(from, to);
+    const all = occurrencesBetween(from, to);
     return filter ? all.filter((o) => o.categoryId === filter) : all;
   }, [from, to, filter, rev]);
 }
@@ -286,7 +288,8 @@ function DayView({ date, filter }: { date: string; filter: string | null }) {
 
   return (
     <>
-      {!segs.length && <p class="empty">{t.schedule.empty}</p>}
+      {!segs.length && !occ.some((o) => o.external?.allDay) && <p class="empty">{t.schedule.empty}</p>}
+      <AllDayStrip days={[date]} occ={occ} />
       {cols.length > 1 && (
         <div class="col-heads" style={{ '--cols': cols.length }} aria-hidden="true">
           {cols.map((c) => (
@@ -347,8 +350,10 @@ function EventBlock({
   const cat = categoryById(seg.o.categoryId);
   const st = seg.o.style;
   const backed = st ? resolveStyle(st).backing : false;
+  const ext = seg.o.external;
+  if (ext) drag = undefined; // gli eventi importati non si spostano
   const h = ((seg.e - seg.s) / 60) * HOUR;
-  const label = `${seg.o.title}, ${hhmm(minutesOf(seg.o.start))}–${hhmm(minutesOf(seg.o.end))}${seg.more ? ', ' + t.schedule.endsNextDay : ''}${cat ? ', ' + cat.name : ''}`;
+  const label = `${seg.o.title}, ${hhmm(minutesOf(seg.o.start))}–${hhmm(minutesOf(seg.o.end))}${seg.more ? ', ' + t.schedule.endsNextDay : ''}${cat ? ', ' + cat.name : ''}${ext ? `, ${t.extcal.marker}, ${ext.calendarName}` : ''}`;
   return (
     <button
       type="button"
@@ -358,7 +363,8 @@ function EventBlock({
         (seg.cont ? ' cont' : '') +
         (seg.more ? ' more' : '') +
         (st ? ' styled' : '') +
-        (backed ? ' backed' : '')
+        (backed ? ' backed' : '') +
+        (ext ? ' external' : '')
       }
       style={{
         top: (seg.s / 60) * HOUR + 'px',
@@ -376,12 +382,13 @@ function EventBlock({
           e.preventDefault();
           return;
         }
-        openLayer({ type: 'event', eventId: seg.o.eventId, originalDate: seg.o.originalDate });
+        openOccurrence(seg.o);
       }}
       onPointerDown={drag ? (e) => drag.down(e, seg) : undefined}
       onKeyDown={drag ? (e) => drag.key(e, seg) : undefined}
     >
       <span class="ev-title">
+        {ext && <Icon name="link" size={12} />}
         {seg.o.title}
         {seg.o.recurring && <Icon name="repeat" size={12} />}
       </span>
@@ -546,6 +553,7 @@ function WeekView({ date, filter }: { date: string; filter: string | null }) {
       <p id="drag-hint" class="hint">
         {t.schedule.dragHint}
       </p>
+      <AllDayStrip days={days} occ={occ} />
       <div class="week-heads" aria-hidden="true">
         <span />
         {days.map((d) => (
@@ -612,5 +620,38 @@ function WeekView({ date, filter }: { date: string; filter: string | null }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Eventi di un giorno intero (calendari esterni) sopra la griglia oraria. */
+function AllDayStrip({ days, occ }: { days: string[]; occ: Occurrence[] }) {
+  const t = useT();
+  const all = occ.filter((o) => o.external?.allDay);
+  if (!all.length) return null;
+  return (
+    <div class="allday" style={{ '--cols': days.length }} aria-label={t.extcal.allDay} role="group">
+      {days.length > 1 && <span class="allday-label">{t.extcal.allDay}</span>}
+      <div class="allday-cols">
+        {days.map((d) => (
+          <div key={d} class="allday-col">
+            {all
+              .filter((o) => o.start.slice(0, 10) <= d && o.end.slice(0, 10) > d)
+              .map((o) => (
+                <button
+                  key={o.eventId}
+                  type="button"
+                  class="allday-ev styled external"
+                  style={o.style ? styleCSS(o.style) : undefined}
+                  aria-label={`${o.title}, ${t.extcal.allDay}, ${t.extcal.marker}, ${o.external!.calendarName}`}
+                  onClick={() => openOccurrence(o)}
+                >
+                  <Icon name="link" size={12} />
+                  <span>{o.title}</span>
+                </button>
+              ))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -12,6 +12,7 @@ import type {
   Snapshot,
 } from '../model/types';
 import { withDefaults } from '../model/settings';
+import type { ExtCalendar } from '../model/extcal';
 import {
   exportRawKey,
   generateDEK,
@@ -49,6 +50,7 @@ export interface LoadedData {
   places: Place[];
   countdowns: Countdown[];
   counters: Counter[];
+  calendars: ExtCalendar[];
 }
 
 type EntityOf<S extends StoreName> = S extends 'days'
@@ -63,7 +65,9 @@ type EntityOf<S extends StoreName> = S extends 'days'
           ? Place
           : S extends 'counters'
             ? Counter
-            : Countdown;
+            : S extends 'calendars'
+              ? ExtCalendar
+              : Countdown;
 
 const keyOf = (store: StoreName, v: { date?: string; id?: string }) => (store === 'days' ? v.date! : v.id!);
 
@@ -243,7 +247,7 @@ export class Repo {
 
   async loadAll(): Promise<LoadedData> {
     const tx = this.db.transaction([...RECORD_STORES], 'readonly');
-    const [days, events, photos, categories, places, countdowns, counters] = await Promise.all(
+    const [days, events, photos, categories, places, countdowns, counters, calendars] = await Promise.all(
       RECORD_STORES.map((s) => tx.objectStore(s).getAll()),
     );
     await tx.done;
@@ -255,6 +259,7 @@ export class Repo {
       places: await this.decodeAll<Place>(places!),
       countdowns: await this.decodeAll<Countdown>(countdowns!),
       counters: await this.decodeAll<Counter>(counters!),
+      calendars: await this.decodeAll<ExtCalendar>(calendars!),
     };
   }
 
@@ -354,6 +359,7 @@ export class Repo {
       places: all.places,
       countdowns: all.countdowns,
       counters: all.counters,
+      calendars: all.calendars,
       settings: await this.getSettings(),
     };
   }
@@ -391,6 +397,7 @@ export class Repo {
       places: await Promise.all(s.places.map((v) => this.encode('places', v))),
       countdowns: await Promise.all(s.countdowns.map((v) => this.encode('countdowns', v))),
       counters: await Promise.all((s.counters ?? []).map((v) => this.encode('counters', v))),
+      calendars: await Promise.all((s.calendars ?? []).map((v) => this.encode('calendars', v))),
     };
     const blobRecs = await Promise.all([...blobs].map(([k, b]) => this.encodeBlob(k, b)));
     const tx = this.db.transaction([...ALL_STORES], 'readwrite');

@@ -25,6 +25,13 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Calendari esterni.**
+  - Importazione di un file `.ics` in qualsiasi momento, dalle Impostazioni e dalla schermata Calendario, senza riavviare.
+  - Sottoscrizione a un indirizzo (`https://` o `webcal://`), aggiornata ogni 1, 6, 12 o 24 ore (o solo a mano) mentre l'app è in uso, con «Aggiorna ora». Se il calendario non è cambiato non si riscrive nulla.
+  - Ogni calendario ha nome, colore, interruttore di visibilità; si rimuove (con «Annulla») senza toccare i propri impegni.
+  - Gli eventi importati restano separati: hanno il simbolo del collegamento e il nome del calendario, si aprono in sola lettura, si possono solo nascondere.
+  - Ricorrenze (RRULE con BYDAY, BYMONTHDAY, BYSETPOS, COUNT, UNTIL; EXDATE, RDATE, eccezioni con RECURRENCE-ID), fusi orari IANA e Windows, ora legale, eventi di tutto il giorno.
+  - Nessuna richiesta di rete se non c'è una sottoscrizione attiva.
 - **Ordine delle sezioni**, in Impostazioni.
   - Si trascina la maniglia (con il dito o il mouse) oppure si usano le frecce su e giù, accessibili da tastiera e lettore di schermo.
   - Sezioni: Umorometro, Note, Meteo, Diario counter, Sogni, Riflessioni, Cosa ho imparato, Domande personali, Canzone del giorno, Foto, Luoghi.

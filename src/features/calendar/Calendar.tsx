@@ -11,7 +11,7 @@ import {
   categoryById,
   contentDates,
   daySignal,
-  eventIndex,
+  occurrencesOn,
   eventsRev,
   photosSignal,
   searchIndex,
@@ -24,6 +24,7 @@ import { MoodChip, WeatherChip, moodSwatch, moodVars, eventSwatch } from '../../
 import { Icon } from '../../ui/icons';
 import './calendar.css';
 import { SEARCH_TEXT } from '../../ui/textinput';
+import { importIcsFromPicker } from '../calendars/ExtCalendars';
 
 export function CalendarPage() {
   const t = useT();
@@ -43,6 +44,26 @@ export function CalendarPage() {
     <div class="page-inner">
       <header class="page-head">
         <h1>{t.calendar.title}</h1>
+        <span class="spacer" />
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.extcal.importFile}
+          title={t.extcal.importFile}
+          data-testid="calendar-import-ics"
+          onClick={() => void importIcsFromPicker()}
+        >
+          <Icon name="upload" />
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-label={t.extcal.title}
+          title={t.extcal.title}
+          onClick={() => openLayer({ type: 'tool', name: 'calendars' })}
+        >
+          <Icon name="link" />
+        </button>
       </header>
       <div class="search-bar" role="search">
         <Icon name="search" size={20} />
@@ -469,7 +490,7 @@ function DayPreview({ date }: { date: string }) {
   const t = useT();
   const b = daySignal(date).value;
   void eventsRev.value;
-  const events = eventIndex.on(date);
+  const events = occurrencesOn(date);
   const notes = b?.notes.filter((n) => n.text.trim()) ?? [];
   return (
     <section class="day-preview" aria-labelledby="dp-h">

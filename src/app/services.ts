@@ -20,6 +20,7 @@ import {
   contentDates,
   eventIndex,
   eventsRev,
+  occurrencesOn,
   loadAllData,
   repo,
   resetMemory,
@@ -163,8 +164,9 @@ export function installWidgetUpdater() {
     void eventsRev.value;
     const d = today.value;
     const tx = t();
-    const lines = eventIndex.on(d).map((o) => {
+    const lines = occurrencesOn(d).map((o) => {
       const startsToday = dateOf(o.start) === d;
+      if (o.external?.allDay) return `${tx.extcal.allDay}  ${o.title}`;
       return `${startsToday ? hhmm(minutesOf(o.start)) : '…'}  ${o.title}`;
     });
     void DiarioNative.updateWidget({

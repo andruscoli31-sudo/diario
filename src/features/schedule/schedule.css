@@ -200,3 +200,55 @@
   padding: 0 4px;
   border-radius: 4px;
 }
+/* Eventi importati (calendari esterni): bordo tratteggiato e icona del collegamento */
+.ev-block.external {
+  outline: 1.5px dashed color-mix(in srgb, var(--ev-text, var(--ink)) 55%, transparent);
+  outline-offset: -3px;
+}
+.allday {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px;
+  margin-bottom: 6px;
+  align-items: start;
+}
+.allday-label {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  width: 40px;
+}
+.allday:not(:has(.allday-label)) {
+  grid-template-columns: 1fr;
+}
+.allday-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+}
+.allday-col {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.allday-ev {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ev-text);
+  outline: 1.5px dashed color-mix(in srgb, var(--ev-text, var(--ink)) 55%, transparent);
+  outline-offset: -3px;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.allday-ev span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

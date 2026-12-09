@@ -10,13 +10,14 @@ Legenda:
 
 ## Seconda mandata
 
-| #   | Punto                                         | Priorità | Stato                                                                                                                     |
-| --- | --------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 2   | Tastiera Gboard (B-01)                        | P0       | ✅ corretto, con test di regressione · 🟡 verifica su telefono da fare (`BUGS.md`)                                        |
-| 9   | Umorometro: nuovi colori                      | P1       | ✅ contrasto AA verificato nei due temi, anello per il nero nel tema scuro, simboli                                       |
-| 1   | Colori impegni: 48 tinte, esadecimale, motivi | P2       | ✅ contrasto AA calcolato per ogni tinta × motivo × secondo colore; palette nel backup                                    |
-| 6   | Diario counter                                | P1       | ✅ contatori con totali, storico, riordino, disattiva/elimina con annulla; in Oggi, editor, ricordi, statistiche e backup |
-| 8   | Ordine delle sezioni                          | P1       | ✅ maniglie e frecce, sezioni nascondibili senza perdere dati; vale per Oggi ed editor; nelle impostazioni e nel backup   |
+| #   | Punto                                         | Priorità | Stato                                                                                                                                                                                 |
+| --- | --------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2   | Tastiera Gboard (B-01)                        | P0       | ✅ corretto, con test di regressione · 🟡 verifica su telefono da fare (`BUGS.md`)                                                                                                    |
+| 9   | Umorometro: nuovi colori                      | P1       | ✅ contrasto AA verificato nei due temi, anello per il nero nel tema scuro, simboli                                                                                                   |
+| 1   | Colori impegni: 48 tinte, esadecimale, motivi | P2       | ✅ contrasto AA calcolato per ogni tinta × motivo × secondo colore; palette nel backup                                                                                                |
+| 6   | Diario counter                                | P1       | ✅ contatori con totali, storico, riordino, disattiva/elimina con annulla; in Oggi, editor, ricordi, statistiche e backup                                                             |
+| 8   | Ordine delle sezioni                          | P1       | ✅ maniglie e frecce, sezioni nascondibili senza perdere dati; vale per Oggi ed editor; nelle impostazioni e nel backup                                                               |
+| 3   | Calendari esterni (ICS e sottoscrizioni)      | P1       | ✅ file e indirizzi webcal/https, RRULE, fusi e ora legale, sola lettura con marcatore, nascondi/rimuovi; rete solo con sottoscrizione · 🟡 sul web serve un server che permetta CORS |
 
 ## Fasi
 

@@ -45,7 +45,15 @@ export interface DiarioDB extends DBSchema {
   meta: { key: string; value: MetaRec };
 }
 
-export type StoreName = 'days' | 'events' | 'photos' | 'categories' | 'places' | 'countdowns' | 'counters';
+export type StoreName =
+  | 'days'
+  | 'events'
+  | 'photos'
+  | 'categories'
+  | 'places'
+  | 'countdowns'
+  | 'counters'
+  | 'calendars';
 export const RECORD_STORES: StoreName[] = [
   'days',
   'events',
@@ -54,6 +62,7 @@ export const RECORD_STORES: StoreName[] = [
   'places',
   'countdowns',
   'counters',
+  'calendars',
 ];
 export const ALL_STORES = [...RECORD_STORES, 'blobs', 'meta'] as const;
 

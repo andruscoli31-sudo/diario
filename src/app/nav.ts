@@ -17,6 +17,7 @@ export type ToolName =
   | 'countdowns'
   | 'counters'
   | 'sections'
+  | 'calendars'
   | 'hashtags'
   | 'places'
   | 'categories'
@@ -36,7 +37,8 @@ export type Layer =
       prefill?: { title: string; start: string; end: string; rule?: import('../model/types').RecurrenceRule };
     }
   | { type: 'tool'; name: ToolName; arg?: string }
-  | { type: 'photo'; date: ISODate; index: number };
+  | { type: 'photo'; date: ISODate; index: number }
+  | { type: 'extEvent'; calendarId: string; eventKey: string; date: ISODate };
 
 export const tab = signal<Tab>('today');
 export const layers = signal<Layer[]>([]);

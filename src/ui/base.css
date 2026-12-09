@@ -556,6 +556,14 @@ textarea.input {
   grid-template-columns: 1fr 1fr 76px 1fr 1fr;
   align-items: center;
 }
+/* Tastiera aperta: la barra inferiore non copre il campo attivo (BUGS.md B-01). */
+.kbd-open .bottom-nav {
+  display: none;
+}
+.kbd-open .page-inner {
+  padding-bottom: var(--s-6);
+}
+
 .bottom-nav .tab {
   display: flex;
   flex-direction: column;

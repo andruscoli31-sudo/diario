@@ -22,6 +22,7 @@ import { Rich } from '../writing/Editor';
 import { MoodChip, WeatherChip } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import './calendar.css';
+import { SEARCH_TEXT } from '../../ui/textinput';
 
 export function CalendarPage() {
   const t = useT();
@@ -48,13 +49,13 @@ export function CalendarPage() {
           {t.common.search}
         </label>
         <input
+          {...SEARCH_TEXT}
           ref={inputRef}
           id="search-input"
           type="search"
           class="search-input"
           placeholder={t.search.placeholder}
           value={query.text}
-          autocomplete="off"
           onInput={(e) => setQuery({ ...query, text: (e.target as HTMLInputElement).value })}
         />
         <button

@@ -9,6 +9,7 @@ import { toast, undoable } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import { derived } from '../tools/data';
 import './places.css';
+import { PROSE } from '../../ui/textinput';
 
 /**
  * Luoghi (P2). La mappa (Leaflet) si carica solo aprendo la vista Mappa: è l'unico punto
@@ -101,6 +102,7 @@ export function PlacesTool() {
           <label class="field">
             <span>{t.places.name}</span>
             <input
+              {...PROSE}
               class="input"
               data-autofocus
               value={form.name}
@@ -135,6 +137,7 @@ export function PlacesTool() {
           <label class="field">
             <span>{t.places.note}</span>
             <input
+              {...PROSE}
               class="input"
               value={form.note}
               onInput={(e) => setForm({ ...form, note: (e.target as HTMLInputElement).value })}

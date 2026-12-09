@@ -454,6 +454,9 @@ function ImportSection() {
           {t.data.importPaste}
         </label>
         <textarea
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck={false}
           id="paste-v1"
           class="input mono"
           rows={5}

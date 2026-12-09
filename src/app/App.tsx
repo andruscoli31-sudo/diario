@@ -87,7 +87,14 @@ function Pager() {
         if (next && next !== tab.peek()) tab.value = next;
       }, 120);
     };
-    const onResize = () => (el.scrollLeft = TABS.indexOf(tab.peek()) * el.clientWidth);
+    // Solo se cambia la larghezza (rotazione): l'apertura della tastiera cambia l'altezza
+    // e non deve spostare la pagina sotto il campo attivo (BUGS.md B-01).
+    let width = el.clientWidth;
+    const onResize = () => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      el.scrollLeft = TABS.indexOf(tab.peek()) * el.clientWidth;
+    };
     el.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     return () => {

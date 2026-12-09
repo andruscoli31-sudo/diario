@@ -17,6 +17,7 @@ import { Layer } from '../../ui/components';
 import { toast, undoable } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import { scopeChoice } from './scope';
+import { PROSE } from '../../ui/textinput';
 
 type Props = Extract<L, { type: 'event' }>;
 
@@ -131,6 +132,7 @@ export function EventForm(p: Props) {
         <label class="field">
           <span>{t.event.title}</span>
           <input
+            {...PROSE}
             class="input"
             data-autofocus={existing ? undefined : true}
             value={title}
@@ -292,6 +294,7 @@ export function EventForm(p: Props) {
         <label class="field">
           <span>{t.event.note}</span>
           <textarea
+            {...PROSE}
             class="input"
             rows={3}
             value={note}

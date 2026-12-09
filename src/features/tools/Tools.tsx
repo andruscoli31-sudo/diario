@@ -40,6 +40,7 @@ import { confirmDialog, toast, undoable } from '../../ui/feedback';
 import { Icon, type IconName } from '../../ui/icons';
 import { derived } from './data';
 import './tools.css';
+import { PROSE } from '../../ui/textinput';
 
 const PlacesTool = lazy(() => import('../places/Places').then((m) => ({ default: m.PlacesTool })));
 const YearReport = lazy(() => import('./YearReport').then((m) => ({ default: m.YearReport })));
@@ -570,6 +571,7 @@ function Countdowns() {
         <label class="field">
           <span>{t.countdowns.name}</span>
           <input
+            {...PROSE}
             class="input"
             value={name}
             placeholder={t.countdowns.namePlaceholder}
@@ -715,6 +717,7 @@ function Categories() {
             <label class="field grow">
               <span class="visually-hidden">{t.categories.name}</span>
               <input
+                {...PROSE}
                 class="input"
                 value={c.name}
                 onChange={(e) =>

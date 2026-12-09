@@ -12,6 +12,7 @@ import { Progress, Segmented } from '../../ui/components';
 import { openDialog, toast } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import './settings.css';
+import { PROSE } from '../../ui/textinput';
 
 type T = ReturnType<typeof useT>;
 
@@ -137,6 +138,7 @@ function PromptsSection() {
               {t.settings.promptText} {i + 1}
             </span>
             <input
+              {...PROSE}
               class="input"
               value={p.text || (p.builtin ? t.promptDefaults[p.builtin] : '')}
               onChange={(e) =>

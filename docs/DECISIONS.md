@@ -157,3 +157,16 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 
 - **Scelta:** `tools/store-screens.mjs` compila un diario di esempio e cattura le schermate a 1080×2400, nei temi chiaro e scuro.
 - **Motivo:** si possono rigenerare dopo ogni cambio di interfaccia e non contengono dati reali.
+
+## 2026-12-09 — Seconda mandata
+
+### D30. `captureInput` spento; attributi dei campi in un solo modulo
+
+- **Scelta:** `android.captureInput: false`. Gli attributi dei campi di testo (`autocomplete`, `autocorrect`, `spellcheck`, `autocapitalize`, `inputmode`) stanno in `src/ui/textinput.ts` e si applicano con uno spread (`{...PROSE}`).
+- **Scartata:** tenere `captureInput` e aggiungere un plugin per la tastiera.
+- **Motivo:** `captureInput` sostituisce la connessione IME di Chrome con una semplificata, e toglie a Gboard composizione, correzione e dettatura (BUGS.md B-01). Un solo modulo per gli attributi evita che un campo nuovo nasca senza.
+
+### D31. Un caricamento in background non sostituisce mai ciò che l'utente ha appena scritto
+
+- **Scelta:** `loadAllData` conserva la copia in memoria dei giorni modificati durante il caricamento o con un salvataggio in attesa o in corso.
+- **Motivo:** era la causa della riscrittura del campo durante la composizione, e una perdita di dati silenziosa (B-01).

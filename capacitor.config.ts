@@ -7,7 +7,9 @@ const config: CapacitorConfig = {
   webDir: 'dist/web',
   android: {
     allowMixedContent: false,
-    captureInput: true,
+    // captureInput NON va attivato: sostituisce la connessione della tastiera di Chrome con una
+    // semplificata e Gboard perde correzione automatica e digitazione vocale (BUGS.md B-01).
+    captureInput: false,
     webContentsDebuggingEnabled: false,
   },
   plugins: {

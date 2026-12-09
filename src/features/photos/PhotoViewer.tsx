@@ -5,6 +5,7 @@ import { hidePhoto, photosSignal, updatePhoto } from '../../app/store';
 import { BlobImage, Layer } from '../../ui/components';
 import { confirmDialog, undoable } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
+import { PROSE } from '../../ui/textinput';
 
 export function PhotoViewer({ date, index }: { date: string; index: number }) {
   const t = useT();
@@ -87,6 +88,7 @@ export function PhotoViewer({ date, index }: { date: string; index: number }) {
       <label class="field" style={{ marginTop: '16px' }}>
         <span>{t.photos.caption}</span>
         <input
+          {...PROSE}
           class="input"
           value={caption}
           placeholder={t.photos.captionPlaceholder}

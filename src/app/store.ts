@@ -92,11 +92,29 @@ export async function loadInitial() {
   photosSignal(t).value = ph;
 }
 
+/**
+ * Giorni modificati in memoria mentre `loadAllData` legge l'archivio: la copia letta dal
+ * disco è più vecchia e non deve sostituirli (BUGS.md B-01: il campo veniva riscritto sotto
+ * la tastiera e il testo appena scritto spariva).
+ */
+const editedWhileLoading = new Set<ISODate>();
+let loadingAll = false;
+
 export async function loadAllData() {
-  const all = await repo.loadAll();
+  loadingAll = true;
+  editedWhileLoading.clear();
+  let all: Awaited<ReturnType<typeof repo.loadAll>>;
+  try {
+    all = await repo.loadAll();
+  } finally {
+    loadingAll = false;
+  }
   batch(() => {
     const dates = new Set<ISODate>();
-    for (const b of all.days) {
+    for (const disk of all.days) {
+      const keep =
+        editedWhileLoading.has(disk.date) || pendingDays.has(disk.date) || savingDays.has(disk.date);
+      const b = keep ? (daySignal(disk.date).peek() ?? disk) : disk;
       daySignal(b.date).value = b;
       if (!isEmptyBundle(b)) dates.add(b.date);
       indexBundle(b);
@@ -158,6 +176,8 @@ function indexBundle(b: DayBundle) {
 /* ---------------- Salvataggio con ritardo, per giorno ---------------- */
 
 const pendingDays = new Map<ISODate, ReturnType<typeof setTimeout>>();
+/** Giorni la cui scrittura su disco è in corso. */
+const savingDays = new Set<ISODate>();
 let saveErrorHandler: (e: unknown) => void = () => {};
 export function onSaveError(fn: (e: unknown) => void) {
   saveErrorHandler = fn;
@@ -176,12 +196,15 @@ async function persistDay(date: ISODate) {
   pendingDays.delete(date);
   const b = daySignal(date).peek();
   if (!b) return;
+  savingDays.add(date);
   try {
     await repo.putDay(b);
     if (!pendingDays.size) saveState.value = 'saved';
   } catch (e) {
     saveState.value = 'error';
     saveErrorHandler(e);
+  } finally {
+    savingDays.delete(date);
   }
 }
 
@@ -199,6 +222,7 @@ function emptyBundle(date: ISODate): DayBundle {
 }
 
 export function updateDay(date: ISODate, fn: (b: DayBundle) => DayBundle) {
+  if (loadingAll) editedWhileLoading.add(date);
   const s = daySignal(date);
   const next = fn(s.peek() ?? emptyBundle(date));
   s.value = next;

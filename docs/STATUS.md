@@ -1,4 +1,4 @@
-# Stato — Diario 5.0.0
+# Stato — Diario 5.1.0 (seconda mandata)
 
 Aggiornato al 2026-12-05.
 
@@ -7,6 +7,12 @@ Legenda:
 - ✅ completo e testato.
 - 🟡 completo, ma verificabile solo su un telefono reale, oppure parziale (il motivo è indicato).
 - ❌ non fatto.
+
+## Seconda mandata
+
+| #   | Punto                  | Priorità | Stato                                                                              |
+| --- | ---------------------- | -------- | ---------------------------------------------------------------------------------- |
+| 2   | Tastiera Gboard (B-01) | P0       | ✅ corretto, con test di regressione · 🟡 verifica su telefono da fare (`BUGS.md`) |
 
 ## Fasi
 

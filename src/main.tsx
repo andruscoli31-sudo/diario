@@ -30,6 +30,7 @@ import { onNotificationTap } from './platform/notifications';
 import { Repo } from './storage/repo';
 import { flushUndo, toast } from './ui/feedback';
 import { applyTokens } from './ui/tokens';
+import { installCompositionTracking, installKeyboardLayout } from './ui/textinput';
 
 declare global {
   interface Window {
@@ -72,6 +73,8 @@ async function boot() {
     });
 
   installHistory();
+  installCompositionTracking();
+  installKeyboardLayout();
   onSaveError(() => toast(t().common.saveError, 'error', 8000));
 
   if (repo.locked) locked.value = true;
@@ -117,7 +120,7 @@ async function boot() {
   }
 
   // Accesso per i test end-to-end (nessun dato esce dal dispositivo).
-  window.__diario = { repo, settings, selected, layers, tab, eventIndex };
+  window.__diario = { repo, settings, selected, layers, tab, eventIndex, reloadAll: loadAllData };
 }
 
 async function bootNative() {

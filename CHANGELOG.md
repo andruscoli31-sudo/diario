@@ -2,6 +2,17 @@
 
 Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
+## [5.1.0] — seconda mandata (in corso)
+
+### Corretto
+
+- **B-01 (P0), tastiera Google (Gboard): correzione automatica e digitazione vocale.** Le cause e i test sono in `docs/BUGS.md`.
+  - Nell'APK la connessione semplificata della tastiera (`captureInput`) è spenta.
+  - I campi di testo libero hanno suggerimenti e correzione attivi; prima la ricerca e l'inserimento rapido li disattivavano.
+  - Il caricamento in background non sovrascrive più il testo appena scritto: era anche una perdita di dati.
+  - Invio non interrompe più la parola in composizione, e l'inserimento rapido tiene l'ultima parola confermata con Invio.
+  - A tastiera aperta la barra inferiore si nasconde e il campo resta visibile.
+
 ## [5.0.0] — 2026-12-05
 
 Prima versione della nuova app: PWA e APK Android dallo stesso codice (TypeScript, Vite, Preact, Capacitor).

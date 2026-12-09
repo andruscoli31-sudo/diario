@@ -22,6 +22,7 @@ import { Segmented } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import { scopeChoice } from '../events/scope';
 import './schedule.css';
+import { PROSE } from '../../ui/textinput';
 
 const HOUR = 48; // px per ora
 const SNAP = 15; // minuti
@@ -97,10 +98,13 @@ export function SchedulePage() {
 function QuickAdd() {
   const t = useT();
   const [text, setText] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const parsed = useMemo(() => (text.trim().length > 2 ? parseQuickAdd(text, todayISO()) : null), [text]);
   const submit = async (e: Event) => {
     e.preventDefault();
-    const v = text.trim();
+    // Si legge il campo, non lo stato: con Gboard la parola in composizione viene confermata
+    // nello stesso istante dell'Invio, prima che lo stato si aggiorni (BUGS.md B-01).
+    const v = (inputRef.current?.value ?? text).trim();
     if (!v) return;
     const r = parseQuickAdd(v, todayISO());
     if (!r) {
@@ -132,11 +136,12 @@ function QuickAdd() {
       <div class="search-bar">
         <Icon name="sparkles" size={20} />
         <input
+          {...PROSE}
+          ref={inputRef}
           id="quick-add"
           class="search-input"
           placeholder={t.schedule.quickAddPlaceholder}
           value={text}
-          autocomplete="off"
           enterKeyHint="done"
           aria-describedby="quick-add-hint"
           onInput={(e) => setText((e.target as HTMLInputElement).value)}

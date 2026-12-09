@@ -36,6 +36,7 @@ import { BlobImage, Layer, MoodMeter, WeatherPicker } from '../../ui/components'
 import { Icon } from '../../ui/icons';
 import { confirmDialog, toast } from '../../ui/feedback';
 import './editor.css';
+import { PROSE, imeSafeValue, isComposing } from '../../ui/textinput';
 
 const DICTATION_OK = 'diario5.dictationNotice';
 
@@ -121,6 +122,7 @@ export function EditorLayer({ date }: { date: string }) {
               <span class="visually-hidden">{t.weather.note}</span>
               <span aria-hidden="true">&nbsp;</span>
               <input
+                {...PROSE}
                 class="input"
                 placeholder={t.weather.note}
                 value={day.weather.note ?? ''}
@@ -232,6 +234,8 @@ function NoteArea({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // Durante la composizione (Gboard, dettatura) i tasti appartengono alla tastiera.
+    if (isComposing(e)) return;
     if (suggest) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -418,11 +422,12 @@ function NoteArea({
       ) : (
         <div class="ta-wrap">
           <textarea
+            {...PROSE}
             ref={ref}
             id={id}
             class={'note-input paper' + (ruled ? ' ruled' : '') + (big ? ' big' : '')}
             placeholder={placeholder}
-            value={value}
+            value={imeSafeValue(ref.current, value)}
             aria-labelledby={id + '-l'}
             aria-autocomplete="list"
             aria-expanded={!!suggest}
@@ -430,8 +435,9 @@ function NoteArea({
             aria-activedescendant={suggest ? `${id}-sug-${suggest.active}` : undefined}
             onInput={(e) => {
               write((e.target as HTMLTextAreaElement).value);
-              updateSuggest();
+              if (!(e as InputEvent).isComposing) updateSuggest();
             }}
+            onCompositionEnd={() => updateSuggest()}
             onKeyDown={onKeyDown}
             onBlur={() => setTimeout(() => setSuggest(null), 150)}
             data-testid={`note-${kind}${promptId ? '-' + promptId : ''}`}

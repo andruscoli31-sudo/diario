@@ -10,7 +10,10 @@ import { buildZip, encryptBackup, planMerge, type ParsedImport } from '../storag
 import { migrateV4, type MigrationReport } from '../storage/migrations/v4';
 import { DiarioNative, isNative } from '../platform/native';
 import { notifier } from '../platform/notifications';
-import { planMemories, planReminders } from '../platform/reminders';
+import { planCounters, planMemories, planReminders, planWriting } from '../platform/reminders';
+import { activeCounters, counterValue } from '../model/counters';
+import { isEmptyBundle } from '../storage/repo';
+import type { Settings } from '../model/types';
 import { processPhoto, makeThumb } from '../platform/image';
 import { saveFile, stamp, writeDocument, listDocuments, deleteDocument } from '../platform/files';
 import { toast } from '../ui/feedback';
@@ -30,6 +33,7 @@ import {
   setNoteText,
   noteText,
   daySignal,
+  counters,
 } from './store';
 
 declare const __APP_VERSION__: string;
@@ -115,17 +119,58 @@ export async function rescheduleNow() {
           fallbackTitle: tx.event.defaultTitle,
         })
       : [];
+    const now = Date.now();
     if (s.memoriesNotification)
       list.push(
-        ...planMemories(contentDates.peek(), Date.now(), s.memoriesNotificationTime, {
+        ...planMemories(contentDates.peek(), now, s.memoriesNotificationTime, {
           title: tx.notif.memoriesTitle,
           body: tx.notif.memoriesBody,
         }),
       );
-    await n.replaceAll(list);
+    const day = todayISO();
+    if (s.writeReminder && s.writeReminderDays.length)
+      list.push(
+        ...planWriting(now, s.writeReminderTime, s.writeReminderDays, wroteOn(day), {
+          title: tx.notif.writingTitle,
+          body: tx.notif.writingBody,
+        }),
+      );
+    const active = activeCounters(counters.peek());
+    if (s.counterReminder && active.length) {
+      const d = daySignal(day).peek()?.day;
+      const updated = active.some((c) => counterValue(d, c.id) !== 0);
+      list.push(
+        ...planCounters(now, s.counterReminderTime, updated, {
+          title: tx.notif.countersTitle,
+          body: tx.notif.countersBody(active.map((c) => c.name).join(', ')),
+        }),
+      );
+    }
+    await n.replaceAll(list.sort((a, b) => a.at - b.at));
   } catch (e) {
     console.warn('Programmazione promemoria non riuscita', e);
   }
+}
+
+/** Oggi c'è qualcosa di scritto (i soli contatori non contano come «scritto»)? */
+function wroteOn(date: ISODate): boolean {
+  const b = daySignal(date).peek();
+  if (!b) return false;
+  const day = b.day ? { ...b.day } : b.day;
+  if (day) delete day.counters;
+  return !isEmptyBundle({ ...b, day });
+}
+
+/**
+ * Il permesso si chiede alla prima funzione che ne ha bisogno (punto 5): una sola volta da sé;
+ * dopo, solo dal pulsante nelle impostazioni.
+ */
+export async function ensureNotifications(patch: Partial<Settings> = {}): Promise<void> {
+  const first = !settings.peek().notifAsked;
+  await updateSettings({ ...patch, notifAsked: true });
+  const n = notifier();
+  if (first && (await n.permission()) === 'prompt') await n.request();
+  void rescheduleNow();
 }
 
 /** Ricalcola all'apertura, al cambio di impegni, al ritorno in primo piano e al cambio di fuso/ora legale. */
@@ -135,7 +180,28 @@ export function installReminderWatchers() {
     void settings.value.remindersEnabled;
     void settings.value.memoriesNotification;
     void settings.value.memoriesNotificationTime;
+    void settings.value.writeReminder;
+    void settings.value.writeReminderTime;
+    void settings.value.writeReminderDays;
+    void settings.value.counterReminder;
+    void settings.value.counterReminderTime;
+    void settings.value.locale;
+    void counters.value;
     scheduleReminders();
+  });
+  // scrivere o segnare un contatore oggi toglie l'avviso di oggi: si ricalcola quando cambia il giorno corrente
+  let lastKey = '';
+  effect(() => {
+    const s = settings.value;
+    if (!s.writeReminder && !s.counterReminder) return;
+    const d = today.value;
+    const day = daySignal(d).value?.day;
+    // solo quando cambia davvero la risposta («scritto?», «segnato?»), non a ogni tasto
+    const key = `${d}|${wroteOn(d)}|${activeCounters(counters.value).some((c) => counterValue(day, c.id) !== 0)}`;
+    if (key === lastKey) return;
+    const first = !lastKey;
+    lastKey = key;
+    if (!first) scheduleReminders(1500);
   });
   let tz = Intl.DateTimeFormat().resolvedOptions().timeZone + new Date().getTimezoneOffset();
   const check = () => {

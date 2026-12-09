@@ -74,7 +74,10 @@ interface Prop {
 }
 
 function unfold(text: string): string[] {
-  return text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
+  return text
+    .replace(/\r\n[ \t]/g, '')
+    .replace(/\n[ \t]/g, '')
+    .split(/\r?\n/);
 }
 
 function parseLine(line: string): Prop | null {
@@ -104,9 +107,7 @@ const unesc = (s: string) =>
 
 /* ---------------- Date e orari ---------------- */
 
-type When =
-  | { allDay: true; date: YMD }
-  | { allDay: false; wall: Wall; zone: 'utc' | 'floating' | string };
+type When = { allDay: true; date: YMD } | { allDay: false; wall: Wall; zone: 'utc' | 'floating' | string };
 
 function parseWhen(value: string, params: Record<string, string>, unknown: Set<string>): When | null {
   const v = value.trim();
@@ -134,8 +135,7 @@ function toInstantOf(w: Wall, zone: string): number {
   return wallToInstant(w, zone);
 }
 
-const isoOf = (x: YMD): ISODate =>
-  `${x.y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`;
+const isoOf = (x: YMD): ISODate => `${x.y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`;
 
 /** Durata ISO 8601 (P1D, PT1H30M, P1W) in giorni e millisecondi. */
 function parseDuration(v: string): { days: number; ms: number } | null {
@@ -273,7 +273,13 @@ export function parseExternalICS(text: string, now = Date.now()): ParseResult {
       truncated = true;
       return;
     }
-    const base = { key: `${r.uid || 'x'}|${originalKey}`, uid: r.uid, title: r.title, note: r.note, location: r.location };
+    const base = {
+      key: `${r.uid || 'x'}|${originalKey}`,
+      uid: r.uid,
+      title: r.title,
+      note: r.note,
+      location: r.location,
+    };
     if (start.allDay) {
       let days = 1;
       if (r.end?.allDay && r.start?.allDay) days = Math.max(1, dayNum(r.end.date) - dayNum(r.start.date));
@@ -290,7 +296,12 @@ export function parseExternalICS(text: string, now = Date.now()): ParseResult {
       // durata «da muro» se stesso fuso (attraversa l'ora legale come l'evento originale), altrimenti esatta
       if (r.end.zone === r.start.zone) {
         const wallDiffDays = dayNum(r.end.wall) - dayNum(r.start.wall);
-        const endWall: Wall = { ...addWallDays(start.wall, wallDiffDays), h: r.end.wall.h, mi: r.end.wall.mi, s: r.end.wall.s };
+        const endWall: Wall = {
+          ...addWallDays(start.wall, wallDiffDays),
+          h: r.end.wall.h,
+          mi: r.end.wall.mi,
+          s: r.end.wall.s,
+        };
         e = toInstantOf(endWall, start.zone);
       } else e = s + (toInstantOf(r.end.wall, r.end.zone) - toInstantOf(r.start.wall, r.start.zone));
     } else if (r.duration) {
@@ -308,7 +319,12 @@ export function parseExternalICS(text: string, now = Date.now()): ParseResult {
       const k = keyOf(w);
       const o = ovr?.get(k);
       if (o) {
-        if (!o.cancelled && o.start) push({ ...r, ...pick(o), start: o.start, end: o.end, duration: o.duration ?? r.duration }, o.start, k);
+        if (!o.cancelled && o.start)
+          push(
+            { ...r, ...pick(o), start: o.start, end: o.end, duration: o.duration ?? r.duration },
+            o.start,
+            k,
+          );
         return;
       }
       if (!r.cancelled) push(r, w, k);
@@ -316,8 +332,7 @@ export function parseExternalICS(text: string, now = Date.now()): ParseResult {
     const rule = r.rrule ? parseRRule(r.rrule) : null;
     const ex = new Set(r.exdates.map(keyOf));
     const exDates = new Set(r.exdates.filter((x) => x.allDay).map((x) => isoOf((x as { date: YMD }).date)));
-    const excluded = (w: When) =>
-      ex.has(keyOf(w)) || (!w.allDay && exDates.has(isoOf(w.wall))) || false;
+    const excluded = (w: When) => ex.has(keyOf(w)) || (!w.allDay && exDates.has(isoOf(w.wall))) || false;
     if (!rule) {
       emitInstance(r.start);
     } else {
@@ -348,7 +363,11 @@ export function parseExternalICS(text: string, now = Date.now()): ParseResult {
     const key = `${r.uid || 'x'}|${k}`;
     if (!out.some((e) => e.key === key)) push(r, r.start, k);
   }
-  out.sort((a, b) => (a.allDay ? new Date(a.start + 'T00:00').getTime() : a.start) - (b.allDay ? new Date(b.start + 'T00:00').getTime() : b.start));
+  out.sort(
+    (a, b) =>
+      (a.allDay ? new Date(a.start + 'T00:00').getTime() : a.start) -
+      (b.allDay ? new Date(b.start + 'T00:00').getTime() : b.start),
+  );
   return { events: out, name, read: raws.length, unknownZones: [...unknown], truncated };
 }
 

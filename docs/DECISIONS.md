@@ -245,3 +245,17 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Espandere le ricorrenze a ogni disegno: più lento, e con 20.000 eventi la pianificazione rallenterebbe.
   - Una libreria ICS (ical.js): pesa circa 70 kB, e servivano comunque la gestione dei fusi Windows e la finestra limitata.
   - Aggiornare in background con l'app chiusa: sarebbe servito un lavoro nativo periodico. La richiesta dice «quando l'app è in uso».
+
+### D37. Notifiche: un canale per tipo, piani calcolati e sostituiti in blocco
+
+- **Scelta.**
+  - Quattro tipi (impegni, scrivere, «Oggi nel tempo», contatori), ognuno con un canale Android: `promemoria`, `scrivere`, `ricordi`, `contatori`. Il canale degli impegni tiene l'id della prima mandata, così chi l'aveva già regolato non perde le sue scelte. Al cambio di lingua i canali si ricreano: Android aggiorna solo nome e descrizione.
+  - Tutti i tipi passano dalla stessa pianificazione: funzioni pure, testate, che producono l'elenco delle prossime notifiche (impegni per 60 giorni, gli altri per 14 o 30). L'elenco sostituisce quello programmato. Ogni notifica ha un id stabile e l'ora locale (`local`), che il ricevitore nativo usa al cambio di fuso o di ora legale. Al riavvio del telefono le ripristina il plugin.
+  - «Ho già scritto oggi» conta il testo, l'umore, le foto e le altre sezioni, ma non i contatori. «Contatori aggiornati» vuol dire che oggi almeno un contatore attivo ha un valore diverso da zero. Lo zero non si salva (D34), quindi non si distingue da «non segnato».
+  - Si ricalcola solo quando cambia la risposta a queste due domande, non a ogni tasto: riprogrammare 400 allarmi mentre si scrive sarebbe uno spreco.
+  - Il permesso si chiede una volta sola, alla prima funzione accesa o al primo impegno salvato con un promemoria. In quel caso si accendono anche i promemoria degli impegni: chi spunta «10 minuti prima» si aspetta l'avviso. Dopo, si chiede solo dal pulsante nelle impostazioni. Gli avvisi sul permesso compaiono solo se almeno un tipo è acceso.
+  - I tipi nuovi partono spenti.
+  - Il tocco porta nel posto giusto: impegno → Programma del giorno; scrivere → editor del giorno; ricordi e contatori → Oggi. Sul web il service worker passa il tocco alla pagina.
+- **Alternative scartate.**
+  - Notifiche ripetute di Android (`schedule.every` / `on`): non si può saltare il giorno in cui hai già scritto, e al cambio di fuso non si ricalcolano dall'ora locale.
+  - Un solo canale con categorie: l'utente non potrebbe spegnere un tipo dalle impostazioni di sistema.

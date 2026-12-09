@@ -116,7 +116,12 @@ function applySetPos(r: RRule, days: number[]): number[] {
  * Giorni (numeri) delle occorrenze, in ordine, a partire da DTSTART (sempre incluso, come vuole la RFC).
  * `stop(day)` dice quando smettere (oltre la finestra o oltre UNTIL); `max` limita comunque il lavoro.
  */
-export function* expandDays(r: RRule, start: YMD, stop: (day: number) => boolean, max = 5000): Generator<number> {
+export function* expandDays(
+  r: RRule,
+  start: YMD,
+  stop: (day: number) => boolean,
+  max = 5000,
+): Generator<number> {
   const s = dayNum(start);
   let emitted = 0;
   const emit = function* (days: number[]) {
@@ -144,8 +149,7 @@ export function* expandDays(r: RRule, start: YMD, stop: (day: number) => boolean
       const ymd = fromDayNum(d);
       const okDay = !r.byDay || r.byDay.some((b) => b.wd === weekday(d));
       const okMd =
-        !r.byMonthDay ||
-        r.byMonthDay.some((x) => (x > 0 ? x : monthLen(ymd.y, ymd.m) + x + 1) === ymd.d);
+        !r.byMonthDay || r.byMonthDay.some((x) => (x > 0 ? x : monthLen(ymd.y, ymd.m) + x + 1) === ymd.d);
       if (okDay && okMd && okMonth(d)) days = [d];
       if (stop(d) && d > s) return;
     } else if (r.freq === 'WEEKLY') {

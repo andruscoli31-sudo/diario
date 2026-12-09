@@ -3,8 +3,10 @@ import { setLocale, useT } from '../../i18n';
 import { newId } from '../../model/ids';
 import type { GuidePrompt, Settings } from '../../model/types';
 import { openLayer } from '../../app/nav';
-import { repo, settings, updateSettings } from '../../app/store';
-import { APP_VERSION, rescheduleNow } from '../../app/services';
+import { counters, repo, settings, updateSettings } from '../../app/store';
+import { APP_VERSION, ensureNotifications, rescheduleNow } from '../../app/services';
+import { REMINDER_CHOICES } from '../../platform/reminders';
+import { activeCounters } from '../../model/counters';
 import { DiarioNative, isNative } from '../../platform/native';
 import { notifier, type Permission } from '../../platform/notifications';
 import { b64, pinStrength, WrongPinError } from '../../storage/crypto';
@@ -238,16 +240,40 @@ function NotificationsSection() {
     if (p === 'granted') void rescheduleNow();
   };
   const toggle = async (patch: Partial<Settings>) => {
-    await updateSettings(patch);
-    if ((patch.remindersEnabled || patch.memoriesNotification) && perm !== 'granted') await ask();
+    const on = Object.values(patch).some((v) => v === true);
+    // il permesso si chiede alla prima funzione che ne ha bisogno, una volta sola
+    if (on) await ensureNotifications(patch);
+    else await updateSettings(patch);
+    await refresh();
   };
+  const anyOn = s.remindersEnabled || s.memoriesNotification || s.writeReminder || s.counterReminder;
+  const time = (
+    key: 'memoriesNotificationTime' | 'writeReminderTime' | 'counterReminderTime',
+    label: string,
+    testid: string,
+  ) => (
+    <label class="field indent">
+      <span>{label}</span>
+      <input
+        class="input"
+        type="time"
+        data-testid={testid}
+        value={s[key]}
+        onChange={(e) => {
+          const v = (e.target as HTMLInputElement).value;
+          if (v) void updateSettings({ [key]: v } as Partial<Settings>);
+        }}
+      />
+    </label>
+  );
+  const hasCounters = activeCounters(counters.value).length > 0;
   return (
     <section class="card stack" aria-labelledby="s-notif" data-testid="notif-section">
       <h3 id="s-notif" class="section-title">
         {t.settings.notifications}
       </h3>
       {!n.native && <p class="hint">{t.settings.notifWebLimit}</p>}
-      {perm === 'denied' && (
+      {perm === 'denied' && anyOn && (
         <div class="banner warn" role="alert">
           <Icon name="alert" size={20} />
           <span class="grow">{t.settings.notifBlocked}</span>
@@ -256,7 +282,7 @@ function NotificationsSection() {
           </button>
         </div>
       )}
-      {perm === 'prompt' && (
+      {perm === 'prompt' && anyOn && (
         <div class="banner">
           <span class="grow">{t.settings.notifAskBody}</span>
           <button type="button" class="btn btn-primary" onClick={() => void ask()}>
@@ -264,8 +290,8 @@ function NotificationsSection() {
           </button>
         </div>
       )}
-      {perm === 'granted' && <p class="hint">{t.settings.notifOk}</p>}
-      {exact === 'denied' && (
+      {perm === 'granted' && anyOn && <p class="hint">{t.settings.notifOk}</p>}
+      {exact === 'denied' && anyOn && (
         <div class="banner warn">
           <span class="grow">{t.settings.exactDenied}</span>
           <button type="button" class="btn" onClick={() => void n.openExactAlarmSettings()}>
@@ -273,17 +299,19 @@ function NotificationsSection() {
           </button>
         </div>
       )}
+
       <label class="check">
         <input
           type="checkbox"
+          data-testid="notif-reminders"
           checked={s.remindersEnabled}
           onChange={(e) => void toggle({ remindersEnabled: (e.target as HTMLInputElement).checked })}
         />
         <span>{t.settings.reminders}</span>
       </label>
-      <fieldset class="plain">
+      <fieldset class="plain indent reminder-choices">
         <legend class="label">{t.settings.defaultReminders}</legend>
-        {[10, 60, 1440].map((m) => (
+        {REMINDER_CHOICES.map((m) => (
           <label key={m} class="check">
             <input
               type="checkbox"
@@ -300,28 +328,78 @@ function NotificationsSection() {
           </label>
         ))}
       </fieldset>
+
       <label class="check">
         <input
           type="checkbox"
+          data-testid="notif-writing"
+          checked={s.writeReminder}
+          onChange={(e) => void toggle({ writeReminder: (e.target as HTMLInputElement).checked })}
+        />
+        <span>{t.settings.writeReminder}</span>
+      </label>
+      {s.writeReminder && (
+        <>
+          {time('writeReminderTime', t.settings.writeReminderTime, 'notif-writing-time')}
+          <fieldset class="plain indent">
+            <legend class="label">{t.settings.writeReminderDays}</legend>
+            <div class="notif-days" role="group">
+              {t.calendar.weekdaysShort.map((label, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  class="chip"
+                  aria-pressed={s.writeReminderDays.includes(i)}
+                  data-testid={`notif-day-${i}`}
+                  onClick={() =>
+                    void updateSettings({
+                      writeReminderDays: s.writeReminderDays.includes(i)
+                        ? s.writeReminderDays.filter((x) => x !== i)
+                        : [...s.writeReminderDays, i].sort(),
+                    })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <p class="hint indent">{t.settings.writeReminderHint}</p>
+        </>
+      )}
+
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="notif-memories"
           checked={s.memoriesNotification}
           onChange={(e) => void toggle({ memoriesNotification: (e.target as HTMLInputElement).checked })}
         />
         <span>{t.settings.memories}</span>
       </label>
       {s.memoriesNotification && (
-        <label class="field">
-          <span>{t.settings.memoriesTime}</span>
-          <input
-            class="input"
-            type="time"
-            value={s.memoriesNotificationTime}
-            onChange={(e) =>
-              void updateSettings({
-                memoriesNotificationTime: (e.target as HTMLInputElement).value || '09:00',
-              })
-            }
-          />
-        </label>
+        <>
+          {time('memoriesNotificationTime', t.settings.memoriesTime, 'notif-memories-time')}
+          <p class="hint indent">{t.settings.memoriesHint}</p>
+        </>
+      )}
+
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="notif-counters"
+          checked={s.counterReminder}
+          onChange={(e) => void toggle({ counterReminder: (e.target as HTMLInputElement).checked })}
+        />
+        <span>{t.settings.counterReminder}</span>
+      </label>
+      {s.counterReminder && (
+        <>
+          {time('counterReminderTime', t.settings.counterReminderTime, 'notif-counters-time')}
+          <p class="hint indent">
+            {hasCounters ? t.settings.counterReminderHint : t.settings.counterReminderNone}
+          </p>
+        </>
       )}
       {(xiaomi || isNative()) && (
         <button

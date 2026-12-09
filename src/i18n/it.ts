@@ -252,10 +252,16 @@ export const it = {
     until: 'Fino al',
     untilNone: 'Senza fine',
     reminders: 'Promemoria',
-    reminderOptions: { 10: '10 minuti prima', 60: '1 ora prima', 1440: 'Il giorno prima' } as Record<
-      number,
-      string
-    >,
+    reminderCustom: (m: number) => (m % 60 === 0 ? `${m / 60} ore prima` : `${m} minuti prima`),
+    reminderOptions: {
+      0: 'All’inizio',
+      5: '5 minuti prima',
+      10: '10 minuti prima',
+      30: '30 minuti prima',
+      60: '1 ora prima',
+      120: '2 ore prima',
+      1440: 'Il giorno prima',
+    } as Record<number, string>,
     note: 'Note',
     notePlaceholder: 'Luogo, cosa portare, dettagli…',
     defaultTitle: 'Impegno',
@@ -403,7 +409,8 @@ export const it = {
   },
   extcal: {
     title: 'Calendari esterni',
-    preview: (n: number) => (n ? (n === 1 ? '1 calendario' : `${n} calendari`) : 'Importa un file .ics o un indirizzo'),
+    preview: (n: number) =>
+      n ? (n === 1 ? '1 calendario' : `${n} calendari`) : 'Importa un file .ics o un indirizzo',
     open: 'Calendari esterni',
     hint: 'Gli eventi importati restano separati dai tuoi impegni e non si modificano: si possono nascondere o rimuovere con il calendario.',
     importFile: 'Importa file .ics',
@@ -413,10 +420,17 @@ export const it = {
     name: 'Nome',
     namePlaceholder: 'Facoltativo: lo prende dal calendario',
     refresh: 'Aggiorna',
-    refreshOptions: { 0: 'Solo a mano', 1: 'Ogni ora', 6: 'Ogni 6 ore', 12: 'Ogni 12 ore', 24: 'Una volta al giorno' } as Record<number, string>,
+    refreshOptions: {
+      0: 'Solo a mano',
+      1: 'Ogni ora',
+      6: 'Ogni 6 ore',
+      12: 'Ogni 12 ore',
+      24: 'Una volta al giorno',
+    } as Record<number, string>,
     subscribe: 'Iscriviti',
     subscribing: 'Lettura del calendario…',
-    privacy: 'Il Diario contatta questo indirizzo solo per aggiornare il calendario, all’intervallo scelto e quando tocchi «Aggiorna ora». Nessun altro dato viene inviato.',
+    privacy:
+      'Il Diario contatta questo indirizzo solo per aggiornare il calendario, all’intervallo scelto e quando tocchi «Aggiorna ora». Nessun altro dato viene inviato.',
     refreshNow: 'Aggiorna ora',
     refreshing: 'Aggiornamento…',
     chooseAgain: 'Scegli di nuovo il file',
@@ -687,6 +701,16 @@ export const it = {
     defaultReminders: 'Promemoria predefiniti per i nuovi impegni',
     memories: 'Notifica «Oggi nel tempo»',
     memoriesTime: 'Ora della notifica',
+    memoriesHint:
+      'Al massimo una al giorno, solo se ci sono ricordi di quella data. Un tocco apre il giorno.',
+    writeReminder: 'Promemoria per scrivere',
+    writeReminderTime: 'Ora del promemoria',
+    writeReminderDays: 'Giorni',
+    writeReminderHint: 'Se hai già scritto, quello del giorno salta.',
+    counterReminder: 'Avviso dei contatori a fine giornata',
+    counterReminderTime: 'Ora dell’avviso',
+    counterReminderHint: 'Arriva solo se oggi non hai segnato nessun contatore.',
+    counterReminderNone: 'Non hai contatori attivi.',
     notifWebLimit:
       'Sul web i promemoria funzionano solo mentre il Diario è aperto in una scheda. Per avvisi affidabili usa l’app Android.',
     notifBlocked: 'Le notifiche sono bloccate.',
@@ -771,8 +795,24 @@ export const it = {
   notif: {
     reminderBody: (time: string) => `Alle ${time}`,
     reminderBodyDayBefore: (time: string) => `Domani alle ${time}`,
-    channelName: 'Promemoria',
-    channelDescription: 'Promemoria degli impegni e ricordi',
+    channelName: 'Impegni',
+    channelDescription: 'Promemoria degli impegni',
+    channels: {
+      reminder: { name: 'Impegni', description: 'Promemoria degli impegni, con il preavviso scelto' },
+      writing: { name: 'Scrivere', description: 'Promemoria giornaliero per scrivere nel diario' },
+      memories: {
+        name: 'Oggi nel tempo',
+        description: 'Al massimo una al giorno, quando ci sono ricordi di questa data',
+      },
+      counters: {
+        name: 'Contatori',
+        description: 'Avviso a fine giornata se i contatori non sono stati segnati',
+      },
+    } as Record<'reminder' | 'writing' | 'memories' | 'counters', { name: string; description: string }>,
+    writingTitle: 'Il diario ti aspetta',
+    writingBody: 'Due righe su com’è andata oggi?',
+    countersTitle: 'Contatori di oggi',
+    countersBody: (names: string) => `Non hai ancora segnato niente: ${names}`,
     memoriesTitle: 'Oggi nel tempo',
     memoriesBody: (n: number) =>
       n === 1

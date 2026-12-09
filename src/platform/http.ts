@@ -27,7 +27,10 @@ export class FeedError extends Error {
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 20_000;
 
-export async function fetchFeed(url: string, cache: { etag?: string; lastModified?: string } = {}): Promise<FeedResult> {
+export async function fetchFeed(
+  url: string,
+  cache: { etag?: string; lastModified?: string } = {},
+): Promise<FeedResult> {
   // Intestazioni condizionali solo sull'APK: sul web farebbero partire una richiesta preliminare CORS
   // che molti server rifiutano; lì ci pensa la cache del browser (cache: 'no-cache' rivalida con l'ETag).
   const headers: Record<string, string> = {};
@@ -48,7 +51,9 @@ export async function fetchFeed(url: string, cache: { etag?: string; lastModifie
       });
       status = r.status;
       text = typeof r.data === 'string' ? r.data : '';
-      const lower = Object.fromEntries(Object.entries(r.headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
+      const lower = Object.fromEntries(
+        Object.entries(r.headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]),
+      );
       h = (n) => lower[n];
     } catch (e) {
       throw new FeedError('network', String((e as Error)?.message ?? e));

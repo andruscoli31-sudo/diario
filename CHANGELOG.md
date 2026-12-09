@@ -6,6 +6,7 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Corretto
 
+- L'aggiornamento automatico dei calendari sottoscritti partiva solo nell'APK: ora anche sul web.
 - Negli strati (Strumenti, impegno, editor) Esc e Tab funzionano anche quando l'elemento con il fuoco sparisce, per esempio dopo aver disattivato un contatore.
 - **B-01 (P0), tastiera Google (Gboard): correzione automatica e digitazione vocale.** Le cause e i test sono in `docs/BUGS.md`.
   - Nell'APK la connessione semplificata della tastiera (`captureInput`) è spenta.
@@ -25,6 +26,13 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Notifiche, quattro tipi separati.**
+  - Promemoria degli impegni con più preavvisi: all'inizio, 5, 10, 30 minuti, 1 o 2 ore, il giorno prima.
+  - Promemoria per scrivere, con ora e giorni della settimana. Se quel giorno hai già scritto, salta.
+  - «Oggi nel tempo», al massimo una al giorno; il tocco apre il giorno.
+  - Avviso dei contatori a fine giornata, solo se oggi non hai segnato nulla.
+  - Ogni tipo ha il suo interruttore, il suo canale Android e il suo testo in italiano e in inglese. Il tocco porta nel posto giusto: impegno → Programma, scrivere → editor, gli altri → Oggi.
+  - Il permesso si chiede una volta, alla prima funzione che ne ha bisogno (anche il primo impegno con promemoria), non all'avvio.
 - **Calendari esterni.**
   - Importazione di un file `.ics` in qualsiasi momento, dalle Impostazioni e dalla schermata Calendario, senza riavviare.
   - Sottoscrizione a un indirizzo (`https://` o `webcal://`), aggiornata ogni 1, 6, 12 o 24 ore (o solo a mano) mentre l'app è in uso, con «Aggiorna ora». Se il calendario non è cambiato non si riscrive nulla.

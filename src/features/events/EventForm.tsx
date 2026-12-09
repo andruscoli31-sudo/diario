@@ -18,6 +18,8 @@ import { toast, undoable } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import { scopeChoice } from './scope';
 import { PROSE } from '../../ui/textinput';
+import { REMINDER_CHOICES } from '../../platform/reminders';
+import { ensureNotifications } from '../../app/services';
 import { StylePicker } from '../../ui/ColorPicker';
 import type { EventStyle } from '../../model/colors';
 
@@ -66,6 +68,9 @@ export function EventForm(p: Props) {
       categoryId,
       reminders: [...reminders].sort((a, b) => a - b),
     };
+    // primo impegno con un promemoria: è la prima funzione che ha bisogno delle notifiche
+    if (data.reminders.length && !settings.peek().notifAsked)
+      void ensureNotifications({ remindersEnabled: true });
     if (!existing) {
       await createEvent({ ...data, ...(rule ? { rule } : {}), ...(style ? { style } : {}) });
       selected.value = date;
@@ -297,12 +302,14 @@ export function EventForm(p: Props) {
         )}
         <fieldset class="plain">
           <legend class="label">{t.event.reminders}</legend>
-          {[10, 60, 1440].map((m) => (
-            <label key={m} class="check">
-              <input type="checkbox" checked={reminders.includes(m)} onChange={() => toggleRem(m)} />
-              <span>{t.event.reminderOptions[m]}</span>
-            </label>
-          ))}
+          {[...new Set([...REMINDER_CHOICES, ...reminders])]
+            .sort((a, b) => a - b)
+            .map((m) => (
+              <label key={m} class="check">
+                <input type="checkbox" checked={reminders.includes(m)} onChange={() => toggleRem(m)} />
+                <span>{t.event.reminderOptions[m] ?? t.event.reminderCustom(m)}</span>
+              </label>
+            ))}
         </fieldset>
         <label class="field">
           <span>{t.event.note}</span>

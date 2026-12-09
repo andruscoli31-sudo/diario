@@ -46,14 +46,7 @@ export interface DiarioDB extends DBSchema {
 }
 
 export type StoreName =
-  | 'days'
-  | 'events'
-  | 'photos'
-  | 'categories'
-  | 'places'
-  | 'countdowns'
-  | 'counters'
-  | 'calendars';
+  'days' | 'events' | 'photos' | 'categories' | 'places' | 'countdowns' | 'counters' | 'calendars';
 export const RECORD_STORES: StoreName[] = [
   'days',
   'events',

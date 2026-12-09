@@ -84,9 +84,7 @@ export function validateCalendar(c: ExtCalendar): string | null {
   if (src.kind === 'url' && (typeof src.url !== 'string' || !/^https?:\/\//.test(src.url)))
     return 'indirizzo non valido';
   for (const e of c.events) {
-    const ok = e.allDay
-      ? isValidISODate(e.start) && isValidISODate(e.end)
-      : isNum(e.start) && isNum(e.end);
+    const ok = e.allDay ? isValidISODate(e.start) && isValidISODate(e.end) : isNum(e.start) && isNum(e.end);
     if (!ok || !isStr(e.key)) return 'evento del calendario non valido';
   }
   return null;

@@ -55,7 +55,9 @@ function when(ms: number | undefined): string {
   const t = tr();
   if (!ms) return t.extcal.never;
   const local = fromInstant(ms);
-  return t.extcal.lastSync(`${fmtDate(local.slice(0, 10), { day: 'numeric', month: 'short' })} ${local.slice(11)}`);
+  return t.extcal.lastSync(
+    `${fmtDate(local.slice(0, 10), { day: 'numeric', month: 'short' })} ${local.slice(11)}`,
+  );
 }
 
 /* ================= Strumento «Calendari esterni» ================= */
@@ -69,7 +71,12 @@ export function ExtCalendarsTool() {
       {list.map((c) => (
         <CalendarCard key={c.id} c={c} />
       ))}
-      <button type="button" class="btn btn-primary" data-testid="extcal-import" onClick={() => void importIcsFromPicker()}>
+      <button
+        type="button"
+        class="btn btn-primary"
+        data-testid="extcal-import"
+        onClick={() => void importIcsFromPicker()}
+      >
         <Icon name="upload" size={18} />
         {t.extcal.importFile}
       </button>
@@ -134,7 +141,11 @@ function SubscribeForm() {
       </label>
       <label class="field">
         <span>{t.extcal.refresh}</span>
-        <select class="input" value={hours} onChange={(e) => setHours(Number((e.target as HTMLSelectElement).value))}>
+        <select
+          class="input"
+          value={hours}
+          onChange={(e) => setHours(Number((e.target as HTMLSelectElement).value))}
+        >
           {REFRESH.map((h) => (
             <option key={h} value={h}>
               {t.extcal.refreshOptions[h]}
@@ -166,7 +177,13 @@ function CalendarCard({ c }: { c: ExtCalendar }) {
     const before = c.lastSync;
     try {
       const next = await refreshCalendar(c.id);
-      if (next) toast(next.updatedAt > (before ?? 0) && next.events !== c.events ? t.extcal.updated(c.name) : t.extcal.unchanged(c.name), 'ok');
+      if (next)
+        toast(
+          next.updatedAt > (before ?? 0) && next.events !== c.events
+            ? t.extcal.updated(c.name)
+            : t.extcal.unchanged(c.name),
+          'ok',
+        );
     } catch (e) {
       toast(errorText(e), 'error', 6000);
     } finally {
@@ -215,8 +232,10 @@ function CalendarCard({ c }: { c: ExtCalendar }) {
         </label>
       </div>
       <p class="hint">
-        {isUrl ? (c.source as { url: string }).url : t.extcal.fromFile((c.source as { fileName: string }).fileName)} ·{' '}
-        {t.extcal.events(c.events.length)} · {when(c.lastSync)}
+        {isUrl
+          ? (c.source as { url: string }).url
+          : t.extcal.fromFile((c.source as { fileName: string }).fileName)}{' '}
+        · {t.extcal.events(c.events.length)} · {when(c.lastSync)}
       </p>
       {c.lastError && (
         <p class="error" role="alert">
@@ -259,7 +278,9 @@ function CalendarCard({ c }: { c: ExtCalendar }) {
           <select
             class="input"
             value={(c.source as { refreshHours: number }).refreshHours}
-            onChange={(e) => void updateCalendar(c.id, { refreshHours: Number((e.target as HTMLSelectElement).value) })}
+            onChange={(e) =>
+              void updateCalendar(c.id, { refreshHours: Number((e.target as HTMLSelectElement).value) })
+            }
           >
             {REFRESH.map((h) => (
               <option key={h} value={h}>
@@ -312,7 +333,9 @@ export function ExtEventView({ calendarId, eventKey, date }: Extract<L, { type: 
   }
   const range = e.allDay
     ? `${fmtDate(e.start, { weekday: 'long', day: 'numeric', month: 'long' })}${
-        addDays(e.start, 1) < e.end ? ` – ${fmtDate(addDays(e.end, -1), { day: 'numeric', month: 'long' })}` : ''
+        addDays(e.start, 1) < e.end
+          ? ` – ${fmtDate(addDays(e.end, -1), { day: 'numeric', month: 'long' })}`
+          : ''
       } · ${t.extcal.allDay}`
     : (() => {
         const s = fromInstant(e.start);
@@ -349,7 +372,11 @@ export function ExtEventView({ calendarId, eventKey, date }: Extract<L, { type: 
             <Icon name="eye" size={18} />
             {t.extcal.hide}
           </button>
-          <button type="button" class="btn btn-ghost" onClick={() => openLayer({ type: 'tool', name: 'calendars' })}>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onClick={() => openLayer({ type: 'tool', name: 'calendars' })}
+          >
             <Icon name="calendar" size={18} />
             {t.extcal.manage}
           </button>

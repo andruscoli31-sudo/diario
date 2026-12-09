@@ -44,9 +44,15 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const data = e.notification.data || null;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ('focus' in c) return c.focus();
+      for (const c of list)
+        if ('focus' in c) {
+          if (data && data.date)
+            c.postMessage({ type: 'notification-tap', date: data.date, kind: data.kind });
+          return c.focus();
+        }
       return self.clients.openWindow('./');
     }),
   );

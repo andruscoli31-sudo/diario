@@ -67,3 +67,22 @@
 .sec-row.dragging .sec-handle {
   cursor: grabbing;
 }
+
+/* Notifiche (seconda mandata, punto 5): le opzioni di un tipo stanno sotto il suo interruttore */
+.indent,
+fieldset.plain.indent {
+  margin-inline-start: 2.25rem;
+}
+.notif-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.reminder-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  column-gap: 0.75rem;
+}
+.reminder-choices > legend {
+  grid-column: 1 / -1;
+}

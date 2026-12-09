@@ -20,6 +20,11 @@ export function defaultSettings(now = Date.now()): Settings {
     remindersEnabled: false,
     memoriesNotification: false,
     memoriesNotificationTime: '20:00',
+    writeReminder: false,
+    writeReminderTime: '21:30',
+    writeReminderDays: [0, 1, 2, 3, 4, 5, 6],
+    counterReminder: false,
+    counterReminderTime: '22:00',
     lock: { enabled: false, autoLockMinutes: 5, biometric: false },
     secureScreen: true,
     backup: { enabled: false, everyDays: 7 },
@@ -47,9 +52,19 @@ export function withDefaults(s: Partial<Settings> | null | undefined, now = Date
           ...new Set(s.customColors.map((c) => (typeof c === 'string' ? parseHex(c) : null)).filter(Boolean)),
         ].slice(-24) as string[])
       : d.customColors,
+    writeReminderTime: validTime(s.writeReminderTime) ?? d.writeReminderTime,
+    counterReminderTime: validTime(s.counterReminderTime) ?? d.counterReminderTime,
+    memoriesNotificationTime: validTime(s.memoriesNotificationTime) ?? d.memoriesNotificationTime,
+    writeReminderDays: Array.isArray(s.writeReminderDays)
+      ? [...new Set(s.writeReminderDays.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort()
+      : d.writeReminderDays,
     id: 'settings',
     schema: SCHEMA_VERSION,
   };
+}
+
+function validTime(v: unknown): string | null {
+  return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
 }
 
 export const PHOTO_QUALITY: Record<Settings['photoQuality'], { maxSide: number; quality: number }> = {

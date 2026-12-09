@@ -194,6 +194,15 @@ export interface Settings {
   remindersEnabled: boolean;
   memoriesNotification: boolean;
   memoriesNotificationTime: string; // "HH:mm"
+  /** Promemoria per scrivere: ora e giorni della settimana (lunedì = 0). */
+  writeReminder: boolean;
+  writeReminderTime: string;
+  writeReminderDays: number[];
+  /** Avviso a fine giornata se i contatori non sono stati segnati. */
+  counterReminder: boolean;
+  counterReminderTime: string;
+  /** Il permesso per le notifiche è già stato chiesto una volta (si chiede alla prima funzione che serve). */
+  notifAsked?: boolean;
   lock: {
     enabled: boolean;
     autoLockMinutes: number;

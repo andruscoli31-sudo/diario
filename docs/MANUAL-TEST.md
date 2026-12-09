@@ -29,6 +29,10 @@ In alternativa, copia l'APK sul telefono e aprilo.
 6. [ ] **Cambio di fuso.** In Impostazioni › Data e ora, scegli un fuso con un'ora di differenza. Un promemoria impostato per le 10:00 deve arrivare alle 10:00 dell'ora nuova.
 7. [ ] Nega gli allarmi precisi (Impostazioni dell'app › Sveglie e promemoria). Il diario mostra l'avviso con il pulsante per correggerlo. I promemoria arrivano comunque, magari con qualche minuto di ritardo.
 8. [ ] Blocca le notifiche dalle impostazioni di sistema. Il diario mostra l'avviso «Notifiche bloccate» con il pulsante che apre le impostazioni giuste.
+9. [ ] **Seconda mandata, tipi separati.** Impostazioni dell'app › Notifiche: ci sono quattro canali, «Impegni», «Scrivere», «Oggi nel tempo» e «Contatori». Spegnere un canale non tocca gli altri.
+10. [ ] Promemoria per scrivere: impostalo fra 3 minuti, solo per oggi. Arriva con l'app chiusa, e il tocco apre l'editor del giorno. Poi scrivi una riga: quello di domani c'è ancora, quello di oggi (se non è ancora arrivato) sparisce.
+11. [ ] Avviso dei contatori: impostalo fra 3 minuti, senza segnare nulla. Arriva, e il tocco apre Oggi. Segna un contatore e reimposta l'ora: oggi non arriva più.
+12. [ ] Il permesso si chiede una volta sola, alla prima funzione accesa (o al primo impegno con promemoria), non all'avvio.
 
 ## 3. Telefoni Xiaomi (MIUI e HyperOS)
 

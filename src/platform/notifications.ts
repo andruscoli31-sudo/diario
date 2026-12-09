@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { isNative, DiarioNative } from './native';
-import type { PlannedNotification } from './reminders';
+import { NOTIFICATION_KINDS, type NotificationKind, type PlannedNotification } from './reminders';
 
 /**
  * Notifiche: implementazione nativa (programmate dal sistema, funzionano ad app chiusa)
@@ -49,7 +49,7 @@ class WebNotifier implements Notifier {
       // finestra di 2 minuti: se la pagina era sospesa più a lungo, il promemoria è considerato perso
       if (n.at <= now && now - n.at < 120_000 && !this.fired.has(n.id)) {
         this.fired.add(n.id);
-        void show(n.title, n.body, n.id);
+        void show(n.title, n.body, n.id, { date: n.date, kind: n.kind });
       }
     }
   }
@@ -60,7 +60,12 @@ class WebNotifier implements Notifier {
   async openNotificationSettings() {}
 }
 
-async function show(title: string, body: string, tag: number) {
+async function show(
+  title: string,
+  body: string,
+  tag: number,
+  data: { date: string; kind: NotificationKind },
+) {
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg)
@@ -69,8 +74,15 @@ async function show(title: string, body: string, tag: number) {
         tag: String(tag),
         icon: './icons/icon-192.png',
         badge: './icons/badge-96.png',
+        data,
       });
-    else new Notification(title, { body, tag: String(tag) });
+    else {
+      const n = new Notification(title, { body, tag: String(tag), data });
+      n.onclick = () => {
+        window.focus();
+        tapHandler?.(data.date, data.kind);
+      };
+    }
   } catch {
     /* notifiche non disponibili */
   }
@@ -78,12 +90,18 @@ async function show(title: string, body: string, tag: number) {
 
 /* ---------------- Android ---------------- */
 
-const CHANNEL = 'promemoria';
+/** Un canale per tipo: ognuno si regola (o si spegne) da solo nelle impostazioni di Android. */
+export const CHANNELS: Record<NotificationKind, string> = {
+  reminder: 'promemoria', // id della prima mandata: chi l'aveva già regolato non perde le scelte
+  writing: 'scrivere',
+  memories: 'ricordi',
+  counters: 'contatori',
+};
 
 class NativeNotifier implements Notifier {
   readonly native = true;
   private ln = import('@capacitor/local-notifications').then((m) => m.LocalNotifications);
-  private channelReady = false;
+  private channelLocale = '';
 
   async permission(): Promise<Permission> {
     const s = await (await this.ln).checkPermissions();
@@ -95,15 +113,17 @@ class NativeNotifier implements Notifier {
   }
   async replaceAll(list: PlannedNotification[]) {
     const ln = await this.ln;
-    if (!this.channelReady) {
-      await ln.createChannel({
-        id: CHANNEL,
-        name: t().notif.channelName,
-        description: t().notif.channelDescription,
-        importance: 4,
-        visibility: 0,
-      });
-      this.channelReady = true;
+    if (this.channelLocale !== t().notif.channels.reminder.name) {
+      // ricreare un canale esistente aggiorna solo nome e descrizione (lingua), non le scelte dell'utente
+      for (const k of NOTIFICATION_KINDS)
+        await ln.createChannel({
+          id: CHANNELS[k],
+          name: t().notif.channels[k].name,
+          description: t().notif.channels[k].description,
+          importance: k === 'reminder' ? 4 : 3,
+          visibility: 0,
+        });
+      this.channelLocale = t().notif.channels.reminder.name;
     }
     const pending = await ln.getPending();
     const keep = new Set(list.map((n) => n.id));
@@ -116,7 +136,7 @@ class NativeNotifier implements Notifier {
         id: n.id,
         title: n.title,
         body: n.body,
-        channelId: CHANNEL,
+        channelId: CHANNELS[n.kind],
         smallIcon: 'ic_stat_diario',
         schedule: { at: new Date(n.at), allowWhileIdle: true },
         extra: { date: n.date, eventId: n.eventId ?? null, kind: n.kind, local: n.local },
@@ -148,12 +168,23 @@ export function notifier(): Notifier {
   return (instance ??= isNative() ? new NativeNotifier() : new WebNotifier());
 }
 
-/** Al tocco di una notifica: apre il giorno. */
-export async function onNotificationTap(fn: (date: string) => void) {
-  if (!isNative()) return;
+type TapHandler = (date: string, kind: NotificationKind) => void;
+let tapHandler: TapHandler | null = null;
+
+/** Al tocco di una notifica: apre il giorno, nel posto giusto per il tipo. */
+export async function onNotificationTap(fn: TapHandler) {
+  tapHandler = fn;
+  if (!isNative()) {
+    // web: il service worker passa il tocco alla pagina
+    navigator.serviceWorker?.addEventListener('message', (e: MessageEvent) => {
+      const d = e.data as { type?: string; date?: string; kind?: NotificationKind } | null;
+      if (d?.type === 'notification-tap' && d.date) fn(d.date, d.kind ?? 'reminder');
+    });
+    return;
+  }
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   await LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
-    const d = (a.notification.extra as { date?: string } | undefined)?.date;
-    if (d) fn(d);
+    const x = a.notification.extra as { date?: string; kind?: NotificationKind } | undefined;
+    if (x?.date) fn(x.date, x.kind ?? 'reminder');
   });
 }

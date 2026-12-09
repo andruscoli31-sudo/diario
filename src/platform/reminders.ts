@@ -19,8 +19,15 @@ export interface PlannedNotification {
   body: string;
   eventId?: string;
   date: ISODate;
-  kind: 'reminder' | 'memories';
+  kind: NotificationKind;
 }
+
+/** Un tipo per canale Android, ognuno con il suo interruttore (punto 5). */
+export type NotificationKind = 'reminder' | 'writing' | 'memories' | 'counters';
+export const NOTIFICATION_KINDS: NotificationKind[] = ['reminder', 'writing', 'memories', 'counters'];
+
+/** Preavvisi proposti per gli impegni, in minuti (punto 5: preavviso configurabile). */
+export const REMINDER_CHOICES = [0, 5, 10, 30, 60, 120, 1440];
 
 export const HORIZON_DAYS = 60;
 /** Android limita il numero di allarmi per app: teniamo un margine. */
@@ -93,6 +100,82 @@ export function planMemories(
       body: texts.body(n),
       date: day,
       kind: 'memories',
+    });
+  }
+  return out;
+}
+
+function atLocal(day: ISODate, time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return toInstant(`${day}T${String(h ?? 0).padStart(2, '0')}:${String(m ?? 0).padStart(2, '0')}`);
+}
+
+/** Giorno della settimana con lunedì = 0 (come il resto dell'app). */
+export function weekdayMon0(day: ISODate): number {
+  const [y, mo, d] = day.split('-').map(Number);
+  return (new Date(Date.UTC(y!, mo! - 1, d!)).getUTCDay() + 6) % 7;
+}
+
+/**
+ * Promemoria per scrivere (punto 5): all'ora scelta, nei giorni della settimana scelti.
+ * Se oggi è già stato scritto qualcosa, quello di oggi salta. Gli id dipendono solo dal giorno.
+ */
+export function planWriting(
+  now: number,
+  time: string,
+  weekdays: number[],
+  wroteToday: boolean,
+  texts: { title: string; body: string },
+  horizonDays = 14,
+): PlannedNotification[] {
+  const out: PlannedNotification[] = [];
+  const from = todayISO(new Date(now));
+  const days = new Set(weekdays);
+  for (let i = 0; i <= horizonDays; i++) {
+    const day = addDays(from, i);
+    if (!days.has(weekdayMon0(day))) continue;
+    if (i === 0 && wroteToday) continue;
+    const at = atLocal(day, time);
+    if (at <= now) continue;
+    out.push({
+      id: stableId('write|' + day),
+      at,
+      local: fromInstant(at),
+      title: texts.title,
+      body: texts.body,
+      date: day,
+      kind: 'writing',
+    });
+  }
+  return out;
+}
+
+/**
+ * Avviso dei contatori a fine giornata (punto 5): se oggi nessun contatore attivo è stato segnato.
+ * Per i giorni futuri l'avviso è programmato e si toglie appena si segna qualcosa (ricalcolo).
+ */
+export function planCounters(
+  now: number,
+  time: string,
+  updatedToday: boolean,
+  texts: { title: string; body: string },
+  horizonDays = 14,
+): PlannedNotification[] {
+  const out: PlannedNotification[] = [];
+  const from = todayISO(new Date(now));
+  for (let i = 0; i <= horizonDays; i++) {
+    const day = addDays(from, i);
+    if (i === 0 && updatedToday) continue;
+    const at = atLocal(day, time);
+    if (at <= now) continue;
+    out.push({
+      id: stableId('cnt|' + day),
+      at,
+      local: fromInstant(at),
+      title: texts.title,
+      body: texts.body,
+      date: day,
+      kind: 'counters',
     });
   }
   return out;

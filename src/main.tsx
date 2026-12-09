@@ -108,6 +108,13 @@ async function boot() {
   installReminderWatchers();
   installAutoBackup();
   installAutoLock();
+  installCalendarRefresh();
+  void onNotificationTap((date, kind) => {
+    selected.value = date;
+    if (kind === 'reminder') goTab('schedule');
+    else if (kind === 'writing') openLayer({ type: 'editor', date, focus: 'note' });
+    else goTab('today');
+  });
   if (isNative()) await bootNative();
   else {
     registerSW();
@@ -126,7 +133,6 @@ async function boot() {
 
 async function bootNative() {
   installWidgetUpdater();
-  installCalendarRefresh();
   void DiarioNative.setSecure({ enabled: settings.peek().secureScreen }).catch(() => {});
   const { App: CapApp } = await import('@capacitor/app');
   void CapApp.addListener('backButton', () => {
@@ -155,10 +161,6 @@ async function bootNative() {
     .then(handle)
     .catch(() => {});
   void DiarioNative.addListener('launch', handle).catch(() => {});
-  void onNotificationTap((date) => {
-    selected.value = date;
-    goTab('schedule');
-  });
   const { SplashScreen } = await import('@capacitor/splash-screen');
   void SplashScreen.hide();
 }

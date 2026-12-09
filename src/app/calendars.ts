@@ -30,12 +30,16 @@ const SUGGESTED = ['azzurro-3', 'verde-3', 'arancio-3', 'viola-3', 'rosa-3', 'ac
 
 function nextColor(): string {
   const used = new Set(extCalendars.peek().map((c) => c.color));
-  return SUGGESTED.find((c) => !used.has(c)) ?? PALETTE[(extCalendars.peek().length * 7) % PALETTE.length]!.token;
+  return (
+    SUGGESTED.find((c) => !used.has(c)) ?? PALETTE[(extCalendars.peek().length * 7) % PALETTE.length]!.token
+  );
 }
 
 async function save(c: ExtCalendar) {
   const list = extCalendars.peek();
-  extCalendars.value = list.some((x) => x.id === c.id) ? list.map((x) => (x.id === c.id ? c : x)) : [...list, c];
+  extCalendars.value = list.some((x) => x.id === c.id)
+    ? list.map((x) => (x.id === c.id ? c : x))
+    : [...list, c];
   eventsRev.value++;
   await repo.put('calendars', c);
 }
@@ -177,12 +181,16 @@ export async function reimportCalendarFile(id: string, text: string, fileName: s
   return { calendar: next, result: r };
 }
 
-export async function updateCalendar(id: string, patch: Partial<Pick<ExtCalendar, 'name' | 'color' | 'visible'>> & { refreshHours?: number }) {
+export async function updateCalendar(
+  id: string,
+  patch: Partial<Pick<ExtCalendar, 'name' | 'color' | 'visible'>> & { refreshHours?: number },
+) {
   const c = extCalendars.peek().find((x) => x.id === id);
   if (!c) return;
   const { refreshHours, ...rest } = patch;
   const next: ExtCalendar = { ...c, ...rest, updatedAt: Date.now() };
-  if (refreshHours !== undefined && next.source.kind === 'url') next.source = { ...next.source, refreshHours };
+  if (refreshHours !== undefined && next.source.kind === 'url')
+    next.source = { ...next.source, refreshHours };
   await save(next);
 }
 

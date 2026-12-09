@@ -47,7 +47,7 @@ export function counterMark(token: string): string {
   return hex;
 }
 
-function CounterIcon({ c, size = 18 }: { c: Counter; size?: number }) {
+export function CounterIcon({ c, size = 18 }: { c: Counter; size?: number }) {
   const bg = resolveColor(c.color);
   return (
     <span class="ct-icon" style={{ background: bg, color: textOn(bg) }} aria-hidden="true">

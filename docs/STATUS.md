@@ -19,6 +19,7 @@ Legenda:
 | 8   | Ordine delle sezioni                          | P1       | ✅ maniglie e frecce, sezioni nascondibili senza perdere dati; vale per Oggi ed editor; nelle impostazioni e nel backup                                                                                                                                                                        |
 | 3   | Calendari esterni (ICS e sottoscrizioni)      | P1       | ✅ file e indirizzi webcal/https, RRULE, fusi e ora legale, sola lettura con marcatore, nascondi/rimuovi; rete solo con sottoscrizione · 🟡 sul web serve un server che permetta CORS                                                                                                          |
 | 5   | Notifiche                                     | P1       | ✅ quattro tipi con interruttore, canale Android e testo propri; preavvisi da 0 a 1 giorno; scrivere con ora e giorni; contatori a fine giornata; permesso alla prima funzione; ricalcolo a riavvio e cambio di fuso · 🟡 consegna ad app chiusa da provare sul telefono (`MANUAL-TEST.md` §2) |
+| 4   | Ricordi dinamici                              | P1       | ✅ otto fonti, cinque criteri di scelta con varietà, filtri per tipo, ricordi fissati, aperti con un tocco; scelta rinnovata a ogni apertura · le canzoni entrano con il punto 7                                                                                                               |
 
 ## Fasi
 

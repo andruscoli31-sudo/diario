@@ -1,4 +1,4 @@
-import { addDays, dateOf, fromInstant, timeOf, toInstant, todayISO } from '../model/dates';
+import { addDays, dateOf, weekdayMon0, fromInstant, timeOf, toInstant, todayISO } from '../model/dates';
 import type { EventIndex } from '../model/recurrence';
 import type { ISODate } from '../model/types';
 
@@ -110,12 +110,6 @@ function atLocal(day: ISODate, time: string): number {
   return toInstant(`${day}T${String(h ?? 0).padStart(2, '0')}:${String(m ?? 0).padStart(2, '0')}`);
 }
 
-/** Giorno della settimana con lunedì = 0 (come il resto dell'app). */
-export function weekdayMon0(day: ISODate): number {
-  const [y, mo, d] = day.split('-').map(Number);
-  return (new Date(Date.UTC(y!, mo! - 1, d!)).getUTCDay() + 6) % 7;
-}
-
 /**
  * Promemoria per scrivere (punto 5): all'ora scelta, nei giorni della settimana scelti.
  * Se oggi è già stato scritto qualcosa, quello di oggi salta. Gli id dipendono solo dal giorno.
@@ -180,3 +174,5 @@ export function planCounters(
   }
   return out;
 }
+
+export { weekdayMon0 };

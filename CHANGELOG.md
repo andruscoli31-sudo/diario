@@ -26,6 +26,11 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Ricordi dinamici in Oggi** (al posto di «Oggi nel tempo»).
+  - Fonti: foto, frasi delle note, impegni, umore, meteo, valori dei contatori, giornate in cui hai scritto di più (e canzoni, con il punto 7).
+  - Date: questa data negli anni passati, un anno fa, un mese fa, questa settimana dell'anno scorso, più un ricordo a caso che non ripete quelli visti di recente né il tipo già più presente.
+  - Si rinnovano a ogni apertura dell'app e con «Altri ricordi». Un tocco apre il giorno.
+  - Filtri per tipo e ricordi fissati, che restano in testa finché il contenuto esiste.
 - **Notifiche, quattro tipi separati.**
   - Promemoria degli impegni con più preavvisi: all'inizio, 5, 10, 30 minuti, 1 o 2 ore, il giorno prima.
   - Promemoria per scrivere, con ora e giorni della settimana. Se quel giorno hai già scritto, salta.

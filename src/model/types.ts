@@ -201,6 +201,9 @@ export interface Settings {
   /** Avviso a fine giornata se i contatori non sono stati segnati. */
   counterReminder: boolean;
   counterReminderTime: string;
+  /** Ricordi (punto 4): tipi mostrati (vuoto = tutti) e ricordi fissati (chiavi `tipo|data|rif`). */
+  memoryKinds: import('./memories').MemoryKind[];
+  pinnedMemories: string[];
   /** Il permesso per le notifiche è già stato chiesto una volta (si chiede alla prima funzione che serve). */
   notifAsked?: boolean;
   lock: {

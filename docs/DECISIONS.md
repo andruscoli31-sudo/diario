@@ -259,3 +259,19 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 - **Alternative scartate.**
   - Notifiche ripetute di Android (`schedule.every` / `on`): non si può saltare il giorno in cui hai già scritto, e al cambio di fuso non si ricalcolano dall'ora locale.
   - Un solo canale con categorie: l'utente non potrebbe spegnere un tipo dalle impostazioni di sistema.
+
+### D38. Ricordi dinamici: una scelta pura e testata, una carta per data
+
+- **Scelta.**
+  - `pickMemories(oggi, fonti, opzioni)` è una funzione pura: le fonti arrivano come funzioni di lettura, il caso come parametro. I test controllano ogni criterio con un generatore deterministico.
+  - Ordine: fissati, poi stessa data negli anni passati (l'anno scorso con l'etichetta «Un anno fa»; se quel giorno è vuoto, il più vicino entro 3 giorni), poi un mese fa, poi un giorno della stessa settimana dell'anno scorso, infine uno a caso più vecchio di 30 giorni. Al massimo 8 carte, una per data: meglio date diverse che quattro carte dello stesso giorno.
+  - Varietà: per ogni data si sceglie il tipo meno usato finora (a parità: foto, frase, canzone, impegno, giornata piena, umore, contatore, meteo). Il ricordo a caso evita le ultime 20 date mostrate (salvate in `localStorage`, perché sono stato dell'interfaccia e non dati del diario) e, se può, il tipo già più presente.
+  - «Giornate in cui hai scritto di più»: il 10% dei giorni con più parole, con almeno 150 parole, così un diario piccolo non chiama «piena» una giornata di tre righe.
+  - Frasi: da 25 a 220 caratteri, senza formattazione. A ogni apertura può uscirne un'altra.
+  - Ricordi fissati: chiave `tipo|data|riferimento` (foto, frase, impegno, contatore) nelle impostazioni, massimo 50. Se il contenuto sparisce, sparisce anche la carta, senza errori.
+  - I filtri (tipi mostrati) stanno nelle impostazioni; nessun filtro vuol dire tutti i tipi.
+  - Si ricalcola all'apertura di Oggi, al ritorno in primo piano, con «Altri ricordi» e quando cambiano i dati, non a ogni tasto.
+- **Alternative scartate.**
+  - Più carte per la stessa data: la fila diventava lunga e ripetitiva.
+  - Un generatore casuale con seme giornaliero: la richiesta vuole ricordi aggiornati a ogni apertura.
+  - Un elenco dei ricordi già visti nel database: sarebbe finito nei backup per niente.

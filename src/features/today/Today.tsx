@@ -1,12 +1,11 @@
 import { useComputed } from '@preact/signals';
-import { useMemo, useRef, useState } from 'preact/hooks';
-import { fmtDate, fmtMedium, useT } from '../../i18n';
+import { useRef, useState } from 'preact/hooks';
+import { fmtDate, useT } from '../../i18n';
 import { addDays, dateOf, daysBetween, minutesOf, hhmm, parseISODate } from '../../model/dates';
 import { excerpt, hashtagsIn } from '../../model/text';
 import { openLayer, goTab } from '../../app/nav';
 import {
   categoryById,
-  contentDates,
   countdowns,
   daySignal,
   occurrencesOn,
@@ -21,10 +20,11 @@ import { pickFiles } from '../../platform/files';
 import { isNative } from '../../platform/native';
 import { BlobImage, MoodChip, WeatherChip, eventSwatch } from '../../ui/components';
 import { Icon } from '../../ui/icons';
-import { CounterRow, CounterValues } from '../counters/Counters';
+import { CounterRow } from '../counters/Counters';
 import { visibleSections } from '../../model/sections';
 import { openOccurrence } from '../events/open';
 import type { NoteKind } from '../../model/types';
+import { MemoriesSection } from '../memories/Memories';
 import './today.css';
 
 export function TodayPage() {
@@ -54,7 +54,7 @@ export function TodayPage() {
       <TearSheet date={date} />
       <DayBlocks date={date} />
       <Agenda date={date} />
-      <ThroughTime date={date} />
+      <MemoriesSection date={date} />
     </div>
   );
 }
@@ -358,74 +358,5 @@ function DayPhotos({ date }: { date: string }) {
         )}
       </div>
     </section>
-  );
-}
-
-/* ---------------- Oggi nel tempo (F3) ---------------- */
-
-function ThroughTime({ date }: { date: string }) {
-  const t = useT();
-  const md = date.slice(5);
-  const y = Number(date.slice(0, 4));
-  const all = contentDates.value;
-  const dates = useMemo(
-    () =>
-      [...all]
-        .filter((d) => d.slice(5) === md && Number(d.slice(0, 4)) < y)
-        .sort()
-        .reverse(),
-    [all, md, y],
-  );
-  const ref = useRef<HTMLDivElement>(null);
-  const onKey = (e: KeyboardEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      el.scrollBy({ left: el.clientWidth * 0.8, behavior: 'smooth' });
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      el.scrollBy({ left: -el.clientWidth * 0.8, behavior: 'smooth' });
-    }
-  };
-  return (
-    <section class="today-section" aria-labelledby="ttime-h">
-      <h2 id="ttime-h" class="section-title">
-        {t.today.throughTime}
-      </h2>
-      {!dates.length ? (
-        <p class="empty">{t.today.throughTimeEmpty}</p>
-      ) : (
-        <div
-          ref={ref}
-          class="carousel memories"
-          tabIndex={0}
-          role="region"
-          aria-label={t.today.throughTime}
-          onKeyDown={onKey}
-        >
-          {dates.map((d) => (
-            <MemoryCard key={d} date={d} yearsAgo={y - Number(d.slice(0, 4))} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function MemoryCard({ date, yearsAgo }: { date: string; yearsAgo: number }) {
-  const t = useT();
-  const b = daySignal(date).value;
-  const photos = photosSignal(date).value;
-  const text = b?.notes.find((n) => n.text.trim())?.text ?? '';
-  return (
-    <button type="button" class="memory-card" onClick={() => openLayer({ type: 'editor', date })}>
-      {photos[0] && <BlobImage blobKey={photos[0].thumbKey} alt="" class="memory-img" />}
-      <span class="memory-when">
-        <b>{t.today.yearsAgo(yearsAgo)}</b> · {fmtMedium(date)}
-      </span>
-      <span class="memory-text">{text ? excerpt(text, 160) : t.today.onlyMood}</span>
-      <CounterValues date={date} />
-    </button>
   );
 }

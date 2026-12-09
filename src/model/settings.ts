@@ -1,6 +1,7 @@
 import { SCHEMA_VERSION, type Settings } from './types';
 import { parseHex } from './colors';
 import { DEFAULT_ORDER, normalizePrefs } from './sections';
+import { MEMORY_KINDS } from './memories';
 
 export function defaultSettings(now = Date.now()): Settings {
   return {
@@ -25,6 +26,8 @@ export function defaultSettings(now = Date.now()): Settings {
     writeReminderDays: [0, 1, 2, 3, 4, 5, 6],
     counterReminder: false,
     counterReminderTime: '22:00',
+    memoryKinds: [],
+    pinnedMemories: [],
     lock: { enabled: false, autoLockMinutes: 5, biometric: false },
     secureScreen: true,
     backup: { enabled: false, everyDays: 7 },
@@ -58,6 +61,14 @@ export function withDefaults(s: Partial<Settings> | null | undefined, now = Date
     writeReminderDays: Array.isArray(s.writeReminderDays)
       ? [...new Set(s.writeReminderDays.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort()
       : d.writeReminderDays,
+    memoryKinds: Array.isArray(s.memoryKinds) ? s.memoryKinds.filter((k) => MEMORY_KINDS.includes(k)) : [],
+    pinnedMemories: Array.isArray(s.pinnedMemories)
+      ? [
+          ...new Set(
+            s.pinnedMemories.filter((k) => typeof k === 'string' && /^[a-z]+\|\d{4}-\d{2}-\d{2}\|/.test(k)),
+          ),
+        ].slice(0, 50)
+      : [],
     id: 'settings',
     schema: SCHEMA_VERSION,
   };

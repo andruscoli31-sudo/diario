@@ -8,6 +8,7 @@ import { toast } from '../../ui/feedback';
 import { Icon } from '../../ui/icons';
 import { MOOD_COLORS } from '../../ui/tokens';
 import { derived } from './data';
+import { moodSwatch } from '../../ui/components';
 
 interface Slide {
   key: string;
@@ -96,7 +97,7 @@ export function YearReport({ year }: { year: number }) {
           {sl.key === 'mood' && (
             <div class="mood-strip" aria-hidden="true">
               {moodCounts.map((n, j) => (
-                <i key={j} style={{ flex: Math.max(n, 0.0001), background: `var(--mood-${j + 1})` }} />
+                <i key={j} style={{ flex: Math.max(n, 0.0001), ...moodSwatch(j + 1) }} />
               ))}
             </div>
           )}
@@ -166,8 +167,12 @@ async function renderSlide(s: Slide, year: number, moodCounts: number[] | null):
     let x = 96;
     moodCounts.forEach((n, i) => {
       const w = ((W - 192) * n) / total;
-      g.fillStyle = MOOD_COLORS[i]!;
+      // colori del tema in uso (nel tema scuro il nero ha l'anello chiaro)
+      g.fillStyle = v(`--mood-${i + 1}`, MOOD_COLORS[i]!);
       g.fillRect(x, y - 40, Math.max(0, w - 4), 40);
+      g.strokeStyle = v(`--mood-${i + 1}-ring`, MOOD_COLORS[i]!);
+      g.lineWidth = 2;
+      if (w > 4) g.strokeRect(x + 1, y - 39, w - 6, 38);
       x += w;
     });
     y += 60;

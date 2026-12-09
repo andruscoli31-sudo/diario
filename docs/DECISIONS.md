@@ -170,3 +170,10 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
 
 - **Scelta:** `loadAllData` conserva la copia in memoria dei giorni modificati durante il caricamento o con un salvataggio in attesa o in corso.
 - **Motivo:** era la causa della riscrittura del campo durante la composizione, e una perdita di dati silenziosa (B-01).
+
+### D32. Umore: nero → rosso → grigio → verde chiaro → verde, con anello e simbolo
+
+- **Scelta:** una tavolozza per tema (`MOOD_LIGHT`, `MOOD_DARK`). Per ogni livello ci sono le variabili `--mood-N`, `-tint`, `-ring` e `-on`. Ogni livello ha un simbolo (`−−`, `−`, `=`, `+`, `++`) mostrato nell'umorometro e nelle chip. Sostituisce D19.
+- **Scartata:** un solo colore per entrambi i temi. Il nero sul fondo scuro (1,3:1) sarebbe invisibile.
+- **Scartata:** un bordo chiaro su tutti i livelli. Appesantisce la mappa dell'anno.
+- **Motivo:** la richiesta dell'utente (verde = bella giornata). Rosso e verde sono la coppia peggiore per il daltonismo, quindi il significato passa anche da simbolo e testo. Il numero salvato resta lo stesso: nessuna migrazione.

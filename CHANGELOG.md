@@ -13,6 +13,15 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
   - Invio non interrompe più la parola in composizione, e l'inserimento rapido tiene l'ultima parola confermata con Invio.
   - A tastiera aperta la barra inferiore si nasconde e il campo resta visibile.
 
+### Cambiato
+
+- **Umorometro, nuovi colori.**
+  - La scala va da pessimo a ottimo: nero, rosso, grigio, verde chiaro, verde.
+  - Ogni livello ha un simbolo (−−, −, =, +, ++) oltre all'etichetta.
+  - Nel tema scuro il nero ha un anello chiaro.
+  - Gli stessi colori valgono nel calendario, nella mappa dell'anno, nelle statistiche e in «Il tuo anno».
+  - Le scelte salvate restano valide.
+
 ## [5.0.0] — 2026-12-05
 
 Prima versione della nuova app: PWA e APK Android dallo stesso codice (TypeScript, Vite, Preact, Capacitor).

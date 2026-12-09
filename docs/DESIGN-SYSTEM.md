@@ -22,17 +22,25 @@ Non ci sono colori scritti a mano nei componenti.
 - **Tinte tenui.** `--accent-soft` e `--blue-soft` sono il 10% del colore sopra la superficie.
 - **Colore dinamico.** Nell'APK con Android 12 o superiore, l'opzione «Colore dinamico» sostituisce l'accento con `system_accent1` del tema del telefono: tono 700 nel tema chiaro, 200 nel tema scuro.
 
-### Umore (1 = pessimo … 5 = ottimo)
+### Umore (1 = pessimo … 5 = ottimo) — dalla 5.1
 
-`#3F5F9E` · `#86B6D6` · `#8F887A` · `#EBA048` · `#C64B2B`
+| Livello | Etichetta | Simbolo | Chiaro                  | Scuro                                 |
+| ------- | --------- | ------- | ----------------------- | ------------------------------------- |
+| 1       | Pessimo   | `−−`    | `#1F1D24` nero          | `#0B0A0D` nero, **con anello chiaro** |
+| 2       | Giù       | `−`     | `#C0392B` rosso         | `#E5584A`                             |
+| 3       | Così così | `=`     | `#8A8478` grigio neutro | `#A39C90`                             |
+| 4       | Bene      | `+`     | `#5E9B3A` verde chiaro  | `#A6D57C`                             |
+| 5       | Ottimo    | `++`    | `#1D7A3E` verde         | `#45B86A`                             |
 
-La scala è divergente: da freddo a caldo, con un grigio caldo al centro (D19).
-È stata verificata con un validatore di palette:
+Il verde indica una bella giornata; il rosso e il nero una brutta (D32). Le regole:
 
-- separazione con visione normale ΔE ≥ 15;
-- separazione per daltonismo sulle coppie vicine.
+- **Colore pieno sulla superficie ≥ 3:1.** Dove il colore non arriva a 3:1 (il nero nel tema scuro), c'è un anello in inchiostro tenue: `--mood-N-ring`.
+- **Simbolo sopra il colore pieno ≥ 4,5:1.** Il colore del simbolo, bianco o inchiostro scuro, viene scelto in automatico: `--mood-N-on`.
+- **Numero del giorno sulla tinta del calendario ≥ 4,5:1.** La tinta è il 42% del colore mescolato alla superficie: `--mood-N-tint`.
+- **Mai il colore da solo.** Rosso e verde si confondono con il daltonismo più comune, quindi ogni livello ha sempre un simbolo e un'etichetta nell'umorometro e nelle chip, e un nome accessibile e una tabella dati nel calendario e nei grafici.
 
-L'umore non è mai affidato solo al colore: c'è sempre un'etichetta («Bene»), il numero nel lettore di schermo o la tabella dei dati.
+Tutte le regole sono verificate in `tests/unit/contrast.test.ts`.
+La scala precedente (blu → arancio, D19) è sostituita. I numeri salvati non cambiano: cambia solo il colore.
 
 ### Categorie
 

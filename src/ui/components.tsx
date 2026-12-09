@@ -6,6 +6,7 @@ import { repo } from '../app/store';
 import { WEATHER_CODES, type MoodLevel, type WeatherCode } from '../model/types';
 import { Icon, type IconName } from './icons';
 import { trapFocus } from './feedback';
+import { MOOD_SYMBOLS } from './tokens';
 
 /* ================= Strato a tutto schermo che sale dal basso ================= */
 
@@ -130,10 +131,12 @@ export function MoodMeter({
             aria-checked={on}
             tabIndex={on || (!value && l === 3) ? 0 : -1}
             class={'mood-opt' + (on ? ' on' : '')}
-            style={{ '--mc': `var(--mood-${l})` }}
+            style={moodVars(l)}
             onClick={() => onChange(on ? undefined : (l as MoodLevel))}
           >
-            <span class="mood-circle" aria-hidden="true" />
+            <span class="mood-circle" aria-hidden="true">
+              <span class="mood-sym">{MOOD_SYMBOLS[l - 1]}</span>
+            </span>
             <span class="mood-label">{t.mood.levels[l - 1]}</span>
           </button>
         );
@@ -142,11 +145,26 @@ export function MoodMeter({
   );
 }
 
+/** Variabili CSS di un livello d'umore: colore, anello (tema scuro) e testo sopra il colore. */
+export const moodVars = (l: number) => ({
+  '--mc': `var(--mood-${l})`,
+  '--mring': `var(--mood-${l}-ring)`,
+  '--mon': `var(--mood-${l}-on)`,
+});
+
+/** Quadratino o pallino d'umore: sfondo pieno con anello, visibile in entrambi i temi. */
+export const moodSwatch = (l: number) => ({
+  background: `var(--mood-${l})`,
+  boxShadow: `inset 0 0 0 1px var(--mood-${l}-ring)`,
+});
+
 export function MoodChip({ level }: { level: MoodLevel }) {
   const t = useT();
   return (
-    <span class="chip mood-chip" style={{ '--mc': `var(--mood-${level})` }}>
-      <span class="mood-dot" aria-hidden="true" />
+    <span class="chip mood-chip" style={moodVars(level)}>
+      <span class="mood-dot" aria-hidden="true">
+        <span class="mood-sym">{MOOD_SYMBOLS[level - 1]}</span>
+      </span>
       {t.mood.levels[level - 1]}
     </span>
   );

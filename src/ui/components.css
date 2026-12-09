@@ -22,17 +22,28 @@
   border-radius: 50%;
   border: 1.5px solid var(--ink-soft);
   background: color-mix(in srgb, var(--mc) 22%, var(--surface));
+  display: grid;
+  place-items: center;
+  color: var(--ink);
   transition:
     transform var(--t-fast) var(--ease),
     background var(--t-fast);
 }
 .mood-opt.on .mood-circle {
   background: var(--mc);
-  border-color: var(--ink);
+  color: var(--mon);
+  border-color: var(--mring);
   transform: scale(1.12);
   box-shadow:
     0 0 0 3px var(--surface),
-    0 0 0 5px var(--mc);
+    0 0 0 5px var(--mring);
+}
+/* Simbolo del livello: lo stato si legge anche senza colore (D32). */
+.mood-sym {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
 }
 .mood-label {
   font-size: 0.75rem;
@@ -44,11 +55,17 @@
   font-weight: 650;
 }
 .mood-chip .mood-dot {
-  width: 12px;
-  height: 12px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--mc);
-  border: 1px solid var(--ink-soft);
+  color: var(--mon);
+  border: 1px solid var(--mring);
+  display: grid;
+  place-items: center;
+}
+.mood-chip .mood-sym {
+  font-size: 0.62rem;
 }
 
 .weather-grid {

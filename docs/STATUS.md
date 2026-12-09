@@ -10,9 +10,10 @@ Legenda:
 
 ## Seconda mandata
 
-| #   | Punto                  | Priorità | Stato                                                                              |
-| --- | ---------------------- | -------- | ---------------------------------------------------------------------------------- |
-| 2   | Tastiera Gboard (B-01) | P0       | ✅ corretto, con test di regressione · 🟡 verifica su telefono da fare (`BUGS.md`) |
+| #   | Punto                    | Priorità | Stato                                                                               |
+| --- | ------------------------ | -------- | ----------------------------------------------------------------------------------- |
+| 2   | Tastiera Gboard (B-01)   | P0       | ✅ corretto, con test di regressione · 🟡 verifica su telefono da fare (`BUGS.md`)  |
+| 9   | Umorometro: nuovi colori | P1       | ✅ contrasto AA verificato nei due temi, anello per il nero nel tema scuro, simboli |
 
 ## Fasi
 

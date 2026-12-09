@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_COLORS, DARK, LIGHT, MOOD_COLORS, contrast, mix, moodTint } from '../../src/ui/tokens';
+import {
+  CATEGORY_COLORS,
+  DARK,
+  LIGHT,
+  MOOD_DARK,
+  MOOD_LIGHT,
+  MOOD_SYMBOLS,
+  contrast,
+  mix,
+  moodOn,
+  moodPalette,
+  moodRing,
+  moodTint,
+} from '../../src/ui/tokens';
 
 // H1: contrasto WCAG AA verificato sui token, non assunto.
 // Testo normale ≥ 4,5:1; componenti grafici e testo grande ≥ 3:1.
@@ -46,6 +59,46 @@ describe.each([
   });
 });
 
-it('scala umore dal freddo al caldo: cinque colori distinti', () => {
-  expect(new Set(MOOD_COLORS).size).toBe(5);
+describe.each([
+  ['chiaro', LIGHT],
+  ['scuro', DARK],
+])('umorometro, tema %s (D32)', (_name, p) => {
+  const levels = [1, 2, 3, 4, 5];
+  it('ogni livello è visibile sulla superficie: colore ≥ 3:1, oppure anello ≥ 3:1', () => {
+    for (const l of levels) {
+      const c = moodPalette(p)[l - 1]!;
+      expect(Math.max(contrast(c, p.surface), contrast(moodRing(p, l), p.surface))).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('il nero nel tema scuro ha un anello chiaro', () => {
+    if (p === DARK) expect(moodRing(p, 1)).toBe(p.inkSoft);
+  });
+  it('simbolo sopra il colore pieno ≥ 4,5:1', () => {
+    for (const l of levels)
+      expect(contrast(moodOn(p, l), moodPalette(p)[l - 1]!)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('numero del giorno sulla tinta del calendario ≥ 4,5:1', () => {
+    for (const l of levels) expect(contrast(p.ink, moodTint(p, l))).toBeGreaterThanOrEqual(4.5);
+  });
 });
+
+it('umore: nero, rosso, grigio, verde chiaro, verde; simboli distinti', () => {
+  for (const pal of [MOOD_LIGHT, MOOD_DARK]) {
+    expect(new Set(pal).size).toBe(5);
+    const [black, red, grey, lightGreen, green] = pal.map(hexToRgb);
+    expect(Math.max(...black!)).toBeLessThan(0x30); // nero
+    expect(red![0]).toBeGreaterThan(red![1] * 2); // rosso
+    expect(Math.max(...grey!) - Math.min(...grey!)).toBeLessThan(0x18); // grigio neutro
+    for (const g of [lightGreen!, green!]) expect(g[1]).toBeGreaterThan(Math.max(g[0], g[2])); // verdi
+    expect(luma(lightGreen!)).toBeGreaterThan(luma(green!) * 1.2); // «chiaro»
+  }
+  expect(new Set(MOOD_SYMBOLS).size).toBe(5);
+});
+
+function hexToRgb(h: string): [number, number, number] {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function luma([r, g, b]: [number, number, number]) {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}

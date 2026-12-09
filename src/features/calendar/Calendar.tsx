@@ -19,7 +19,7 @@ import {
   today,
 } from '../../app/store';
 import { Rich } from '../writing/Editor';
-import { MoodChip, WeatherChip } from '../../ui/components';
+import { MoodChip, WeatherChip, moodSwatch, moodVars } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import './calendar.css';
 import { SEARCH_TEXT } from '../../ui/textinput';
@@ -114,7 +114,7 @@ function Filters({ q, set }: { q: SearchQuery; set: (q: SearchQuery) => void }) 
               aria-pressed={!!q.moods?.includes(m)}
               onClick={() => set({ ...q, moods: toggle(q.moods, m) })}
             >
-              <span class="dot" style={{ background: `var(--mood-${m})` }} />
+              <span class="dot" style={moodSwatch(m)} />
               {t.mood.levels[m - 1]}
             </button>
           ))}
@@ -403,7 +403,7 @@ function MonthView() {
         <p class="hint legend">
           <span class="legend-scale" aria-hidden="true">
             {[1, 2, 3, 4, 5].map((l) => (
-              <i key={l} style={{ background: `var(--mood-${l})` }} />
+              <i key={l} style={moodSwatch(l)} />
             ))}
           </span>
           {t.calendar.legend}
@@ -451,7 +451,7 @@ function DayCell({
           (isToday ? ' today' : '') +
           (mood ? ' has-mood' : '')
         }
-        style={mood ? { '--tint': `var(--mood-${mood}-tint)`, '--mc': `var(--mood-${mood})` } : undefined}
+        style={mood ? { '--tint': `var(--mood-${mood}-tint)`, ...moodVars(mood) } : undefined}
         aria-label={t.calendar.dayLabel(fmtLong(date), extras)}
         aria-current={isToday ? 'date' : undefined}
         onClick={onPick}

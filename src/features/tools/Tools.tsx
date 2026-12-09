@@ -35,7 +35,7 @@ import {
 import { newId } from '../../model/ids';
 import { CATEGORY_COLORS } from '../../ui/tokens';
 import { BarChart, HBars, LineChart } from '../../ui/charts';
-import { BlobImage, Layer, Segmented, ToolCard } from '../../ui/components';
+import { BlobImage, Layer, Segmented, ToolCard, moodSwatch } from '../../ui/components';
 import { confirmDialog, toast, undoable } from '../../ui/feedback';
 import { Icon, type IconName } from '../../ui/icons';
 import { derived } from './data';
@@ -341,7 +341,7 @@ function Insights() {
             <i
               key={c.date}
               title={`${fmtLong(c.date)}: ${c.mood ? t.mood.levels[c.mood - 1] : t.mood.none}`}
-              style={c.mood ? { background: `var(--mood-${c.mood})` } : undefined}
+              style={c.mood ? moodSwatch(c.mood) : undefined}
             />
           ))}
         </div>
@@ -436,7 +436,7 @@ export function MoodLegend() {
     <ul class="mood-legend">
       {[1, 2, 3, 4, 5].map((l) => (
         <li key={l}>
-          <i style={{ background: `var(--mood-${l})` }} aria-hidden="true" />
+          <i style={moodSwatch(l)} aria-hidden="true" />
           {t.mood.levels[l - 1]}
         </li>
       ))}

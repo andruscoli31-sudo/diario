@@ -44,8 +44,34 @@ export const DARK: Palette = {
   shadow: '0, 0, 0',
 };
 
-/** Umore: cinque passi dal freddo al caldo (1 = pessimo … 5 = ottimo). */
-export const MOOD_COLORS = ['#3F5F9E', '#86B6D6', '#8F887A', '#EBA048', '#C64B2B'] as const;
+/**
+ * Umore (1 = pessimo … 5 = ottimo): nero, rosso, grigio neutro, verde chiaro, verde (D32).
+ * Un colore per tema: nel tema scuro il nero ha un anello chiaro (`--mood-1-ring`) per restare
+ * visibile. Il colore non è mai l'unico segnale: ogni livello ha un simbolo e un'etichetta.
+ * I numeri dell'umore salvati non cambiano: cambia solo il colore associato.
+ */
+export const MOOD_LIGHT = ['#1F1D24', '#C0392B', '#8A8478', '#5E9B3A', '#1D7A3E'] as const;
+export const MOOD_DARK = ['#0B0A0D', '#E5584A', '#A39C90', '#A6D57C', '#45B86A'] as const;
+/** Colori del tema chiaro: per le immagini esportate (sfondo chiaro). */
+export const MOOD_COLORS = MOOD_LIGHT;
+/** Simboli dei livelli, leggibili senza colore. */
+export const MOOD_SYMBOLS = ['−−', '−', '=', '+', '++'] as const;
+
+export const moodPalette = (p: Palette): readonly string[] => (p === DARK ? MOOD_DARK : MOOD_LIGHT);
+
+/** Bordo che rende visibile il pallino quando il colore si confonde con la superficie (< 3:1). */
+export function moodRing(p: Palette, level: number): string {
+  const c = moodPalette(p)[level - 1]!;
+  return contrast(c, p.surface) < 3 ? p.inkSoft : c;
+}
+
+/** Testo sopra il colore pieno dell'umore: il più leggibile tra bianco e inchiostro scuro. */
+export const moodOn = (p: Palette, level: number) => onColor(moodPalette(p)[level - 1]!);
+
+/** Colore del testo con il contrasto maggiore su uno sfondo qualsiasi. */
+export function onColor(bg: string): string {
+  return contrast('#FFFFFF', bg) >= contrast('#1B1A17', bg) ? '#FFFFFF' : '#1B1A17';
+}
 
 /** Colori proposti per le categorie (devono restare distinguibili in entrambi i temi). */
 export const CATEGORY_COLORS = [
@@ -84,7 +110,7 @@ function hex(h: string) {
 }
 
 /** Tinta dell'umore per lo sfondo delle celle del calendario (testo in inchiostro sopra). */
-export const moodTint = (p: Palette, level: number) => mix(MOOD_COLORS[level - 1]!, p.surface, 0.42);
+export const moodTint = (p: Palette, level: number) => mix(moodPalette(p)[level - 1]!, p.surface, 0.42);
 
 function vars(p: Palette): string {
   const v: Record<string, string> = {
@@ -101,9 +127,11 @@ function vars(p: Palette): string {
     '--danger': p.danger,
     '--shadow-rgb': p.shadow,
   };
-  MOOD_COLORS.forEach((c, i) => {
+  moodPalette(p).forEach((c, i) => {
     v[`--mood-${i + 1}`] = c;
     v[`--mood-${i + 1}-tint`] = moodTint(p, i + 1);
+    v[`--mood-${i + 1}-ring`] = moodRing(p, i + 1);
+    v[`--mood-${i + 1}-on`] = moodOn(p, i + 1);
   });
   return Object.entries(v)
     .map(([k, val]) => `${k}:${val};`)

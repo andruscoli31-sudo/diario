@@ -28,11 +28,13 @@ import {
   wordsInMonth,
   wordsRev,
   wordsByDay,
+  counters,
 } from '../../app/store';
 import { addPhotoFiles } from '../../app/services';
 import { pickFiles } from '../../platform/files';
 import { DiarioNative, isNative } from '../../platform/native';
 import { BlobImage, Layer, MoodMeter, WeatherPicker } from '../../ui/components';
+import { CounterRow } from '../counters/Counters';
 import { Icon } from '../../ui/icons';
 import { confirmDialog, toast } from '../../ui/feedback';
 import './editor.css';
@@ -136,6 +138,8 @@ export function EditorLayer({ date }: { date: string }) {
           </div>
         )}
       </section>
+
+      <EditorCounters date={date} />
 
       {prompts.length > 0 && (
         <h3 class="section-title" style={{ marginTop: '28px' }}>
@@ -609,6 +613,20 @@ function DayPlaces({ date }: { date: string }) {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/** Sezione «Diario counter» dell'editor: compare solo se c'è almeno un contatore attivo. */
+function EditorCounters({ date }: { date: string }) {
+  const t = useT();
+  if (!counters.value.some((c) => c.active)) return null;
+  return (
+    <section class="ed-block" aria-labelledby="ed-counters">
+      <h3 id="ed-counters" class="section-title">
+        {t.counters.section}
+      </h3>
+      <CounterRow date={date} />
     </section>
   );
 }

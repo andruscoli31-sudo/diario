@@ -37,15 +37,20 @@ export function Layer(props: {
     const el = ref.current!;
     const prev = document.activeElement as HTMLElement | null;
     (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('h2'))?.focus();
+    // In ascolto sul documento, non sullo strato: se l'elemento col fuoco sparisce
+    // (un contatore disattivato, un pulsante che diventa disattivo) Esc e Tab funzionano ancora.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
+      if (e.defaultPrevented || document.querySelector('.dialog-backdrop')) return;
+      const all = document.querySelectorAll('.sheet-layer');
+      if (all[all.length - 1] !== el) return; // solo lo strato in cima
+      if (e.key === 'Escape') {
         e.preventDefault();
         void close();
       } else if (e.key === 'Tab') trapFocus(el, e);
     };
-    el.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey);
     return () => {
-      el.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey);
       prev?.focus?.();
     };
   }, []);

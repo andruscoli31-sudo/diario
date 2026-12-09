@@ -6,6 +6,7 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Corretto
 
+- Negli strati (Strumenti, impegno, editor) Esc e Tab funzionano anche quando l'elemento con il fuoco sparisce, per esempio dopo aver disattivato un contatore.
 - **B-01 (P0), tastiera Google (Gboard): correzione automatica e digitazione vocale.** Le cause e i test sono in `docs/BUGS.md`.
   - Nell'APK la connessione semplificata della tastiera (`captureInput`) è spenta.
   - I campi di testo libero hanno suggerimenti e correzione attivi; prima la ricerca e l'inserimento rapido li disattivavano.
@@ -24,6 +25,14 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Diario counter**, in Strumenti.
+  - Contatori con nome, icona, colore, passo (predefinito 1) e unità facoltativa.
+  - Pulsanti − e +; con una pressione lunga (o un tocco sul numero) si scrive il valore esatto. Ogni tocco viene salvato subito.
+  - Un valore per giorno, con totali di giorno, settimana, mese e anno e uno storico a barre per settimana o per mese.
+  - Riga compatta in Oggi e sezione nell'editor; i valori compaiono anche nei ricordi e nelle statistiche.
+  - Si possono riordinare e disattivare senza perdere la storia. L'eliminazione chiede conferma e si può annullare, valori compresi.
+  - Contatore d'esempio «cacche», proposto una volta sola.
+  - Contatori e valori sono nel backup e si fondono senza doppioni.
 - **Colori e motivi degli impegni.**
   - 48 tinte in 12 famiglie, più colori personalizzati in esadecimale (anche con il selettore di sistema).
   - Sei motivi facoltativi con un secondo colore: zebrato, mucca, pois, quadretti, onde, diagonale.

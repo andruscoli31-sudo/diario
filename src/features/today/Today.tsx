@@ -21,6 +21,7 @@ import { pickFiles } from '../../platform/files';
 import { isNative } from '../../platform/native';
 import { BlobImage, MoodChip, WeatherChip, eventSwatch } from '../../ui/components';
 import { Icon } from '../../ui/icons';
+import { CounterRow, CounterValues } from '../counters/Counters';
 import './today.css';
 
 export function TodayPage() {
@@ -48,6 +49,7 @@ export function TodayPage() {
         </button>
       </header>
       <TearSheet date={date} />
+      <CounterRow date={date} />
       <Agenda date={date} />
       <DayPhotos date={date} />
       <ThroughTime date={date} />
@@ -382,6 +384,7 @@ function MemoryCard({ date, yearsAgo }: { date: string; yearsAgo: number }) {
         <b>{t.today.yearsAgo(yearsAgo)}</b> · {fmtMedium(date)}
       </span>
       <span class="memory-text">{text ? excerpt(text, 160) : t.today.onlyMood}</span>
+      <CounterValues date={date} />
     </button>
   );
 }

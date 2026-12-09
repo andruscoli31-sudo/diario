@@ -8,7 +8,7 @@ import type { KeyEnvelope } from './crypto';
  */
 
 export const DB_NAME = 'diario5';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export interface Rec<T = unknown> {
   k: string;
@@ -40,11 +40,21 @@ export interface DiarioDB extends DBSchema {
   categories: { key: string; value: Rec };
   places: { key: string; value: Rec };
   countdowns: { key: string; value: Rec };
+  counters: { key: string; value: Rec };
+  calendars: { key: string; value: Rec };
   meta: { key: string; value: MetaRec };
 }
 
-export type StoreName = 'days' | 'events' | 'photos' | 'categories' | 'places' | 'countdowns';
-export const RECORD_STORES: StoreName[] = ['days', 'events', 'photos', 'categories', 'places', 'countdowns'];
+export type StoreName = 'days' | 'events' | 'photos' | 'categories' | 'places' | 'countdowns' | 'counters';
+export const RECORD_STORES: StoreName[] = [
+  'days',
+  'events',
+  'photos',
+  'categories',
+  'places',
+  'countdowns',
+  'counters',
+];
 export const ALL_STORES = [...RECORD_STORES, 'blobs', 'meta'] as const;
 
 export async function openDiarioDB(name = DB_NAME): Promise<IDBPDatabase<DiarioDB>> {
@@ -61,6 +71,11 @@ export async function openDiarioDB(name = DB_NAME): Promise<IDBPDatabase<DiarioD
         db.createObjectStore('places', { keyPath: 'k' });
         db.createObjectStore('countdowns', { keyPath: 'k' });
         db.createObjectStore('meta', { keyPath: 'k' });
+      }
+      if (oldVersion < 2) {
+        // seconda mandata: contatori del diario e calendari esterni (solo nuovi store, nessun dato toccato)
+        db.createObjectStore('counters', { keyPath: 'k' });
+        db.createObjectStore('calendars', { keyPath: 'k' });
       }
     },
     blocked() {

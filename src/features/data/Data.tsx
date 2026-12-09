@@ -239,7 +239,7 @@ export function MigrationSection({ onDone }: { onDone?: () => void }) {
 
 function CountsTable({ before, after }: { before: Record<string, number>; after: Record<string, number> }) {
   const t = useT();
-  const keys = ['days', 'notes', 'events', 'recurring', 'photos', 'countdowns', 'words'].filter(
+  const keys = ['days', 'notes', 'events', 'recurring', 'photos', 'countdowns', 'counters', 'words'].filter(
     (k) => k in before || k in after,
   );
   return (

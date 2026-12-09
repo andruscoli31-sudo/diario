@@ -23,7 +23,16 @@ export function upgradeSnapshot(input: Snapshot): Snapshot {
     if (!step) throw new SchemaError(`Nessuna migrazione dallo schema ${s.schema}`);
     s = step(s);
   }
-  for (const k of ['days', 'notes', 'events', 'photos', 'categories', 'places', 'countdowns'] as const)
+  for (const k of [
+    'days',
+    'notes',
+    'events',
+    'photos',
+    'categories',
+    'places',
+    'countdowns',
+    'counters',
+  ] as const)
     if (!Array.isArray(s[k])) s[k] = [];
   if (s.settings) s.settings = withDefaults(s.settings);
   return s;

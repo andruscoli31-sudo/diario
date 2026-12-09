@@ -20,7 +20,10 @@ import { goTab, openLayer, pendingSearch, type Layer as L, type ToolName } from 
 import {
   categories,
   categoryById,
+  contentDates,
+  counterValueOn,
   countdowns,
+  counters,
   deleteSimple,
   eventIndex,
   eventsRev,
@@ -35,6 +38,8 @@ import {
 import { newId } from '../../model/ids';
 import { CATEGORY_COLORS } from '../../ui/tokens';
 import { BarChart, HBars, LineChart } from '../../ui/charts';
+import { CountersTool } from '../counters/Counters';
+import { fmtCounter, roundValue } from '../../model/counters';
 import { BlobImage, Layer, Segmented, ToolCard, moodSwatch } from '../../ui/components';
 import { confirmDialog, toast, undoable } from '../../ui/feedback';
 import { Icon, type IconName } from '../../ui/icons';
@@ -107,6 +112,12 @@ export function ToolsPage() {
         ? `${nextCd.name} · ${t.today.countdownDays(daysBetween(today.value, nextCd.date))}`
         : t.tools.countdownsEmpty,
     },
+    {
+      name: 'counters',
+      icon: 'plus',
+      title: t.counters.tool,
+      preview: t.counters.preview(counters.value.filter((c) => c.active).length),
+    },
     { name: 'hashtags', icon: 'hash', title: t.tools.hashtags, preview: t.tools.hashtagsPreview(tags) },
     {
       name: 'places',
@@ -153,6 +164,7 @@ export function ToolLayer({ name, arg }: Extract<L, { type: 'tool' }>) {
     summary: t.tools.summary,
     year: t.yearReport.title(Number(arg ?? today.value.slice(0, 4))),
     countdowns: t.countdowns.title,
+    counters: t.counters.title,
     hashtags: t.hashtags.title,
     places: t.places.title,
     categories: t.categories.title,
@@ -167,6 +179,7 @@ export function ToolLayer({ name, arg }: Extract<L, { type: 'tool' }>) {
     summary: () => <SummaryTool />,
     year: () => <YearReport year={Number(arg ?? today.value.slice(0, 4))} />,
     countdowns: () => <Countdowns />,
+    counters: () => <CountersTool />,
     hashtags: () => <Hashtags />,
     places: () => <PlacesTool />,
     categories: () => <Categories />,
@@ -263,7 +276,41 @@ function Stats() {
         <h3 class="section-title">{t.stats.wordsPerMonth}</h3>
         <BarChart bars={months} caption={t.stats.wordsPerMonth} />
       </section>
+      <CounterStats from={from} to={to} />
     </div>
+  );
+}
+
+/** Totali dei contatori nel periodo: un riquadro per contatore (unità diverse, nessuna scala comune). */
+function CounterStats({ from, to }: { from: string; to: string }) {
+  const t = useT();
+  const list = counters.value;
+  if (!list.length) return null;
+  const n = Math.max(1, daysBetween(from, to) + 1);
+  const rows = list
+    .map((c) => {
+      let sum = 0;
+      for (const d of contentDates.value) if (d >= from && d <= to) sum += counterValueOn(c.id, d);
+      return { c, sum: roundValue(sum) };
+    })
+    .filter((r) => r.sum > 0 || r.c.active);
+  return (
+    <section data-testid="counter-stats">
+      <h3 class="section-title">{t.counters.statsTitle}</h3>
+      {rows.some((r) => r.sum > 0) ? (
+        <div class="stat-tiles">
+          {rows.map(({ c, sum }) => (
+            <Tile
+              key={c.id}
+              v={fmtCounter(sum, c.unit, t.locale)}
+              k={`${c.name} · ${t.counters.perDay(fmtCounter(roundValue(sum / n), '', t.locale))}`}
+            />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">{t.counters.statsEmpty}</p>
+      )}
+    </section>
   );
 }
 

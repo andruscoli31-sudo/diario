@@ -16,6 +16,7 @@ import {
   type CalEvent,
   type Category,
   type Countdown,
+  type Counter,
   type Day,
   type ISODate,
   type Note,
@@ -25,6 +26,7 @@ import {
   type Settings,
 } from '../model/types';
 import { defaultSettings } from '../model/settings';
+import { counterValue, withCounterValue } from '../model/counters';
 import { Repo, isEmptyBundle, type DayBundle } from '../storage/repo';
 
 /**
@@ -52,6 +54,8 @@ export const eventsRev = signal(0);
 export const categories = signal<Category[]>([]);
 export const places = signal<Place[]>([]);
 export const countdowns = signal<Countdown[]>([]);
+/** Contatori del diario, in ordine (punto 4 della seconda mandata). */
+export const counters = signal<Counter[]>([]);
 export const searchIndex = new SearchIndex();
 export const searchRev = signal(0);
 /** Parole per giorno (C3). */
@@ -136,6 +140,7 @@ export async function loadAllData() {
     categories.value = all.categories.sort((a, b) => a.order - b.order);
     places.value = all.places.sort((a, b) => a.name.localeCompare(b.name));
     countdowns.value = all.countdowns.sort((a, b) => a.date.localeCompare(b.date));
+    counters.value = all.counters.sort((a, b) => a.order - b.order);
     contentDates.value = dates;
     eventsRev.value++;
     searchRev.value++;
@@ -154,6 +159,7 @@ export function resetMemory() {
     categories.value = [];
     places.value = [];
     countdowns.value = [];
+    counters.value = [];
     contentDates.value = new Set();
     wordsByDay.clear();
     eventsRev.value++;
@@ -395,8 +401,8 @@ function markContent(date: ISODate, has: boolean) {
 
 /* ---------------- Entità semplici ---------------- */
 
-type Simple = 'categories' | 'places' | 'countdowns';
-const simpleSignals = { categories, places, countdowns } as const;
+type Simple = 'categories' | 'places' | 'countdowns' | 'counters';
+const simpleSignals = { categories, places, countdowns, counters } as const;
 
 export async function saveSimple<S extends Simple>(
   store: S,
@@ -445,4 +451,70 @@ export function wordsInMonth(date: ISODate): number {
   let n = 0;
   for (const [d, w] of wordsByDay) if (d.startsWith(m)) n += w;
   return n;
+}
+
+/* ---------------- Contatori del diario (seconda mandata, punto 4) ---------------- */
+
+/** Valore di un contatore in un giorno; reattivo (legge i segnali del giorno). */
+export function counterValueOn(id: string, date: ISODate): number {
+  if (!contentDates.value.has(date)) return 0;
+  return counterValue(daySignal(date).value?.day, id);
+}
+
+export function setCounterValue(date: ISODate, id: string, value: number) {
+  updateDay(date, (b) => {
+    const now = Date.now();
+    const base: Day = b.day ?? { date, schema: SCHEMA_VERSION, createdAt: now, updatedAt: now };
+    const day: Day = { ...base, updatedAt: now };
+    const c = withCounterValue(base.counters, id, value);
+    if (c) day.counters = c;
+    else delete day.counters;
+    return { ...b, day };
+  });
+  // un tocco su + o − è già una modifica completa: si scrive subito, senza attendere la pausa di scrittura
+  void flushSaves();
+}
+
+export async function createCounter(
+  data: Pick<Counter, 'name' | 'icon' | 'color' | 'step' | 'unit'>,
+): Promise<Counter> {
+  const now = Date.now();
+  const c: Counter = {
+    ...data,
+    id: newId('c'),
+    active: true,
+    order: counters.peek().reduce((m, x) => Math.max(m, x.order + 1), 0),
+    createdAt: now,
+    updatedAt: now,
+  };
+  await saveSimple('counters', c);
+  return c;
+}
+
+/** Salva un nuovo ordine (solo i contatori cambiati vengono riscritti). */
+export async function saveCounterOrder(next: Counter[]) {
+  const prev = new Map(counters.peek().map((c) => [c.id, c.order]));
+  for (const c of next) if (prev.get(c.id) !== c.order) await saveSimple('counters', c);
+  counters.value = [...counters.peek()].sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Elimina un contatore e i suoi valori nei giorni. Restituisce la funzione che annulla
+ * (contatore e valori tornano com'erano).
+ */
+export async function deleteCounter(id: string): Promise<() => Promise<void>> {
+  const values = new Map<ISODate, number>();
+  for (const date of contentDates.peek()) {
+    const v = daySignal(date).peek()?.day?.counters?.[id];
+    if (v !== undefined) values.set(date, v);
+  }
+  const undoDef = await deleteSimple('counters', id);
+  for (const date of values.keys()) setCounterValue(date, id, 0);
+  await flushSaves();
+  return async () => {
+    await undoDef();
+    counters.value = [...counters.peek()].sort((a, b) => a.order - b.order);
+    for (const [date, v] of values) setCounterValue(date, id, v);
+    await flushSaves();
+  };
 }

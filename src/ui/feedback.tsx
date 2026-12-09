@@ -250,7 +250,11 @@ export function trapFocus(el: HTMLElement, e: KeyboardEvent) {
   if (!f.length) return;
   const first = f[0]!,
     last = f[f.length - 1]!;
-  if (e.shiftKey && document.activeElement === first) {
+  if (!el.contains(document.activeElement)) {
+    // il fuoco era fuori (elemento rimosso): rientra dallo strato
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
     e.preventDefault();
     last.focus();
   } else if (!e.shiftKey && document.activeElement === last) {

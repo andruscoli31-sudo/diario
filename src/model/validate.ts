@@ -4,6 +4,7 @@ import {
   type CalEvent,
   type Category,
   type Countdown,
+  type Counter,
   type Day,
   type Note,
   type Photo,
@@ -27,6 +28,10 @@ export function validateDay(d: Day): string | null {
   if (!isValidISODate(d.date)) return 'data non valida';
   if (d.mood !== undefined && ![1, 2, 3, 4, 5].includes(d.mood)) return 'umore non valido';
   if (d.weather && !WEATHER_CODES.includes(d.weather.code)) return 'meteo non valido';
+  if (d.counters !== undefined) {
+    if (!d.counters || typeof d.counters !== 'object') return 'contatori non validi';
+    for (const v of Object.values(d.counters)) if (!isNum(v)) return 'valore contatore non valido';
+  }
   return null;
 }
 export function validateNote(n: Note): string | null {
@@ -64,6 +69,12 @@ export function validateCountdown(c: Countdown): string | null {
   return isStr(c.id) && isValidISODate(c.date) ? null : 'conto non valido';
 }
 
+export function validateCounter(c: Counter): string | null {
+  return isStr(c.id) && c.id && isStr(c.name) && isNum(c.step) && c.step > 0 && typeof c.active === 'boolean'
+    ? null
+    : 'contatore non valido';
+}
+
 export function validateSnapshot(s: Snapshot): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const check = <T extends { id?: string; date?: string }>(
@@ -89,6 +100,7 @@ export function validateSnapshot(s: Snapshot): ValidationIssue[] {
   check('category', s.categories, validateCategory);
   check('place', s.places, validatePlace);
   check('countdown', s.countdowns, validateCountdown);
+  check('counter', s.counters ?? [], validateCounter);
   return issues;
 }
 
@@ -101,6 +113,7 @@ export interface Counts {
   categories: number;
   places: number;
   countdowns: number;
+  counters: number;
   words: number;
 }
 
@@ -118,6 +131,7 @@ export function countSnapshot(s: Snapshot): Counts {
     categories: s.categories.length,
     places: s.places.length,
     countdowns: s.countdowns.length,
+    counters: (s.counters ?? []).length,
     words: s.notes.reduce((a, n) => a + (n.text.match(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu)?.length ?? 0), 0),
   };
 }

@@ -3,6 +3,7 @@ import type {
   CalEvent,
   Category,
   Countdown,
+  Counter,
   Day,
   Note,
   Photo,
@@ -47,6 +48,7 @@ export interface LoadedData {
   categories: Category[];
   places: Place[];
   countdowns: Countdown[];
+  counters: Counter[];
 }
 
 type EntityOf<S extends StoreName> = S extends 'days'
@@ -59,7 +61,9 @@ type EntityOf<S extends StoreName> = S extends 'days'
         ? Category
         : S extends 'places'
           ? Place
-          : Countdown;
+          : S extends 'counters'
+            ? Counter
+            : Countdown;
 
 const keyOf = (store: StoreName, v: { date?: string; id?: string }) => (store === 'days' ? v.date! : v.id!);
 
@@ -239,7 +243,7 @@ export class Repo {
 
   async loadAll(): Promise<LoadedData> {
     const tx = this.db.transaction([...RECORD_STORES], 'readonly');
-    const [days, events, photos, categories, places, countdowns] = await Promise.all(
+    const [days, events, photos, categories, places, countdowns, counters] = await Promise.all(
       RECORD_STORES.map((s) => tx.objectStore(s).getAll()),
     );
     await tx.done;
@@ -250,6 +254,7 @@ export class Repo {
       categories: await this.decodeAll<Category>(categories!),
       places: await this.decodeAll<Place>(places!),
       countdowns: await this.decodeAll<Countdown>(countdowns!),
+      counters: await this.decodeAll<Counter>(counters!),
     };
   }
 
@@ -348,6 +353,7 @@ export class Repo {
       categories: all.categories,
       places: all.places,
       countdowns: all.countdowns,
+      counters: all.counters,
       settings: await this.getSettings(),
     };
   }
@@ -384,6 +390,7 @@ export class Repo {
       categories: await Promise.all(s.categories.map((v) => this.encode('categories', v))),
       places: await Promise.all(s.places.map((v) => this.encode('places', v))),
       countdowns: await Promise.all(s.countdowns.map((v) => this.encode('countdowns', v))),
+      counters: await Promise.all((s.counters ?? []).map((v) => this.encode('counters', v))),
     };
     const blobRecs = await Promise.all([...blobs].map(([k, b]) => this.encodeBlob(k, b)));
     const tx = this.db.transaction([...ALL_STORES], 'readwrite');
@@ -414,7 +421,12 @@ export class Repo {
 
 export function isEmptyBundle(b: DayBundle): boolean {
   const d = b.day;
-  const dayEmpty = !d || (!d.mood && !d.weather && !(d.placeIds && d.placeIds.length));
+  const dayEmpty =
+    !d ||
+    (!d.mood &&
+      !d.weather &&
+      !(d.placeIds && d.placeIds.length) &&
+      !Object.values(d.counters ?? {}).some((v) => v !== 0));
   return dayEmpty && !b.notes.some((n) => n.text.trim());
 }
 

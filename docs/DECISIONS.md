@@ -194,3 +194,20 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Motivi con `repeating-linear-gradient`: zebrato e diagonale sì, ma mucca, pois e onde no.
   - Testo `#1B1A17` (l'inchiostro dell'app): su alcune tinte medie si ferma a 4,47:1.
 - **Verifica.** `tests/unit/colors.test.ts` prova il contrasto di tutte le 48 tinte × 7 motivi × secondi colori; `tests/e2e/colors.spec.ts` prova scelta, persistenza e backup.
+
+### D34. Diario counter: definizioni in un nuovo store, valori nel record del giorno
+
+- **Scelta.**
+  - Le definizioni (nome, icona, colore, passo, unità, attivo, ordine) stanno nello store `counters`. Il database passa alla versione 2, che aggiunge solo store nuovi (`counters` e `calendars`, quest'ultimo per il punto 3): nessun dato esistente viene riscritto.
+  - Il valore di un giorno sta in `Day.counters[id]`. Così segue senza codice nuovo salvataggio, cifratura, backup, fusione e il segno «giorno con contenuto» del calendario.
+  - Lo zero non viene salvato; i valori non scendono sotto zero e si arrotondano a tre decimali (passi come 0,1).
+  - Un tocco su + o − viene scritto subito, senza la pausa usata per il testo: è già una modifica completa, e chiudere l'app subito dopo non deve perderla.
+  - Disattivare nasconde il contatore da Oggi e dall'editor, ma la storia resta. Eliminare toglie anche i valori nei giorni, dopo conferma; «Annulla» rimette contatore e valori.
+  - Lo storico mostra barre giornaliere della settimana (lun–dom) o del mese, con frecce per i periodi precedenti.
+  - Nelle statistiche c'è un riquadro per contatore, non un grafico comune: unità diverse non stanno sulla stessa scala.
+  - Il contatore d'esempio «cacche» viene creato la prima volta che si apre la sezione, se non ce ne sono altri. Un flag nelle impostazioni impedisce di ricrearlo dopo un'eliminazione.
+  - Gli strati ascoltano Esc e Tab sul documento (solo lo strato in cima): prima, se l'elemento con il fuoco spariva, Esc non chiudeva più lo strato.
+- **Alternative scartate.**
+  - Un record per valore (contatore × giorno) in uno store dedicato: più flessibile, ma avrebbe richiesto un percorso nuovo per backup, fusione e cifratura.
+  - Definizioni nelle impostazioni: in una fusione le impostazioni non si importano, e i contatori sono contenuto dell'utente.
+  - Lasciare i valori orfani dopo l'eliminazione: chi elimina si aspetta che i dati spariscano.

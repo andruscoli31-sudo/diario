@@ -39,6 +39,8 @@ export interface Day extends Stamped {
   mood?: MoodLevel;
   weather?: Weather;
   placeIds?: Id[];
+  /** Valori dei contatori del giorno (punto 4 della seconda mandata): id contatore → valore. */
+  counters?: Record<Id, number>;
   /** Versione dello schema con cui il record è stato scritto. */
   schema: number;
 }
@@ -149,6 +151,23 @@ export interface Countdown extends Stamped {
   pinned: boolean;
 }
 
+/** Contatore del diario (es. caffè, cacche, km): un valore per giorno, salvato nel giorno. */
+export interface Counter extends Stamped {
+  id: Id;
+  name: string;
+  /** Nome di un'icona di ui/icons. */
+  icon: string;
+  /** Token di colore (vedi model/colors.ts). */
+  color: string;
+  /** Passo dei pulsanti − e + (predefinito 1). */
+  step: number;
+  /** Unità facoltativa, es. «km». */
+  unit: string;
+  /** Disattivato: non compare in Oggi, ma la storia resta. */
+  active: boolean;
+  order: number;
+}
+
 export interface GuidePrompt {
   id: Id;
   /** Testo della domanda; se vuoto si usa l'etichetta tradotta di `builtin`. */
@@ -186,6 +205,8 @@ export interface Settings {
   };
   /** Colori personalizzati (esadecimali) aggiunti alla tavolozza dall'utente. */
   customColors: string[];
+  /** Il contatore d'esempio è già stato proposto (non si ricrea dopo un'eliminazione). */
+  countersSeeded?: boolean;
   onboardingDone: boolean;
   /** Ultima versione di cui l'utente ha visto le novità. */
   lastSeenVersion?: string;
@@ -205,6 +226,7 @@ export interface Snapshot {
   categories: Category[];
   places: Place[];
   countdowns: Countdown[];
+  counters: Counter[];
   settings: Settings | null;
 }
 
@@ -221,6 +243,7 @@ export function emptySnapshot(now: Timestamp = Date.now()): Snapshot {
     categories: [],
     places: [],
     countdowns: [],
+    counters: [],
     settings: null,
   };
 }

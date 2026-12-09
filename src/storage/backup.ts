@@ -7,6 +7,7 @@ import { upgradeSnapshot } from './migrations';
 import { detectV4, migrateV4, type MigrationReport } from './migrations/v4';
 import { parseICS, type ParsedICSEvent } from '../model/ics';
 import { parseHex } from '../model/colors';
+import { DEFAULT_ORDER, normalizePrefs, type SectionPrefs } from '../model/sections';
 
 /* ---------------- Esportazione ZIP (B1) ---------------- */
 
@@ -234,6 +235,8 @@ export interface MergePlan {
   missingFiles: number;
   /** Colori personalizzati del backup che qui mancano (tavolozza degli impegni). */
   newColors: string[];
+  /** Ordine delle sezioni del backup, adottato solo se qui è ancora quello predefinito. */
+  sections: SectionPrefs | null;
 }
 
 /**
@@ -254,6 +257,7 @@ export function planMerge(
     duplicates: 0,
     missingFiles: 0,
     newColors: [],
+    sections: null,
   };
   const m = plan.merged;
 
@@ -367,5 +371,9 @@ export function planMerge(
         .filter((c): c is string => !!c && !have.has(c)),
     ),
   ];
+  const mine = normalizePrefs(existing.settings?.sections);
+  const theirs = inc.settings?.sections ? normalizePrefs(inc.settings.sections) : null;
+  const isDefault = (p: SectionPrefs) => p.hidden.length === 0 && p.order.join() === DEFAULT_ORDER.join();
+  if (theirs && isDefault(mine) && !isDefault(theirs)) plan.sections = theirs;
   return plan;
 }

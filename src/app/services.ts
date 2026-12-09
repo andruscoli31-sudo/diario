@@ -1,3 +1,4 @@
+import type { SectionPrefs } from '../model/sections';
 import { effect } from '@preact/signals';
 import { t } from '../i18n';
 import { dateOf, minutesOf, hhmm, todayISO } from '../model/dates';
@@ -270,10 +271,20 @@ export async function previewImport(parsed: ParsedImport) {
   return planMerge(existing, parsed.snapshot, parsed.blobs, keys);
 }
 
-export async function applyImport(merged: Snapshot, blobs: Map<string, Blob>, newColors: string[] = []) {
-  if (newColors.length) {
+export async function applyImport(
+  merged: Snapshot,
+  blobs: Map<string, Blob>,
+  newColors: string[] = [],
+  sections: SectionPrefs | null = null,
+) {
+  if (newColors.length || sections) {
     const s = await repo.getSettings();
-    const next = { ...s, customColors: [...s.customColors, ...newColors].slice(-24), updatedAt: Date.now() };
+    const next = {
+      ...s,
+      customColors: [...s.customColors, ...newColors].slice(-24),
+      ...(sections ? { sections } : {}),
+      updatedAt: Date.now(),
+    };
     await repo.putSettings(next);
     settings.value = next;
   }

@@ -211,3 +211,19 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Un record per valore (contatore × giorno) in uno store dedicato: più flessibile, ma avrebbe richiesto un percorso nuovo per backup, fusione e cifratura.
   - Definizioni nelle impostazioni: in una fusione le impostazioni non si importano, e i contatori sono contenuto dell'utente.
   - Lasciare i valori orfani dopo l'eliminazione: chi elimina si aspetta che i dati spariscano.
+
+### D35. Ordine delle sezioni: un elenco unico, la visibilità delle domande guida resta nel loro flag
+
+- **Scelta.**
+  - `settings.sections = { order, hidden }`, ripulito a ogni lettura: id sconosciuti tolti, doppioni tolti, sezioni mancanti aggiunte in coda. Un backup vecchio o modificato a mano non rompe nulla.
+  - Oltre alle nove sezioni richieste ci sono «Domande personali» (le domande guida aggiunte dall'utente) e «Luoghi»: senza, una parte dell'editor resterebbe fuori dall'ordine.
+  - L'ordine predefinito è quello dell'editor della prima mandata: chi non lo cambia non vede differenze.
+  - Per Sogni, Riflessioni e Cosa ho imparato la visibilità è il flag `enabled` della domanda guida, che esisteva già: una sola fonte di verità, e le due schermate restano coerenti.
+  - Nascondere non tocca i dati. Se una sezione nascosta ha contenuto nel giorno aperto, l'editor mostra un chip per aprirla.
+  - In Oggi l'ordine decide quale testo fa da anteprima al foglio (la prima sezione visibile con testo), l'ordine dei chip umore e meteo e l'ordine dei blocchi contatori, foto e canzone sotto il foglio.
+  - Nell'importazione per fusione le impostazioni non si toccano (regola della prima mandata), con un'eccezione: se qui l'ordine è ancora quello predefinito, si adotta quello del backup.
+  - Il trascinamento usa i pointer event (dito, mouse, penna) e scambia la riga con la vicina appena se ne supera la metà. Le frecce restano l'alternativa accessibile e annunciano la nuova posizione.
+- **Alternative scartate.**
+  - Una libreria di drag and drop: troppo peso per un elenco di 11 righe.
+  - L'API HTML5 drag and drop: non funziona con il tocco su Android WebView.
+  - Una visibilità separata per le domande guida: due interruttori per la stessa cosa.

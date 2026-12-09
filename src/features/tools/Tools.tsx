@@ -39,6 +39,7 @@ import { newId } from '../../model/ids';
 import { CATEGORY_COLORS } from '../../ui/tokens';
 import { BarChart, HBars, LineChart } from '../../ui/charts';
 import { CountersTool } from '../counters/Counters';
+import { SectionsTool } from '../settings/Sections';
 import { fmtCounter, roundValue } from '../../model/counters';
 import { BlobImage, Layer, Segmented, ToolCard, moodSwatch } from '../../ui/components';
 import { confirmDialog, toast, undoable } from '../../ui/feedback';
@@ -165,6 +166,7 @@ export function ToolLayer({ name, arg }: Extract<L, { type: 'tool' }>) {
     year: t.yearReport.title(Number(arg ?? today.value.slice(0, 4))),
     countdowns: t.countdowns.title,
     counters: t.counters.title,
+    sections: t.sections.title,
     hashtags: t.hashtags.title,
     places: t.places.title,
     categories: t.categories.title,
@@ -180,6 +182,7 @@ export function ToolLayer({ name, arg }: Extract<L, { type: 'tool' }>) {
     year: () => <YearReport year={Number(arg ?? today.value.slice(0, 4))} />,
     countdowns: () => <Countdowns />,
     counters: () => <CountersTool />,
+    sections: () => <SectionsTool />,
     hashtags: () => <Hashtags />,
     places: () => <PlacesTool />,
     categories: () => <Categories />,

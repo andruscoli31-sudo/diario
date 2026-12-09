@@ -88,6 +88,21 @@ export function SettingsTool() {
           </select>
         </label>
       </section>
+      <section class="card stack" aria-labelledby="s-sections">
+        <h3 id="s-sections" class="section-title">
+          {t.sections.title}
+        </h3>
+        <p class="hint">{t.sections.preview}</p>
+        <button
+          type="button"
+          class="btn"
+          data-testid="open-sections"
+          onClick={() => openLayer({ type: 'tool', name: 'sections' })}
+        >
+          <Icon name="grip" size={18} />
+          {t.sections.open}
+        </button>
+      </section>
       <PromptsSection />
       <NotificationsSection />
       <SecuritySection />

@@ -11,7 +11,7 @@ import {
   daySignal,
   eventIndex,
   eventsRev,
-  noteText,
+  settings,
   photosSignal,
   selected,
   today,
@@ -22,6 +22,8 @@ import { isNative } from '../../platform/native';
 import { BlobImage, MoodChip, WeatherChip, eventSwatch } from '../../ui/components';
 import { Icon } from '../../ui/icons';
 import { CounterRow, CounterValues } from '../counters/Counters';
+import { visibleSections } from '../../model/sections';
+import type { NoteKind } from '../../model/types';
 import './today.css';
 
 export function TodayPage() {
@@ -49,9 +51,8 @@ export function TodayPage() {
         </button>
       </header>
       <TearSheet date={date} />
-      <CounterRow date={date} />
+      <DayBlocks date={date} />
       <Agenda date={date} />
-      <DayPhotos date={date} />
       <ThroughTime date={date} />
     </div>
   );
@@ -66,10 +67,24 @@ function TearSheet({ date }: { date: string }) {
   const [anim, setAnim] = useState<'' | 'tear-next' | 'tear-prev'>('');
   const drag = useRef<{ id: number; y: number; x: number } | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const text = noteText(bundle, 'free') || bundle?.notes.find((n) => n.text.trim())?.text || '';
+  // sezioni nell'ordine scelto (punto 8): il testo d'anteprima è quello della prima sezione visibile che ne ha
+  const shown = visibleSections(settings.value);
+  const textKinds: Record<string, NoteKind> = {
+    note: 'free',
+    dream: 'dream',
+    reflection: 'reflection',
+    learned: 'learned',
+    questions: 'answer',
+  };
+  const text =
+    shown
+      .filter((id) => id in textKinds)
+      .map((id) => bundle?.notes.find((n) => n.kind === textKinds[id] && n.text.trim())?.text)
+      .find(Boolean) ?? '';
   const tags = hashtagsIn(text).slice(0, 3);
-  const mood = bundle?.day?.mood;
-  const weather = bundle?.day?.weather;
+  const mood = shown.includes('mood') ? bundle?.day?.mood : undefined;
+  const weather = shown.includes('weather') ? bundle?.day?.weather : undefined;
+  const moodFirst = shown.indexOf('mood') <= shown.indexOf('weather');
 
   const tear = (step: 1 | -1) => {
     if (anim) return;
@@ -155,8 +170,9 @@ function TearSheet({ date }: { date: string }) {
           </p>
           {(mood || weather || tags.length > 0) && (
             <div class="row wrap s-chips">
-              {mood && <MoodChip level={mood} />}
+              {moodFirst && mood && <MoodChip level={mood} />}
               {weather && <WeatherChip code={weather.code} temp={weather.temperatureC} />}
+              {!moodFirst && mood && <MoodChip level={mood} />}
               {tags.map((g) => (
                 <span key={g} class="chip chip-tag">
                   {g}
@@ -279,6 +295,22 @@ function Agenda({ date }: { date: string }) {
 }
 
 /* ---------------- Foto del giorno ---------------- */
+
+/** Blocchi del giorno sotto il foglio, nell'ordine scelto in «Ordine delle sezioni». */
+function DayBlocks({ date }: { date: string }) {
+  const shown = visibleSections(settings.value);
+  return (
+    <>
+      {shown.map((id) =>
+        id === 'counters' ? (
+          <CounterRow key={id} date={date} />
+        ) : id === 'photos' ? (
+          <DayPhotos key={id} date={date} />
+        ) : null,
+      )}
+    </>
+  );
+}
 
 function DayPhotos({ date }: { date: string }) {
   const t = useT();

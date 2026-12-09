@@ -16,6 +16,7 @@ Legenda:
 | 9   | Umorometro: nuovi colori                      | P1       | ✅ contrasto AA verificato nei due temi, anello per il nero nel tema scuro, simboli                                       |
 | 1   | Colori impegni: 48 tinte, esadecimale, motivi | P2       | ✅ contrasto AA calcolato per ogni tinta × motivo × secondo colore; palette nel backup                                    |
 | 6   | Diario counter                                | P1       | ✅ contatori con totali, storico, riordino, disattiva/elimina con annulla; in Oggi, editor, ricordi, statistiche e backup |
+| 8   | Ordine delle sezioni                          | P1       | ✅ maniglie e frecce, sezioni nascondibili senza perdere dati; vale per Oggi ed editor; nelle impostazioni e nel backup   |
 
 ## Fasi
 

@@ -35,6 +35,8 @@ import { pickFiles } from '../../platform/files';
 import { DiarioNative, isNative } from '../../platform/native';
 import { BlobImage, Layer, MoodMeter, WeatherPicker } from '../../ui/components';
 import { CounterRow } from '../counters/Counters';
+import { sectionHasData, visibleSections, type SectionId } from '../../model/sections';
+
 import { Icon } from '../../ui/icons';
 import { confirmDialog, toast } from '../../ui/feedback';
 import './editor.css';
@@ -47,7 +49,16 @@ export function EditorLayer({ date }: { date: string }) {
   const bundle = daySignal(date).value;
   const s = settings.value;
   const day = bundle?.day;
-  const prompts = s.prompts.filter((p) => p.enabled);
+  const order = s.sections.order;
+  const visible = new Set(visibleSections(s));
+  const customPrompts = s.prompts.filter((p) => !p.builtin && p.enabled);
+  const promptLabel = (k: 'dream' | 'reflection' | 'learned') =>
+    s.prompts.find((p) => p.builtin === k)?.text || t.noteKinds[k]!;
+  const [revealed, setRevealed] = useState<SectionId[]>([]);
+  const hiddenWithData = order.filter(
+    (id) =>
+      !visible.has(id) && !revealed.includes(id) && sectionHasData(id, bundle, photosSignal(date).value),
+  );
   const words = useComputed(() => {
     void wordsRev.value;
     return { day: wordsByDay.get(date) ?? 0, month: wordsInMonth(date) };
@@ -77,93 +88,129 @@ export function EditorLayer({ date }: { date: string }) {
       }
       bodyClass="editor-body"
     >
-      <section class="ed-block" aria-labelledby="ed-mood">
-        <h3 id="ed-mood" class="section-title">
-          {t.mood.question}
-        </h3>
-        <MoodMeter value={day?.mood} onChange={(v) => patchDayMeta(date, { mood: v })} />
-      </section>
-
-      <NoteArea
-        date={date}
-        kind="free"
-        label={t.noteKinds.free!}
-        placeholder={t.editor.notePlaceholder}
-        big
-      />
-
-      <section class="ed-block" aria-labelledby="ed-weather">
-        <h3 id="ed-weather" class="section-title">
-          {t.weather.title}
-        </h3>
-        <WeatherPicker
-          value={day?.weather?.code}
-          onChange={(code) =>
-            patchDayMeta(date, { weather: code ? { ...(day?.weather ?? {}), code } : undefined })
-          }
-        />
-        {day?.weather && (
-          <div class="row" style={{ marginTop: '8px' }}>
-            <label class="field" style={{ flex: '0 0 120px' }}>
-              <span>{t.weather.temperature}</span>
-              <input
-                class="input"
-                type="number"
-                inputMode="decimal"
-                value={day.weather.temperatureC ?? ''}
-                onInput={(e) => {
-                  const v = (e.target as HTMLInputElement).value;
-                  const w = { ...day.weather! };
-                  if (v === '' || isNaN(Number(v))) delete w.temperatureC;
-                  else w.temperatureC = Number(v);
-                  patchDayMeta(date, { weather: w });
-                }}
+      {order.map((id) => {
+        if (!visible.has(id) && !revealed.includes(id)) return null;
+        switch (id) {
+          case 'mood':
+            return (
+              <section key="mood" class="ed-block" aria-labelledby="ed-mood">
+                <h3 id="ed-mood" class="section-title">
+                  {t.mood.question}
+                </h3>
+                <MoodMeter value={day?.mood} onChange={(v) => patchDayMeta(date, { mood: v })} />
+              </section>
+            );
+          case 'note':
+            return (
+              <NoteArea
+                key="note"
+                date={date}
+                kind="free"
+                label={t.noteKinds.free!}
+                placeholder={t.editor.notePlaceholder}
+                big
               />
-            </label>
-            <label class="field" style={{ flex: 1 }}>
-              <span class="visually-hidden">{t.weather.note}</span>
-              <span aria-hidden="true">&nbsp;</span>
-              <input
-                {...PROSE}
-                class="input"
-                placeholder={t.weather.note}
-                value={day.weather.note ?? ''}
-                onInput={(e) =>
-                  patchDayMeta(date, {
-                    weather: { ...day.weather!, note: (e.target as HTMLInputElement).value },
-                  })
-                }
+            );
+          case 'weather':
+            return (
+              <section key="weather" class="ed-block" aria-labelledby="ed-weather">
+                <h3 id="ed-weather" class="section-title">
+                  {t.weather.title}
+                </h3>
+                <WeatherPicker
+                  value={day?.weather?.code}
+                  onChange={(code) =>
+                    patchDayMeta(date, { weather: code ? { ...(day?.weather ?? {}), code } : undefined })
+                  }
+                />
+                {day?.weather && (
+                  <div class="row" style={{ marginTop: '8px' }}>
+                    <label class="field" style={{ flex: '0 0 120px' }}>
+                      <span>{t.weather.temperature}</span>
+                      <input
+                        class="input"
+                        type="number"
+                        inputMode="decimal"
+                        value={day.weather.temperatureC ?? ''}
+                        onInput={(e) => {
+                          const v = (e.target as HTMLInputElement).value;
+                          const w = { ...day.weather! };
+                          if (v === '' || isNaN(Number(v))) delete w.temperatureC;
+                          else w.temperatureC = Number(v);
+                          patchDayMeta(date, { weather: w });
+                        }}
+                      />
+                    </label>
+                    <label class="field" style={{ flex: 1 }}>
+                      <span class="visually-hidden">{t.weather.note}</span>
+                      <span aria-hidden="true">&nbsp;</span>
+                      <input
+                        {...PROSE}
+                        class="input"
+                        placeholder={t.weather.note}
+                        value={day.weather.note ?? ''}
+                        onInput={(e) =>
+                          patchDayMeta(date, {
+                            weather: { ...day.weather!, note: (e.target as HTMLInputElement).value },
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                )}
+              </section>
+            );
+          case 'counters':
+            return <EditorCounters key={id} date={date} />;
+          case 'dream':
+          case 'reflection':
+          case 'learned':
+            return (
+              <NoteArea
+                key={id}
+                date={date}
+                kind={id}
+                label={promptLabel(id)}
+                placeholder={t.promptDefaults[id]!}
               />
-            </label>
-          </div>
-        )}
-      </section>
-
-      <EditorCounters date={date} />
-
-      {prompts.length > 0 && (
-        <h3 class="section-title" style={{ marginTop: '28px' }}>
-          {t.editor.prompts}
-        </h3>
-      )}
-      {prompts.map((p) => {
-        const kind: NoteKind = p.builtin ?? 'answer';
-        const label = p.text || (p.builtin ? t.noteKinds[p.builtin]! : '');
-        const ph = p.builtin ? t.promptDefaults[p.builtin]! : p.text;
-        return (
-          <NoteArea
-            key={p.id}
-            date={date}
-            kind={kind}
-            promptId={p.builtin ? undefined : p.id}
-            label={label}
-            placeholder={ph}
-          />
-        );
+            );
+          case 'questions':
+            return customPrompts.length ? (
+              <div key={id}>
+                <h3 class="section-title" style={{ marginTop: '28px' }}>
+                  {t.editor.prompts}
+                </h3>
+                {customPrompts.map((p) => (
+                  <NoteArea
+                    key={p.id}
+                    date={date}
+                    kind="answer"
+                    promptId={p.id}
+                    label={p.text}
+                    placeholder={p.text}
+                  />
+                ))}
+              </div>
+            ) : null;
+          case 'song':
+            return null;
+          case 'photos':
+            return <Gallery key={id} date={date} />;
+          case 'places':
+            return <DayPlaces key={id} date={date} />;
+        }
       })}
-
-      <Gallery date={date} />
-      <DayPlaces date={date} />
+      {hiddenWithData.length > 0 && (
+        <div class="ed-hidden row wrap" data-testid="hidden-sections">
+          <span class="hint">{t.sections.hiddenWithData}</span>
+          {hiddenWithData.map((id) => (
+            <button key={id} type="button" class="chip" onClick={() => setRevealed([...revealed, id])}>
+              <Icon name="eye" size={16} />
+              {t.sections.names[id]}
+            </button>
+          ))}
+        </div>
+      )}
     </Layer>
   );
 }

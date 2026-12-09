@@ -16,6 +16,7 @@ export type ToolName =
   | 'year'
   | 'countdowns'
   | 'counters'
+  | 'sections'
   | 'hashtags'
   | 'places'
   | 'categories'

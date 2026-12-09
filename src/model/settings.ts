@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION, type Settings } from './types';
 import { parseHex } from './colors';
+import { DEFAULT_ORDER, normalizePrefs } from './sections';
 
 export function defaultSettings(now = Date.now()): Settings {
   return {
@@ -23,6 +24,7 @@ export function defaultSettings(now = Date.now()): Settings {
     secureScreen: true,
     backup: { enabled: false, everyDays: 7 },
     customColors: [],
+    sections: { order: [...DEFAULT_ORDER], hidden: [] },
     onboardingDone: false,
     updatedAt: now,
   };
@@ -39,6 +41,7 @@ export function withDefaults(s: Partial<Settings> | null | undefined, now = Date
     backup: { ...d.backup, ...(s.backup ?? {}) },
     prompts: Array.isArray(s.prompts) && s.prompts.length ? s.prompts : d.prompts,
     // tavolozza personale: solo esadecimali validi, senza doppioni (arriva anche dai backup)
+    sections: normalizePrefs(s.sections),
     customColors: Array.isArray(s.customColors)
       ? ([
           ...new Set(s.customColors.map((c) => (typeof c === 'string' ? parseHex(c) : null)).filter(Boolean)),

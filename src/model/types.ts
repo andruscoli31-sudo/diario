@@ -205,6 +205,8 @@ export interface Settings {
   };
   /** Colori personalizzati (esadecimali) aggiunti alla tavolozza dall'utente. */
   customColors: string[];
+  /** Ordine delle sezioni del giorno e sezioni nascoste (punto 8). */
+  sections: import('./sections').SectionPrefs;
   /** Il contatore d'esempio è già stato proposto (non si ricrea dopo un'eliminazione). */
   countersSeeded?: boolean;
   onboardingDone: boolean;

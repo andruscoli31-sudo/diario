@@ -25,6 +25,12 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Ordine delle sezioni**, in Impostazioni.
+  - Si trascina la maniglia (con il dito o il mouse) oppure si usano le frecce su e giù, accessibili da tastiera e lettore di schermo.
+  - Sezioni: Umorometro, Note, Meteo, Diario counter, Sogni, Riflessioni, Cosa ho imparato, Domande personali, Canzone del giorno, Foto, Luoghi.
+  - L'ordine vale per l'editor e per Oggi (anteprima del foglio, chip, contatori e foto).
+  - Ogni sezione si può nascondere senza perdere dati. Se una sezione nascosta ha contenuto in quel giorno, l'editor lo segnala e permette di aprirla.
+  - L'ordine è nelle impostazioni e nel backup; ripristinando un backup su un'installazione nuova torna anche l'ordine.
 - **Diario counter**, in Strumenti.
   - Contatori con nome, icona, colore, passo (predefinito 1) e unità facoltativa.
   - Pulsanti − e +; con una pressione lunga (o un tocco sul numero) si scrive il valore esatto. Ogni tocco viene salvato subito.

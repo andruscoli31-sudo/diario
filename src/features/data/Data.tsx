@@ -418,7 +418,7 @@ function ImportSection() {
           await createEvent(rest);
         }
       } else if (plan) {
-        await applyImport(plan.merged as Snapshot, parsed.blobs, plan.newColors);
+        await applyImport(plan.merged as Snapshot, parsed.blobs, plan.newColors, plan.sections);
       }
       toast(t.data.imported, 'ok');
       setParsed(null);

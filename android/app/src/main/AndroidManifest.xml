@@ -38,12 +38,24 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Widget «Oggi» (G1) -->
-        <receiver android:name=".DiarioWidget" android:exported="false">
+        <!-- Widget (punto 10, contratto in docs/WIDGET-CONTRACT.md): agenda, scrivi una nota, contatori -->
+        <receiver android:name=".DiarioWidget" android:exported="false" android:label="@string/widget_agenda">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
+        </receiver>
+        <receiver android:name=".DiarioWriteWidget" android:exported="false" android:label="@string/widget_write">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_write_info" />
+        </receiver>
+        <receiver android:name=".DiarioCountersWidget" android:exported="false" android:label="@string/widget_counters">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_counters_info" />
         </receiver>
 
         <!-- Fuso orario, ora legale e ora di sistema: i promemoria si ricalcolano anche ad app chiusa (F) -->

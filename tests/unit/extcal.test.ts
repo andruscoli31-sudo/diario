@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { resolveTZID, wallToInstant, zoneOffset } from '../../src/model/tz';
 import { dayNum, expandDays, fromDayNum, parseRRule } from '../../src/model/rrule';
-import { extOccurrences, isDue, normalizeFeedUrl, parseExternalICS, type ExtCalendar } from '../../src/model/extcal';
+import {
+  extOccurrences,
+  isDue,
+  normalizeFeedUrl,
+  parseExternalICS,
+  type ExtCalendar,
+} from '../../src/model/extcal';
 import { fromInstant } from '../../src/model/dates';
 
 const H = 3_600_000;
@@ -28,10 +34,16 @@ describe('fusi orari', () => {
   });
   it('orario da muro → istante, anche nel giorno del cambio d’ora', () => {
     // 29 marzo 2026, Roma: alle 02:00 si va alle 03:00
-    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 1, mi: 30 }, 'Europe/Rome')).toBe(Date.UTC(2026, 2, 29, 0, 30));
-    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 3, mi: 30 }, 'Europe/Rome')).toBe(Date.UTC(2026, 2, 29, 1, 30));
+    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 1, mi: 30 }, 'Europe/Rome')).toBe(
+      Date.UTC(2026, 2, 29, 0, 30),
+    );
+    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 3, mi: 30 }, 'Europe/Rome')).toBe(
+      Date.UTC(2026, 2, 29, 1, 30),
+    );
     // 02:30 non esiste: si va avanti (03:30)
-    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 2, mi: 30 }, 'Europe/Rome')).toBe(Date.UTC(2026, 2, 29, 1, 30));
+    expect(wallToInstant({ y: 2026, m: 3, d: 29, h: 2, mi: 30 }, 'Europe/Rome')).toBe(
+      Date.UTC(2026, 2, 29, 1, 30),
+    );
   });
   it('TZID di Windows, IANA in testo libero, sconosciuti', () => {
     expect(resolveTZID('Europe/Rome')).toBe('Europe/Rome');
@@ -50,10 +62,18 @@ describe('RRULE', () => {
       '2026-12-16',
       '2026-12-21',
     ]);
-    expect(days('FREQ=WEEKLY;INTERVAL=2;COUNT=3', '2026-12-09')).toEqual(['2026-12-09', '2026-12-23', '2027-01-06']);
+    expect(days('FREQ=WEEKLY;INTERVAL=2;COUNT=3', '2026-12-09')).toEqual([
+      '2026-12-09',
+      '2026-12-23',
+      '2027-01-06',
+    ]);
   });
   it('mensile: secondo martedì, ultimo venerdì, giorno 31 (salta i mesi corti), ultimo giorno lavorativo', () => {
-    expect(days('FREQ=MONTHLY;BYDAY=2TU;COUNT=3', '2026-01-13')).toEqual(['2026-01-13', '2026-02-10', '2026-03-10']);
+    expect(days('FREQ=MONTHLY;BYDAY=2TU;COUNT=3', '2026-01-13')).toEqual([
+      '2026-01-13',
+      '2026-02-10',
+      '2026-03-10',
+    ]);
     expect(days('FREQ=MONTHLY;BYDAY=-1FR;COUNT=2', '2026-01-30')).toEqual(['2026-01-30', '2026-02-27']);
     expect(days('FREQ=MONTHLY;COUNT=3', '2026-01-31')).toEqual(['2026-01-31', '2026-03-31', '2026-05-31']);
     expect(days('FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;COUNT=2', '2026-01-30')).toEqual([
@@ -64,7 +84,10 @@ describe('RRULE', () => {
   });
   it('annuale: compleanno il 29 febbraio, festa il 4° giovedì di novembre', () => {
     expect(days('FREQ=YEARLY;COUNT=2', '2024-02-29')).toEqual(['2024-02-29', '2028-02-29']);
-    expect(days('FREQ=YEARLY;BYMONTH=11;BYDAY=4TH;COUNT=2', '2026-11-26')).toEqual(['2026-11-26', '2027-11-25']);
+    expect(days('FREQ=YEARLY;BYMONTH=11;BYDAY=4TH;COUNT=2', '2026-11-26')).toEqual([
+      '2026-11-26',
+      '2027-11-25',
+    ]);
   });
   it('giornaliero con BYDAY e la finestra che ferma l’espansione', () => {
     const r = parseRRule('FREQ=DAILY;BYDAY=SA,SU')!;
@@ -227,7 +250,14 @@ END:VEVENT`),
     expect(normalizeFeedUrl('ftp://x')).toBeNull();
     expect(normalizeFeedUrl('non un indirizzo')).toBeNull();
     const base = {
-      id: 'k', name: 'x', color: 'blu-3', visible: true, events: [], hidden: [], createdAt: 1, updatedAt: 1,
+      id: 'k',
+      name: 'x',
+      color: 'blu-3',
+      visible: true,
+      events: [],
+      hidden: [],
+      createdAt: 1,
+      updatedAt: 1,
     };
     const url = { kind: 'url' as const, url: 'https://e.com/a.ics', refreshHours: 6 };
     expect(isDue({ ...base, source: url }, NOW)).toBe(true);

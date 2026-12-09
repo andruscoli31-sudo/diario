@@ -289,3 +289,18 @@ Registro delle scelte non ovvie prese durante lo sviluppo della v5. Formato: dat
   - Leggere il titolo appena si incolla il link: comodo, ma manda il link a Spotify o YouTube senza un'azione esplicita.
   - Le API di Spotify o YouTube: servono chiavi e account, e un servizio esterno fisso.
   - Il lettore subito visibile: l'iframe chiama il servizio già all'apertura del giorno.
+
+### D40. Widget: RemoteViews in Java, dati anticipati nelle SharedPreferences, coda per i contatori
+
+- **Scelta.**
+  - Tre widget con `RemoteViews` in Java, come il resto del codice nativo (plugin, ricevitori). Layout semplici (`LinearLayout`, `TextView`, `ImageView`), colori in `values` e `values-night`.
+  - Contratto scritto prima del codice (`docs/WIDGET-CONTRACT.md`). L'app invia con `syncWidgets` un unico JSON: testi tradotti, agenda dei prossimi 14 giorni, contatori attivi, valori di ieri e di oggi, blocco. Il widget sceglie da solo il giorno corrente. Così resta giusto anche se l'app non viene aperta per giorni, e a mezzanotte (allarme inesatto, più `TIME_SET` e `TIMEZONE_CHANGED`) passa al giorno nuovo.
+  - Contatori ad app chiusa: il tocco su − o + aggiunge un delta a una coda nelle `SharedPreferences`. Il widget mostra «valore inviato + delta in coda» e si ridisegna subito. All'avvio e al ritorno in primo piano, a dati caricati, l'app svuota la coda (`consumeCounterDeltas`, in un solo passaggio), applica i delta al diario e reinvia lo stato. Il diario resta l'unica fonte di verità.
+  - Quattro contatori al massimo, i primi attivi nell'ordine scelto: con `RemoteViews` le righe fisse sono più affidabili di un elenco a scorrimento, e quattro stanno in un widget 3 × 2.
+  - Con il PIN attivo l'agenda non porta titoli: il widget è visibile a chiunque sblocchi il telefono. I contatori restano, perché l'utente li mette sulla Home apposta e il valore non è testo del diario.
+  - Il widget «Scrivi» e il pulsante dell'agenda aprono sempre l'editor del giorno corrente.
+- **Alternative scartate.**
+  - **Jetpack Glance (Kotlin).** Avrebbe aggiunto il plugin Kotlin, Compose e circa 1–2 MB all'APK, per tre layout che `RemoteViews` disegna già bene. Il resto del codice nativo è in Java.
+  - Leggere IndexedDB dal lato nativo: il formato interno di Chromium non è un'interfaccia pubblica, e con la cifratura servirebbe la chiave fuori dall'app.
+  - Aprire l'app a ogni + o −: la richiesta chiede che i contatori funzionino ad app chiusa.
+  - Un elenco a scorrimento (`RemoteViewsService`) per i contatori: più codice e i pulsanti nelle righe sono più fragili sui launcher Xiaomi.

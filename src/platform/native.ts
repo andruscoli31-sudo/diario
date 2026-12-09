@@ -16,8 +16,10 @@ export interface DiarioNativePlugin {
   /** Apre un link https fuori dall'app (browser o app del servizio). */
   openUrl(o: { url: string }): Promise<void>;
   deviceInfo(): Promise<{ manufacturer: string; sdk: number; xiaomi: boolean }>;
-  /** Aggiorna il widget con l'agenda di oggi (testo già tradotto, niente dati sensibili oltre ai titoli). */
-  updateWidget(o: { title: string; lines: string[]; empty: string; write: string }): Promise<void>;
+  /** Widget (punto 10): tutto ciò che serve ad app chiusa. Contratto in docs/WIDGET-CONTRACT.md. */
+  syncWidgets(o: WidgetPayload): Promise<void>;
+  /** Tocchi su − e + fatti dal widget: restituiti e tolti dalla coda. */
+  consumeCounterDeltas(): Promise<{ deltas: { date: string; id: string; delta: number }[] }>;
   /** Colori dinamici Material You (Android 12+). */
   dynamicColors(): Promise<{ available: boolean; light?: string; dark?: string }>;
   /** Dettatura con il riconoscimento vocale di sistema (C4). */
@@ -31,6 +33,26 @@ export interface DiarioNativePlugin {
     event: 'launch',
     fn: (d: { sharedText?: string; action?: string }) => void,
   ): Promise<{ remove: () => Promise<void> }>;
+}
+
+/** Contratto dei widget, versione 2 (docs/WIDGET-CONTRACT.md). */
+export interface WidgetPayload {
+  texts: {
+    agendaTitle: string;
+    agendaEmpty: string;
+    write: string;
+    countersTitle: string;
+    countersEmpty: string;
+    locked: string;
+    minus: string;
+    plus: string;
+    dateFormat: string;
+    locale: string;
+  };
+  agenda: Record<string, string[]>;
+  locked: boolean;
+  counters: { id: string; name: string; unit: string; step: number }[];
+  counterValues: Record<string, Record<string, number>>;
 }
 
 export const isNative = () => Capacitor.isNativePlatform();

@@ -54,8 +54,8 @@ Il service worker mette in cache tutti i file della build, così l'app funziona 
 
 ```bash
 export ANDROID_HOME=$HOME/android-sdk      # oppure il percorso dell'SDK di Android Studio
-npm run android:debug     # → dist/android/diario-5.0.0-debug.apk
-npm run android:release   # → dist/android/diario-5.0.0-release.apk e .aab (firmati)
+npm run android:debug     # → dist/android/diario-5.1.0-debug.apk
+npm run android:release   # → dist/android/diario-5.1.0-release.apk e .aab (firmati)
 ```
 
 `tools/android-build.mjs` esegue in ordine `vite build`, `cap sync android` e Gradle, poi copia i file prodotti in `dist/android/`.
@@ -64,7 +64,7 @@ Se quel file manca, Gradle produce una release non firmata.
 
 **Installare l'APK sul telefono:**
 
-- con il cavo: `adb install -r dist/android/diario-5.0.0-release.apk`;
+- con il cavo: `adb install -r dist/android/diario-5.1.0-release.apk`;
 - senza cavo: copia il file sul telefono, aprilo e consenti l'installazione da origini sconosciute.
 
 Android 8.0 (API 26) è la versione minima. Il target è l'API 37.

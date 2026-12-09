@@ -153,18 +153,21 @@ public class DiarioNativePlugin extends Plugin {
 
     /* ---------------- Widget ---------------- */
 
+    /** Widget (punto 10): l'app scrive tutto ciò che serve ai widget ad app chiusa. Contratto: docs/WIDGET-CONTRACT.md. */
     @PluginMethod
-    public void updateWidget(PluginCall call) {
-        JSArray lines = call.getArray("lines", new JSArray());
-        prefs(getContext())
-            .edit()
-            .putString("w_title", call.getString("title", ""))
-            .putString("w_lines", lines.toString())
-            .putString("w_empty", call.getString("empty", ""))
-            .putString("w_write", call.getString("write", ""))
-            .apply();
-        DiarioWidget.refreshAll(getContext());
+    public void syncWidgets(PluginCall call) {
+        JSObject data = call.getData();
+        prefs(getContext()).edit().putString(WidgetStore.KEY_PAYLOAD, data.toString()).apply();
+        WidgetStore.refreshAll(getContext());
         call.resolve();
+    }
+
+    /** Tocchi su − e + fatti dal widget ad app chiusa: restituiti e tolti dalla coda in un solo passaggio. */
+    @PluginMethod
+    public void consumeCounterDeltas(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("deltas", WidgetStore.takeDeltas(getContext()));
+        call.resolve(r);
     }
 
     /* ---------------- Colori dinamici (Android 12+) ---------------- */
@@ -354,20 +357,4 @@ public class DiarioNativePlugin extends Plugin {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    static ArrayList<String> widgetLines(Context c) {
-        ArrayList<String> out = new ArrayList<>();
-        try {
-            JSONArray a = new JSONArray(prefs(c).getString("w_lines", "[]"));
-            for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
-        } catch (Exception ignored) {
-            // nessuna riga
-        }
-        return out;
-    }
-
-    static void refreshWidget(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, DiarioWidget.class));
-        if (ids.length > 0) new DiarioWidget().onUpdate(c, m, ids);
-    }
 }

@@ -792,6 +792,15 @@ export const it = {
     notAndroid: 'Questa guida serve solo nell’app Android.',
   },
   share: { received: 'Testo aggiunto alla nota di oggi' },
+  widget: {
+    agenda: 'Agenda',
+    counters: 'Contatori',
+    countersEmpty: 'Nessun contatore attivo.',
+    locked: 'Contenuto nascosto: il diario è bloccato.',
+    minus: 'Togli uno da %s',
+    plus: 'Aggiungi uno a %s',
+    dateFormat: 'EEEE d MMMM',
+  },
   song: {
     title: 'Canzone del giorno',
     label: 'Link della canzone o titolo',
@@ -868,6 +877,20 @@ export const it = {
   },
   changelog: {
     entries: [
+      {
+        version: '5.1.0',
+        items: [
+          'Calendari esterni: importa un file .ics o iscriviti a un indirizzo; gli eventi restano separati e in sola lettura.',
+          'Notifiche separate: impegni con più preavvisi, promemoria per scrivere, «Oggi nel tempo», contatori a fine giornata.',
+          'Ricordi dinamici in Oggi: foto, frasi, impegni, umore, meteo, canzoni e contatori, con filtri e ricordi fissati.',
+          'Canzone del giorno da Spotify o YouTube: nulla parte finché non tocchi «Ascolta qui».',
+          'Diario counter: contatori con + e −, totali e storico.',
+          'Ordine delle sezioni del giorno, con sezioni nascondibili.',
+          '48 colori per gli impegni, colori personalizzati e motivi.',
+          'Umorometro con i nuovi colori, e la tastiera Google che corregge e detta di nuovo bene.',
+          'Tre widget: agenda, scrivi una nota, contatori con − e + anche ad app chiusa.',
+        ],
+      },
       {
         version: '5.0.0',
         items: [

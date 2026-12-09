@@ -53,7 +53,8 @@ test('file .ics dal Calendario: eventi separati, marcati, in sola lettura; nasco
   const external: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (!['localhost', '127.0.0.1'].includes(u.hostname) && /^https?:/.test(u.protocol)) external.push(r.url());
+    if (!['localhost', '127.0.0.1'].includes(u.hostname) && /^https?:/.test(u.protocol))
+      external.push(r.url());
   });
   await start(page);
 
@@ -121,7 +122,9 @@ test('file .ics dal Calendario: eventi separati, marcati, in sola lettura; nasco
   expect(external).toEqual([]);
 });
 
-test('sottoscrizione a un indirizzo: prima lettura, «aggiorna ora», nessuna novità se il calendario è uguale', async ({ page }) => {
+test('sottoscrizione a un indirizzo: prima lettura, «aggiorna ora», nessuna novità se il calendario è uguale', async ({
+  page,
+}) => {
   let body = ics('Palestra');
   let hits = 0;
   let notModified = 0;
@@ -155,9 +158,13 @@ test('sottoscrizione a un indirizzo: prima lettura, «aggiorna ora», nessuna no
   // il calendario cambia: «aggiorna ora» porta il nuovo evento
   body = ics(
     'Palestra',
-    ['BEGIN:VEVENT', 'UID:nuovo@test', `DTSTART:${ymd(tomorrow)}T080000Z`, 'SUMMARY:Spinning', 'END:VEVENT'].join(
-      '\r\n',
-    ),
+    [
+      'BEGIN:VEVENT',
+      'UID:nuovo@test',
+      `DTSTART:${ymd(tomorrow)}T080000Z`,
+      'SUMMARY:Spinning',
+      'END:VEVENT',
+    ].join('\r\n'),
   );
   await page.getByRole('button', { name: 'Aggiorna ora' }).click();
   await expect(page.locator('.extcal-card')).toContainText('6 eventi');

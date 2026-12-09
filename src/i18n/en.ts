@@ -767,6 +767,15 @@ export const en: Dict = {
     notAndroid: 'This guide is only needed in the Android app.',
   },
   share: { received: 'Text added to today’s note' },
+  widget: {
+    agenda: 'Agenda',
+    counters: 'Counters',
+    countersEmpty: 'No active counters.',
+    locked: 'Content hidden: the diary is locked.',
+    minus: 'Take one from %s',
+    plus: 'Add one to %s',
+    dateFormat: 'EEEE, MMMM d',
+  },
   song: {
     title: 'Song of the day',
     label: 'Song link or title',
@@ -838,6 +847,20 @@ export const en: Dict = {
   },
   changelog: {
     entries: [
+      {
+        version: '5.1.0',
+        items: [
+          'External calendars: import an .ics file or subscribe to an address; events stay separate and read-only.',
+          'Separate notifications: events with several advance notices, a reminder to write, «On this day», end-of-day counters.',
+          'Dynamic memories on Today: photos, sentences, events, mood, weather, songs and counters, with filters and pins.',
+          'Song of the day from Spotify or YouTube: nothing is sent until you tap «Play here».',
+          'Diary counters with + and −, totals and history.',
+          'Order of the day sections, with hideable sections.',
+          '48 event colours, custom colours and patterns.',
+          'Mood meter with the new colours, and Google keyboard correction and dictation working again.',
+          'Three widgets: agenda, write a note, counters with − and + even with the app closed.',
+        ],
+      },
       {
         version: '5.0.0',
         items: [

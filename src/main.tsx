@@ -18,6 +18,7 @@ import {
   selected,
   setRepo,
   settings,
+  today,
 } from './app/store';
 import {
   appendSharedText,
@@ -143,7 +144,9 @@ async function bootNative() {
   const handle = (d: { sharedText?: string; action?: string }) => {
     const run = () => {
       if (d.sharedText) appendSharedText(d.sharedText);
-      if (d.action === 'new-note') openLayer({ type: 'editor', date: selected.peek() });
+      // dal widget o dalla scorciatoia: sempre il giorno corrente
+      if (d.action === 'new-note' || d.action === 'today') selected.value = today.peek();
+      if (d.action === 'new-note') openLayer({ type: 'editor', date: today.peek() });
       if (d.action === 'new-event') openLayer({ type: 'event', date: selected.peek() });
       if (d.action === 'today') goTab('today');
     };

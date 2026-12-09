@@ -56,7 +56,12 @@ In alternativa, copia l'APK sul telefono e aprilo.
 
 ## 5. Piattaforma
 
-- [ ] **Widget.** Aggiungi il widget di Diario («Agenda di oggi e pulsante per scrivere») alla schermata Home. Mostra gli impegni di oggi, senza testi delle note. «Scrivi» apre l'editor. Dopo aver aggiunto un impegno, il widget si aggiorna.
+- [ ] **Widget «Agenda».** Aggiungilo alla schermata Home. Mostra la data e gli impegni di oggi, senza testi delle note. «Scrivi» apre l'editor di oggi. Dopo aver aggiunto un impegno, il widget si aggiorna.
+- [ ] **Agenda ad app chiusa.** Chiudi l'app la sera e riguarda il widget dopo mezzanotte: mostra il giorno nuovo e i suoi impegni, senza aprire l'app.
+- [ ] **Agenda con il PIN.** Con il blocco attivo, l'agenda mostra «Contenuto nascosto» al posto dei titoli.
+- [ ] **Widget «Scrivi».** Un tocco apre l'editor del giorno corrente, anche se nell'app era selezionato un altro giorno.
+- [ ] **Widget «Contatori».** Con l'app chiusa (scorsa via dalle recenti), tocca + tre volte e − una volta. Il valore cambia subito. Apri l'app: in Oggi il contatore vale +2, e il widget mostra lo stesso numero. Un − a zero non fa niente.
+- [ ] **Tema scuro.** Con il tema scuro del telefono, i tre widget usano i colori scuri.
 - [ ] **Scorciatoie.** Tieni premuta l'icona: «Nuova nota» apre l'editor, «Nuovo impegno» apre il modulo.
 - [ ] **Condivisione.** Da Chrome, condividi un link verso Diario: il testo viene aggiunto alla nota di oggi.
 - [ ] **Fotocamera.** Editor › Foto › «Scatta»: si apre la fotocamera, e la foto compare nella galleria del giorno.

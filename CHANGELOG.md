@@ -2,7 +2,7 @@
 
 Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
-## [5.1.0] — seconda mandata (in corso)
+## [5.1.0] — seconda mandata — 2026-12-09
 
 ### Corretto
 
@@ -26,6 +26,11 @@ Formato ispirato a «Keep a Changelog». Le versioni seguono SemVer.
 
 ### Aggiunto
 
+- **Tre widget Android.** Il contratto tra app e widget è in `docs/WIDGET-CONTRACT.md`.
+  - **Agenda:** data e impegni del giorno. L'app invia 14 giorni, così il widget resta giusto anche ad app chiusa, e a mezzanotte passa al giorno nuovo. Con il PIN attivo non mostra titoli.
+  - **Scrivi una nota:** un tocco apre l'editor del giorno corrente.
+  - **Contatori:** fino a quattro contatori attivi con − e +. Funzionano ad app chiusa: il tocco aggiorna subito il widget, e l'app lo scrive nel diario alla prossima apertura.
+  - Colori carta e inchiostro, con la variante scura. Nessuna rete.
 - **Canzone del giorno.**
   - Nell'editor si incolla un link di Spotify o YouTube (anche `spotify:`, `youtu.be`, YouTube Music, Shorts) o si scrive un titolo. Una canzone al giorno.
   - Finché non tocchi un pulsante, ai servizi non arriva nulla. «Ascolta qui» carica il lettore (YouTube dal dominio senza cookie) e legge titolo e autore con oEmbed; «Apri nel browser» apre il link fuori dall'app.

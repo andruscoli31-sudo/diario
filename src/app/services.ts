@@ -1,14 +1,14 @@
 import type { SectionPrefs } from '../model/sections';
 import { effect } from '@preact/signals';
 import { t } from '../i18n';
-import { dateOf, minutesOf, hhmm, todayISO } from '../model/dates';
+import { addDays, dateOf, minutesOf, hhmm, isValidISODate, todayISO } from '../model/dates';
 import { newId } from '../model/ids';
 import { PHOTO_QUALITY } from '../model/settings';
 import type { ISODate, Photo, Snapshot } from '../model/types';
 import { countSnapshot } from '../model/validate';
 import { buildZip, encryptBackup, planMerge, type ParsedImport } from '../storage/backup';
 import { migrateV4, type MigrationReport } from '../storage/migrations/v4';
-import { DiarioNative, isNative } from '../platform/native';
+import { DiarioNative, isNative, type WidgetPayload } from '../platform/native';
 import { notifier } from '../platform/notifications';
 import { planCounters, planMemories, planReminders, planWriting } from '../platform/reminders';
 import { activeCounters, counterValue } from '../model/counters';
@@ -34,10 +34,14 @@ import {
   noteText,
   daySignal,
   counters,
+  ready,
+  setCounterValue,
+  counterValueOn,
+  flushSaves,
 } from './store';
 
 declare const __APP_VERSION__: string;
-export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '5.0.0';
+export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '5.1.0';
 
 /* ================= Foto ================= */
 
@@ -224,23 +228,92 @@ export function installReminderWatchers() {
 
 /* ================= Widget (G1) ================= */
 
+/** Contenuto dei widget (contratto v2, docs/WIDGET-CONTRACT.md): agenda di 14 giorni e contatori. */
+export function widgetPayload(from: ISODate, isLocked: boolean): WidgetPayload {
+  const tx = t();
+  const agenda: Record<string, string[]> = {};
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(from, i);
+    const lines = occurrencesOn(d).map((o) => {
+      if (o.external?.allDay) return `${tx.extcal.allDay}  ${o.title}`;
+      return `${dateOf(o.start) === d ? hhmm(minutesOf(o.start)) : '…'}  ${o.title}`;
+    });
+    if (lines.length) agenda[d] = lines.slice(0, 6);
+  }
+  const active = activeCounters(counters.peek());
+  const counterValues: Record<string, Record<string, number>> = {};
+  for (const d of [addDays(from, -1), from]) {
+    const day = daySignal(d).peek()?.day;
+    const vals: Record<string, number> = {};
+    for (const c of active) {
+      const v = counterValue(day, c.id);
+      if (v) vals[c.id] = v;
+    }
+    counterValues[d] = vals;
+  }
+  return {
+    texts: {
+      agendaTitle: tx.widget.agenda,
+      agendaEmpty: tx.today.agendaEmpty,
+      write: tx.nav.write,
+      countersTitle: tx.widget.counters,
+      countersEmpty: tx.widget.countersEmpty,
+      locked: tx.widget.locked,
+      minus: tx.widget.minus,
+      plus: tx.widget.plus,
+      dateFormat: tx.widget.dateFormat,
+      locale: tx.locale.split('-')[0]!,
+    },
+    agenda: isLocked ? {} : agenda,
+    locked: isLocked,
+    counters: active.map((c) => ({ id: c.id, name: c.name, unit: c.unit, step: c.step })),
+    counterValues,
+  };
+}
+
+/** Applica al diario i tocchi fatti sul widget dei contatori ad app chiusa. */
+export async function applyWidgetDeltas(): Promise<number> {
+  if (!isNative() || !ready.peek()) return 0;
+  const { deltas } = await DiarioNative.consumeCounterDeltas();
+  const known = new Set(counters.peek().map((c) => c.id));
+  let n = 0;
+  for (const d of deltas ?? []) {
+    if (!known.has(d.id) || !isValidISODate(d.date) || !Number.isFinite(d.delta)) continue;
+    setCounterValue(d.date, d.id, Math.max(0, counterValueOn(d.id, d.date) + d.delta));
+    n++;
+  }
+  if (n) await flushSaves();
+  return n;
+}
+
 export function installWidgetUpdater() {
   if (!isNative()) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const push = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      void DiarioNative.syncWidgets(widgetPayload(today.peek(), settings.peek().lock.enabled)).catch(
+        () => {},
+      );
+    }, 300);
+  };
   effect(() => {
+    if (!ready.value) return;
     void eventsRev.value;
+    void counters.value;
+    void settings.value.locale;
+    void settings.value.lock.enabled;
     const d = today.value;
-    const tx = t();
-    const lines = occurrencesOn(d).map((o) => {
-      const startsToday = dateOf(o.start) === d;
-      if (o.external?.allDay) return `${tx.extcal.allDay}  ${o.title}`;
-      return `${startsToday ? hhmm(minutesOf(o.start)) : '…'}  ${o.title}`;
-    });
-    void DiarioNative.updateWidget({
-      title: tx.today.agenda,
-      lines: lines.slice(0, 6),
-      empty: tx.today.agendaEmpty,
-      write: tx.nav.write,
-    }).catch(() => {});
+    void daySignal(d).value; // valori di oggi
+    push();
+  });
+  // all'avvio (a dati caricati) e al ritorno in primo piano: prima la coda del widget, poi l'invio
+  effect(() => {
+    if (!ready.value) return;
+    void applyWidgetDeltas().then(push, push);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void applyWidgetDeltas().then(push, push);
   });
 }
 

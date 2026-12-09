@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Contatori» con − e + (punto 10): funziona ad app chiusa, vedi docs/WIDGET-CONTRACT.md -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ct_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/ct_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:textColor="@color/widget_ink"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/ct_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_ink_soft"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/ct_row0"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/ct_name0"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/ct_minus0"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/ct_value0"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ct_plus0"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ct_row1"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/ct_name1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/ct_minus1"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/ct_value1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ct_plus1"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ct_row2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/ct_name2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/ct_minus2"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/ct_value2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ct_plus2"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ct_row3"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/ct_name3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/ct_minus3"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/ct_value3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:maxLines="1"
+            android:textColor="@color/widget_ink"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ct_plus3"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_step"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp" />
+    </LinearLayout>
+</LinearLayout>

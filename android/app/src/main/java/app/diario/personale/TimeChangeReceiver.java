@@ -46,5 +46,7 @@ public class TimeChangeReceiver extends BroadcastReceiver {
             // in caso di errore restano gli orari precedenti; l'app li ricalcola all'apertura
         }
         new LocalNotificationRestoreReceiver().onReceive(context, intent);
+        // i widget passano al giorno giusto anche ad app chiusa (punto 10)
+        WidgetStore.refreshAll(context);
     }
 }
